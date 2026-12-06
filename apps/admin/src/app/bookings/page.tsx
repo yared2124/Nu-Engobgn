@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Clock, Download, Eye, Info, Search, X } from 'lucide-react';
 import { canTransition, LIMITS, type BookingStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
@@ -30,6 +30,17 @@ export default function BookingsPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [shareWithUser, setShareWithUser] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const focusId = new URLSearchParams(window.location.search).get('focus');
+    if (!focusId) return;
+    const found = state.bookings.find((b) => b.id === focusId);
+    if (found) {
+      setStatusTab(found.status);
+      setDetailBooking(found);
+    }
+  }, [state.bookings]);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { ALL: state.bookings.length };

@@ -9,6 +9,9 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Star,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import type { ContentStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
@@ -27,7 +30,7 @@ const STATUS_OPTIONS: ('ALL' | ContentStatus)[] = [
 ];
 
 export default function DestinationsPage() {
-  const { state, saveDestination, setDestinationStatus, verifyDestinationToday } = useAdminStore();
+  const { state, saveDestination, setDestinationStatus, verifyDestinationToday, uploadImage } = useAdminStore();
   const [regionFilter, setRegionFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | ContentStatus>('ALL');
@@ -37,6 +40,8 @@ export default function DestinationsPage() {
   );
   const [editing, setEditing] = useState<AdminDestination | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const regions = useMemo(
     () => Array.from(new Set(state.destinations.map((d) => d.region))).sort(),
@@ -146,6 +151,29 @@ export default function DestinationsPage() {
       setDestinationStatus(id, status);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to update destination status.');
+    }
+  };
+
+  const handleFileUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0 || !editing) return;
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const uploaded: AdminDestination['images'] = [];
+      for (const file of Array.from(files)) {
+        const res = await uploadImage(file);
+        uploaded.push({
+          id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          url: res.url,
+          caption: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+          isCover: editing.images.length === 0 && uploaded.length === 0,
+        });
+      }
+      setEditing((prev) => (prev ? { ...prev, images: [...prev.images, ...uploaded] } : prev));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to upload image.');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -504,6 +532,17 @@ export default function DestinationsPage() {
             </div>
 
             <div>
+              <label className="font-semibold text-ink">Description</label>
+              <textarea
+                rows={3}
+                value={editing.description}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                placeholder="Full destination description shown in the mobile app..."
+                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="font-semibold text-ink">Opening Hours Note</label>
               <input
                 value={editing.openingHoursNote ?? ''}
@@ -531,28 +570,92 @@ export default function DestinationsPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2">
-              <span>Images attached: {editing.images.length} (minimum 2 to publish)</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setEditing({
-                    ...editing,
-                    images: [
-                      ...editing.images,
-                      {
-                        id: `img-${Date.now()}`,
-                        url: `https://picsum.photos/seed/${editing.slug || 'ethiopia'}-${editing.images.length + 1}/800/540`,
-                        caption: `Gallery image ${editing.images.length + 1}`,
-                        isCover: editing.images.length === 0,
-                      },
-                    ],
-                  })
-                }
-                className="rounded-md border border-line bg-surface px-2.5 py-1 font-semibold text-brand-600 hover:bg-brand-50"
-              >
-                + Add Sample Image
-              </button>
+            <div className="space-y-2.5 rounded-lg border border-line bg-canvas p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-ink">
+                  Photos ({editing.images.length} attached • minimum 2 to publish)
+                </span>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-brand-500 px-3 py-1.5 font-semibold text-white transition hover:bg-brand-700">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploading ? 'Uploading...' : 'Upload Image'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      disabled={uploading}
+                      onChange={(e) => {
+                        void handleFileUpload(e.target.files);
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditing({
+                        ...editing,
+                        images: [
+                          ...editing.images,
+                          {
+                            id: `img-${Date.now()}`,
+                            url: `https://picsum.photos/seed/${editing.slug || 'ethiopia'}-${editing.images.length + 1}/1200/800`,
+                            caption: `Gallery image ${editing.images.length + 1}`,
+                            isCover: editing.images.length === 0,
+                          },
+                        ],
+                      })
+                    }
+                    className="rounded-md border border-line bg-surface px-2.5 py-1.5 font-semibold text-brand-600 hover:bg-brand-50"
+                  >
+                    + Sample URL
+                  </button>
+                </div>
+              </div>
+              {uploadError && <p className="font-medium text-danger-700">{uploadError}</p>}
+              {editing.images.length > 0 && (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {editing.images.map((im) => (
+                    <div
+                      key={im.id}
+                      className="relative overflow-hidden rounded-lg border border-line bg-surface"
+                    >
+                      <img src={im.url} alt={im.caption} className="h-20 w-full object-cover" />
+                      <div className="flex items-center justify-between gap-1 px-2 py-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              images: editing.images.map((x) => ({ ...x, isCover: x.id === im.id })),
+                            })
+                          }
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
+                            im.isCover ? 'text-brand-600' : 'text-muted hover:text-ink'
+                          }`}
+                        >
+                          <Star className="h-3 w-3" />
+                          {im.isCover ? 'Cover' : 'Set cover'}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Remove image"
+                          onClick={() =>
+                            setEditing({
+                              ...editing,
+                              images: editing.images.filter((x) => x.id !== im.id),
+                            })
+                          }
+                          className="text-danger-700 hover:opacity-80"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

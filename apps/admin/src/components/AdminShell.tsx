@@ -13,6 +13,7 @@ import {
   MapPin,
   Menu,
   MessageSquareWarning,
+  RefreshCw,
   Search,
   Settings,
   ShieldCheck,
@@ -48,7 +49,8 @@ const ROUTE_TITLES: Record<string, string> = {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, currentAdmin, switchAdmin, verifyMfaCode, setMfaLocked } = useAdminStore();
+  const { state, currentAdmin, syncMode, syncing, refreshState, switchAdmin, verifyMfaCode, setMfaLocked } =
+    useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -242,6 +244,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => void refreshState()}
+              title={
+                syncMode === 'live'
+                  ? 'Connected to shared mock API — click to refresh data from mobile'
+                  : 'Shared mock API offline — using local browser fallback'
+              }
+              className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition md:inline-flex ${
+                syncMode === 'live'
+                  ? 'border-brand-100 bg-brand-50 text-brand-700 hover:bg-brand-100/60'
+                  : 'border-amberBrand-300/60 bg-amberBrand-50 text-amberBrand-800 hover:bg-amberBrand-50/80'
+              }`}
+            >
+              <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
+              {syncMode === 'live' ? 'Synced with Mobile' : 'Local Fallback'}
+            </button>
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
