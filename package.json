@@ -9,6 +9,7 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev:api": "npm run dev --workspace @nu/api",
+    "dev:mock": "npm run dev --workspace @nu/mock-server",
     "dev:mobile": "npm run start --workspace nu-engobgn-mobile",
     "dev:admin": "npm run dev --workspace @nu/admin",
     "build": "turbo run build",
