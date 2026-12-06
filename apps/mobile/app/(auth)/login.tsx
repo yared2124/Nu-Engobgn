@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
 import { Banner, Button, Icon, Screen, Text, TextField } from '../../src/components';
 import { DEMO_ACCOUNTS } from '../../src/data/seed';
-import { USE_MOCK } from '../../src/config';
+import { IS_LOCAL_API, USE_MOCK } from '../../src/config';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -60,8 +60,8 @@ export default function Login() {
       <Button label="Log in" loading={busy} onPress={() => void submit()} />
       <Button label="Create an account" variant="secondary" onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })} />
       <Button label="Browse as guest" variant="ghost" onPress={() => router.replace('/(tabs)')} />
-      {USE_MOCK ? (
-        <Banner kind="info" title="Mock mode: demo accounts" message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}`} actionLabel="Use the verified demo account" onAction={() => void submit(DEMO_ACCOUNTS.verified)} />
+      {USE_MOCK || IS_LOCAL_API ? (
+        <Banner kind="info" title={USE_MOCK ? 'Mock mode: demo accounts' : 'Local shared server: demo accounts'} message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}`} actionLabel="Use the verified demo account" onAction={() => void submit(DEMO_ACCOUNTS.verified)} />
       ) : null}
     </Screen>
   );
