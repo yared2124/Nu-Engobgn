@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["src/*"],
+      "@nu/shared": ["src/shared/index.ts"],
+      "react": ["./node_modules/@types/react"]
+    }
+  }
+}
