@@ -1,0 +1,36 @@
+{
+  "name": "nu-engobgn",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Nu Engobgn: Ethiopia tourism & travel guide (mobile, admin, API)",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @nu/api",
+    "dev:mobile": "npm run start --workspace nu-engobgn-mobile",
+    "dev:admin": "npm run dev --workspace @nu/admin",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml}\" --ignore-path .gitignore",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "db:migrate": "npm run prisma:migrate --workspace @nu/api",
+    "db:seed": "npm run prisma:seed --workspace @nu/api",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.3.3",
+    "turbo": "^2.3.0",
+    "typescript": "~5.6.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,json,md,yml}": "prettier --write"
+  }
+}

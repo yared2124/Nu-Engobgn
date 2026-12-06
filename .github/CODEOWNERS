@@ -1,0 +1,7 @@
+# Replace @your-org/... with real GitHub users or teams.
+*                                   @your-org/maintainers
+/apps/api/src/modules/auth/         @your-org/security-reviewers
+/apps/api/src/modules/bookings/     @your-org/security-reviewers
+/apps/api/src/common/policies/      @your-org/security-reviewers
+/apps/api/prisma/                   @your-org/security-reviewers
+/packages/shared/                   @your-org/maintainers
