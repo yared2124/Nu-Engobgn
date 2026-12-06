@@ -1,0 +1,12 @@
+{
+  "extends": "@nu/config/tsconfig.node.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "baseUrl": ".",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false,
+    "incremental": true
+  },
+  "include": ["src", "prisma/seed.ts", "test"]
+}
