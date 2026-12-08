@@ -4,7 +4,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](tsconfig.base.json)
 [![Turborepo](https://img.shields.io/badge/Monorepo-Turborepo-EF4444?logo=turborepo&logoColor=white)](turbo.json)
 [![Expo](https://img.shields.io/badge/Mobile-Expo%2058%20%2F%20RN-000020?logo=expo&logoColor=white)](apps/mobile/package.json)
-[![Next.js](https://img.shields.io/badge/Admin-Next.js%2014-000000?logo=nextdotjs&logoColor=white)](apps/admin/package.json)
+[![Next.js](https://img.shields.io/badge/Admin-Next.js%2016-000000?logo=nextdotjs&logoColor=white)](apps/admin/package.json)
 [![NestJS](https://img.shields.io/badge/API-NestJS%20%2B%20Prisma-E0234E?logo=nestjs&logoColor=white)](apps/api/package.json)
 
 **Nu Engobgn** is an Ethiopia tourism and travel guide platform that helps travelers discover destinations, organize private itineraries, and submit booking requests reviewed by administrators—without online payment processing.
@@ -96,7 +96,7 @@ flowchart LR
 | Workspace / Directory  | Package Name        | Stack / Purpose                                                                |
 | ---------------------- | ------------------- | ------------------------------------------------------------------------------ |
 | `apps/mobile`          | `nu-engobgn-mobile` | Expo 58, React Native, Expo Router, TanStack Query, TypeScript                 |
-| `apps/admin`           | `@nu/admin`         | Next.js 14, React 18, Tailwind CSS, Lucide Icons, TypeScript                   |
+| `apps/admin`           | `@nu/admin`         | Next.js 16, React 19, Tailwind CSS, Lucide Icons, TypeScript                   |
 | `apps/api`             | `@nu/api`           | NestJS 10, Prisma 5, PostgreSQL 16, Swagger/OpenAPI, Helmet                    |
 | `packages/mock-server` | `@nu/mock-server`   | Local mock REST API, unified seed dataset, and local image upload server       |
 | `packages/shared`      | `@nu/shared`        | Shared enums, `BOOKING_TRANSITIONS`, Zod schemas, limits, error codes (`tsup`) |
