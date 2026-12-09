@@ -14,23 +14,52 @@ export default function Trips() {
   const { status } = useAuth();
   const q = useTrips();
   if (status !== 'authed') {
-    return <Screen><StateView kind="empty" title="Plan your journey" body="Log in to create private trips and organise the places you want to visit." actionLabel="Log in or sign up" onAction={() => router.push({ pathname: '/(auth)/login', params: { returnTo: '/(tabs)/trips' } })} /></Screen>;
+    return (
+      <Screen>
+        <StateView
+          kind="empty"
+          title="Plan your journey"
+          body="Log in to create private trips and organise the places you want to visit."
+          actionLabel="Log in or sign up"
+          onAction={() => router.push({ pathname: '/(auth)/login', params: { returnTo: '/(tabs)/trips' } })}
+        />
+      </Screen>
+    );
   }
   const trips = q.data?.items ?? [];
   return (
     <Screen onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Banner kind="info" message="Trips are your private itinerary. Adding a place does not book anything." />
-      <Button label="Create a trip" onPress={() => router.push('/trips/new')} leading={<Icon name="add" size={22} color="textOnPrimary" />} />
+      <Button label="Create a trip" onPress={() => router.push('/trips/new')} leading={<Icon name="add-circle-outline" size={22} color="textOnPrimary" />} />
       <QueryBoundary query={q} isEmpty={trips.length === 0} emptyTitle="No trips yet" emptyBody="Create a trip, then add the places you want to visit.">
         <View style={{ gap: t.spacing.md }}>
           {trips.map((trip) => (
-            <Card key={trip.id} onPress={() => router.push({ pathname: '/trips/[id]', params: { id: trip.id } })} accessibilityLabel={`${trip.title}, ${formatRange(trip.startDate, trip.endDate)}`} style={{ gap: t.spacing.xs }}>
-              <Text variant="subheading">{trip.title}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="calendar-outline" size={16} color="textMuted" /><Text variant="caption" color="textMuted">{formatRange(trip.startDate, trip.endDate)}</Text></View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text variant="caption" color="textMuted">{trip.itemCount} {trip.itemCount === 1 ? 'place' : 'places'}</Text>
-                <Text variant="label" color="primary">{TRIP_STATUS_LABEL[trip.status]}</Text>
+            <Card
+              key={trip.id}
+              onPress={() => router.push({ pathname: '/trips/[id]', params: { id: trip.id } })}
+              accessibilityLabel={`${trip.title}, ${formatRange(trip.startDate, trip.endDate)}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}
+            >
+              <View style={{ width: 48, height: 48, borderRadius: t.radius.md, backgroundColor: t.colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="map-outline" size={22} color="primary" />
               </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Text variant="subheading" numberOfLines={1} style={{ flex: 1 }}>{trip.title}</Text>
+                  <View style={{ backgroundColor: t.colors.primarySoft, paddingHorizontal: 10, paddingVertical: 3, borderRadius: t.radius.full }}>
+                    <Text variant="caption" style={{ color: t.colors.primaryOnSoft, fontSize: 11, lineHeight: 15 }}>{TRIP_STATUS_LABEL[trip.status]}</Text>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name="calendar-outline" size={14} color="textMuted" />
+                  <Text variant="caption" color="textMuted">{formatRange(trip.startDate, trip.endDate)}</Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name="location-outline" size={14} color="primary" />
+                  <Text variant="caption" color="textMuted">{trip.itemCount} {trip.itemCount === 1 ? 'place' : 'places'}</Text>
+                </View>
+              </View>
+              <Icon name="chevron-forward" size={18} color="textMuted" />
             </Card>
           ))}
         </View>
