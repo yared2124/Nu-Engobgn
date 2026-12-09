@@ -7,6 +7,7 @@ function pairs(c: ColorTokens): Pair[] {
   const list: Pair[] = [
     [c.text, c.background, AA_TEXT],
     [c.text, c.surface, AA_TEXT],
+    [c.text, c.surfaceRaised, AA_TEXT],
     [c.textMuted, c.background, AA_TEXT],
     [c.textMuted, c.surface, AA_TEXT],
     [c.textOnPrimary, c.primary, AA_TEXT],
@@ -16,6 +17,9 @@ function pairs(c: ColorTokens): Pair[] {
     [c.accentText, c.surface, AA_TEXT],
     [c.accentText, c.accentSoft, AA_TEXT],
     [c.highlightText, c.highlight, AA_TEXT],
+    [c.heroText, c.heroBg, AA_TEXT],
+    [c.heroTextMuted, c.heroBg, AA_TEXT],
+    [c.heroText, c.heroSurface, AA_TEXT],
     [c.dangerText, c.surface, AA_TEXT],
     [c.dangerText, c.dangerSoft, AA_TEXT],
     [c.accent, c.surface, AA_LARGE_OR_UI], // icons and large text only

@@ -13,17 +13,18 @@ export const fontFamily = {
   ethiopicBold: 'NotoSansEthiopic_700Bold',
 } as const;
 
-export type TextVariant = 'display' | 'title' | 'heading' | 'subheading' | 'body' | 'bodyStrong' | 'caption' | 'label';
+export type TextVariant = 'display' | 'title' | 'heading' | 'subheading' | 'body' | 'bodyStrong' | 'caption' | 'label' | 'overline';
 
 export const typography: Record<TextVariant, TextStyle> = {
-  display: { fontFamily: fontFamily.bold, fontSize: 30, lineHeight: 38, letterSpacing: -0.4 },
-  title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 32, letterSpacing: -0.2 },
-  heading: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 28 },
-  subheading: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 24 },
-  body: { fontFamily: fontFamily.regular, fontSize: 16, lineHeight: 24 },
-  bodyStrong: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 24 },
+  display: { fontFamily: fontFamily.bold, fontSize: 32, lineHeight: 40, letterSpacing: -0.6 },
+  title: { fontFamily: fontFamily.bold, fontSize: 25, lineHeight: 32, letterSpacing: -0.35 },
+  heading: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 27, letterSpacing: -0.2 },
+  subheading: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
+  body: { fontFamily: fontFamily.regular, fontSize: 15, lineHeight: 23 },
+  bodyStrong: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 23 },
   caption: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 20 },
+  label: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 19, letterSpacing: 0.1 },
+  overline: { fontFamily: fontFamily.bold, fontSize: 11, lineHeight: 16, letterSpacing: 1.0, textTransform: 'uppercase' },
 };
 
 /** Fonts loaded at startup (see app/_layout.tsx). */
