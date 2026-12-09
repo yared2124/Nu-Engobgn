@@ -4,7 +4,8 @@
     "paths": {
       "@/*": ["src/*"],
       "@nu/shared": ["src/shared/index.ts"],
-      "react": ["./node_modules/@types/react"]
+      "react": ["./node_modules/@types/react"],
+      "phosphor-react-native/src/icons/*": ["../../node_modules/phosphor-react-native/lib/typescript/icons/*"]
     }
   }
 }

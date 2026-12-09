@@ -1,12 +1,40 @@
 import { Tabs } from 'expo-router';
+import type { Icon as PhosphorIcon } from 'phosphor-react-native';
+import { CompassIcon } from 'phosphor-react-native/src/icons/Compass';
+import { HeartIcon } from 'phosphor-react-native/src/icons/Heart';
+import { HouseIcon } from 'phosphor-react-native/src/icons/House';
+import { MapTrifoldIcon } from 'phosphor-react-native/src/icons/MapTrifold';
+import { UserIcon } from 'phosphor-react-native/src/icons/User';
 import React from 'react';
+import { View } from 'react-native';
 import { HeaderBell } from '../../src/components/HeaderBell';
-import { Icon, type IconName } from '../../src/components/Icon';
 import { fontFamily, useTheme } from '../../src/theme';
 
-const tab = (title: string, icon: IconName, iconActive: IconName, bell = true) => ({
+function TabIcon({ IconComponent, focused }: { IconComponent: PhosphorIcon; focused: boolean }) {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 4,
+        borderRadius: t.radius.full,
+        backgroundColor: focused ? t.colors.primarySoft : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <IconComponent
+        size={22}
+        color={focused ? t.colors.primary : t.colors.textMuted}
+        weight={focused ? 'fill' : 'regular'}
+      />
+    </View>
+  );
+}
+
+const tab = (title: string, IconComponent: PhosphorIcon, bell = true) => ({
   title,
-  tabBarIcon: ({ focused }: { focused: boolean }) => <Icon name={focused ? iconActive : icon} size={24} color={focused ? 'primary' : 'textMuted'} />,
+  tabBarIcon: ({ focused }: { focused: boolean }) => <TabIcon IconComponent={IconComponent} focused={focused} />,
   tabBarAccessibilityLabel: title,
   headerRight: bell ? () => <HeaderBell /> : undefined,
 });
@@ -16,18 +44,28 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: t.colors.surface }, headerShadowVisible: false, headerTitleStyle: { fontFamily: fontFamily.bold, color: t.colors.text },
-        tabBarActiveTintColor: t.colors.primary, tabBarInactiveTintColor: t.colors.textMuted,
-        tabBarStyle: { backgroundColor: t.colors.surface, borderTopColor: t.colors.border, minHeight: 60, paddingBottom: 6, paddingTop: 6 },
-        tabBarLabelStyle: { fontFamily: fontFamily.medium, fontSize: 12 },
+        headerStyle: { backgroundColor: t.colors.background },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: fontFamily.bold, fontSize: 18, color: t.colors.text },
+        tabBarActiveTintColor: t.colors.primary,
+        tabBarInactiveTintColor: t.colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: t.colors.surface,
+          borderTopColor: t.colors.border,
+          borderTopWidth: 1,
+          minHeight: 66,
+          paddingBottom: 8,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: { fontFamily: fontFamily.semibold, fontSize: 11, marginTop: 2 },
         sceneStyle: { backgroundColor: t.colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={tab('Home', 'home-outline', 'home')} />
-      <Tabs.Screen name="explore" options={tab('Explore', 'compass-outline', 'compass')} />
-      <Tabs.Screen name="saved" options={tab('Saved', 'heart-outline', 'heart')} />
-      <Tabs.Screen name="trips" options={{ ...tab('My Trips', 'map-outline', 'map'), title: 'My Trips' }} />
-      <Tabs.Screen name="profile" options={tab('Profile', 'person-outline', 'person', false)} />
+      <Tabs.Screen name="index" options={{ ...tab('Home', HouseIcon), headerTitle: 'Nu Engobgn' }} />
+      <Tabs.Screen name="explore" options={tab('Explore', CompassIcon)} />
+      <Tabs.Screen name="saved" options={tab('Saved', HeartIcon)} />
+      <Tabs.Screen name="trips" options={{ ...tab('My Trips', MapTrifoldIcon), title: 'My Trips' }} />
+      <Tabs.Screen name="profile" options={tab('Profile', UserIcon, false)} />
     </Tabs>
   );
 }

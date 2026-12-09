@@ -23,9 +23,9 @@ function Shell() {
       <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: t.colors.surface },
+          headerStyle: { backgroundColor: t.colors.background },
           headerTintColor: t.colors.primary,
-          headerTitleStyle: { fontFamily: fontFamily.semibold, color: t.colors.text },
+          headerTitleStyle: { fontFamily: fontFamily.bold, color: t.colors.text },
           headerShadowVisible: false,
           headerBackTitle: 'Back',
           contentStyle: { backgroundColor: t.colors.background },
