@@ -18,14 +18,51 @@ function Gallery({ images }: { images: { url: string; alt: string | null }[] }) 
   const { width } = useWindowDimensions();
   const t = useTheme();
   const [index, setIndex] = useState(0);
-  if (images.length === 0) return <RemoteImage uri={null} style={{ width, height: 240 }} />;
+  if (images.length === 0) return <RemoteImage uri={null} style={{ width, height: 280 }} />;
   return (
     <View>
-      <FlatList horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={images} keyExtractor={(i) => i.url} onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))} renderItem={({ item }) => <RemoteImage uri={item.url} alt={item.alt} style={{ width, height: 260 }} />} />
+      <FlatList
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        data={images}
+        keyExtractor={(i) => i.url}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+        renderItem={({ item }) => <RemoteImage uri={item.url} alt={item.alt} style={{ width, height: 300 }} />}
+      />
       {images.length > 1 ? (
-        <View accessible accessibilityLabel={`Photo ${index + 1} of ${images.length}`} style={{ position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 }}>
-          {images.map((_, i) => <View key={i} style={{ width: i === index ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === index ? t.colors.surface : t.colors.overlay }} />)}
-        </View>
+        <>
+          <View
+            accessible
+            accessibilityLabel={`Photo ${index + 1} of ${images.length}`}
+            style={{
+              position: 'absolute',
+              bottom: 36,
+              right: t.spacing.lg,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+              borderRadius: t.radius.full,
+              backgroundColor: t.colors.scrim,
+            }}
+          >
+            <Text variant="caption" style={{ color: t.colors.heroText, fontSize: 11, lineHeight: 15 }}>
+              {index + 1} / {images.length}
+            </Text>
+          </View>
+          <View style={{ position: 'absolute', bottom: 40, alignSelf: 'center', flexDirection: 'row', gap: 6 }}>
+            {images.map((_, i) => (
+              <View
+                key={i}
+                style={{
+                  width: i === index ? 20 : 7,
+                  height: 7,
+                  borderRadius: 4,
+                  backgroundColor: i === index ? t.colors.surface : t.colors.scrim,
+                }}
+              />
+            ))}
+          </View>
+        </>
       ) : null}
     </View>
   );
@@ -81,23 +118,62 @@ export default function DestinationScreen() {
         {d ? (
           <>
             <Gallery images={d.images} />
-            <View style={{ padding: t.screenPadding, gap: t.spacing.lg }}>
+            <View
+              style={{
+                marginTop: -24,
+                borderTopLeftRadius: t.radius.xl,
+                borderTopRightRadius: t.radius.xl,
+                backgroundColor: t.colors.background,
+                padding: t.screenPadding,
+                paddingTop: t.spacing.xl,
+                gap: t.spacing.xl,
+              }}
+            >
               {!online && saved ? <Banner kind="offline" message={`Showing your downloaded copy from ${formatDate(saved.savedAt)}. Details may have changed.`} /> : null}
-              <View style={{ gap: 6 }}>
-                <Text variant="title" accessibilityRole="header">{d.name}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="location-outline" size={16} color="textMuted" /><Text color="textMuted">{[d.city, d.region].filter(Boolean).join(', ')}</Text></View>
-                <Pressable accessibilityRole="button" accessibilityLabel="See reviews" onPress={() => router.push({ pathname: '/reviews/all', params: { destinationId: id, name: d.name } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <RatingStars value={d.avgRating} showValue />
+
+              {/* Editorial Title Header */}
+              <View style={{ gap: t.spacing.sm }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon name="location" size={15} color="primary" />
+                  <Text variant="label" color="primary">{[d.city, d.region].filter(Boolean).join(', ')}</Text>
+                </View>
+                <Text variant="display" accessibilityRole="header">{d.name}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="See reviews"
+                  onPress={() => router.push({ pathname: '/reviews/all', params: { destinationId: id, name: d.name } })}
+                  style={{
+                    alignSelf: 'flex-start',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                    backgroundColor: t.colors.surface,
+                    borderWidth: 1,
+                    borderColor: t.colors.border,
+                    borderRadius: t.radius.full,
+                    paddingHorizontal: t.spacing.md,
+                    paddingVertical: 6,
+                  }}
+                >
+                  <RatingStars value={d.avgRating} showValue size={15} />
                   <Text variant="caption" color="textMuted">({d.reviewCount} {d.reviewCount === 1 ? 'review' : 'reviews'})</Text>
+                  <Icon name="chevron-forward" size={14} color="textMuted" />
                 </Pressable>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>{d.categories.map((c) => <Chip key={c} label={c} />)}</View>
+                {d.categories.length > 0 ? (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, paddingTop: 4 }}>
+                    {d.categories.map((c) => <Chip key={c} label={c} />)}
+                  </View>
+                ) : null}
               </View>
 
-              <View style={{ gap: t.spacing.sm }}>
+              {/* Editorial Description */}
+              <View style={{ gap: t.spacing.xs }}>
+                <Text variant="overline" color="textMuted">About this place</Text>
                 <Text numberOfLines={expanded ? undefined : 4}>{d.description}</Text>
                 <Button label={expanded ? 'Show less' : 'Read more'} variant="ghost" fullWidth={false} onPress={() => setExpanded((e) => !e)} />
               </View>
 
+              {/* Visitor Information */}
               <Card style={{ gap: t.spacing.lg }}>
                 <Text variant="heading" accessibilityRole="header">Visitor information</Text>
                 <InfoRow icon="sunny-outline" label="Best season" value={d.bestSeason} />
@@ -109,10 +185,13 @@ export default function DestinationScreen() {
               </Card>
 
               {d.attractions.length > 0 ? (
-                <View style={{ gap: t.spacing.sm }}>
-                  <SectionHeader title="Attractions" />
+                <View style={{ gap: t.spacing.md }}>
+                  <SectionHeader title="Attractions" subtitle="Highlights inside this destination" />
                   {d.attractions.map((a) => (
-                    <Card key={a.id} style={{ gap: 2 }}><Text variant="subheading">{a.name}</Text>{a.description ? <Text variant="caption" color="textMuted">{a.description}</Text> : null}</Card>
+                    <Card key={a.id} style={{ gap: 4 }}>
+                      <Text variant="subheading">{a.name}</Text>
+                      {a.description ? <Text variant="caption" color="textMuted">{a.description}</Text> : null}
+                    </Card>
                   ))}
                 </View>
               ) : null}
@@ -120,23 +199,28 @@ export default function DestinationScreen() {
               {d.latitude != null && d.longitude != null ? (
                 <View style={{ gap: t.spacing.sm }}>
                   <SectionHeader title="Location" actionLabel="Open in Maps" onAction={openInMaps} />
-                  <DestinationMap single points={[{ id: d.id, title: d.name, latitude: d.latitude, longitude: d.longitude }]} style={{ height: 180 }} />
+                  <View style={{ borderRadius: t.radius.md, overflow: 'hidden', borderWidth: 1, borderColor: t.colors.border }}>
+                    <DestinationMap single points={[{ id: d.id, title: d.name, latitude: d.latitude, longitude: d.longitude }]} style={{ height: 196 }} />
+                  </View>
                 </View>
               ) : null}
 
               <View style={{ gap: t.spacing.sm }}>
                 <SectionHeader title="Offline guide" />
-                <Card style={{ gap: t.spacing.sm }}>
+                <Card style={{ gap: t.spacing.md }}>
                   <Text color="textMuted">{saved ? `Downloaded ${timeAgo(saved.savedAt)} (${formatDateTime(saved.savedAt)}). It refreshes when you are on Wi-Fi.` : 'Save this guide to read it without a connection.'}</Text>
                   <Button label={saved ? 'Downloaded. Tap to remove' : 'Download for offline'} variant={saved ? 'secondary' : 'primary'} loading={busy} onPress={() => void toggleDownload()} leading={<Icon name={saved ? 'checkmark-circle' : 'cloud-download-outline'} size={20} color={saved ? 'primary' : 'textOnPrimary'} />} />
                 </Card>
               </View>
 
-              <View style={{ gap: t.spacing.sm }}>
+              <View style={{ gap: t.spacing.md }}>
                 <SectionHeader title="Reviews" actionLabel={d.reviewCount > 3 ? 'See all' : undefined} onAction={() => router.push({ pathname: '/reviews/all', params: { destinationId: id, name: d.name } })} />
                 {mine ? (
-                  <Card style={{ gap: 6, borderColor: t.colors.primary }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text variant="label" color="primary">Your review</Text><Text variant="caption" color="textMuted">{mine.status === 'PENDING' ? 'Waiting for moderation' : mine.status === 'HIDDEN' ? 'Hidden' : 'Published'}</Text></View>
+                  <Card style={{ gap: 8, borderColor: t.colors.primary, borderWidth: 1.5 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text variant="label" color="primary">Your review</Text>
+                      <Text variant="caption" color="textMuted">{mine.status === 'PENDING' ? 'Waiting for moderation' : mine.status === 'HIDDEN' ? 'Hidden' : 'Published'}</Text>
+                    </View>
                     <RatingStars value={mine.rating} />
                     {mine.comment ? <Text>{mine.comment}</Text> : null}
                     <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
@@ -149,17 +233,25 @@ export default function DestinationScreen() {
                 )}
                 {publicReviews.length === 0 && !mine ? <Text color="textMuted">No reviews yet. Be the first to share your visit.</Text> : null}
                 {publicReviews.map((r) => (
-                  <Card key={r.id} style={{ gap: 4 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text variant="label">{r.authorName}</Text><Text variant="caption" color="textMuted">{timeAgo(r.createdAt)}</Text></View>
-                    <RatingStars value={r.rating} size={14} />
+                  <Card key={r.id} style={{ gap: 8 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+                      <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: t.colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text variant="label" color="primaryOnSoft">{r.authorName.trim().charAt(0).toUpperCase()}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text variant="label">{r.authorName}</Text>
+                        <Text variant="caption" color="textMuted">{timeAgo(r.createdAt)}</Text>
+                      </View>
+                      <RatingStars value={r.rating} size={14} />
+                    </View>
                     {r.comment ? <Text>{r.comment}</Text> : null}
                   </Card>
                 ))}
               </View>
 
               {(nearby.data ?? []).length > 0 ? (
-                <View style={{ gap: t.spacing.sm }}>
-                  <SectionHeader title="Nearby places" />
+                <View style={{ gap: t.spacing.md }}>
+                  <SectionHeader title="Nearby places" subtitle="More destinations in the area" />
                   {nearby.data!.slice(0, 3).map((n) => <DestinationCard key={n.id} d={n} />)}
                 </View>
               ) : null}
