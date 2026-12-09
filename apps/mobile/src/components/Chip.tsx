@@ -12,12 +12,22 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
       accessibilityState={{ selected: !!selected }}
       accessibilityLabel={label}
       onPress={onPress}
-      style={{
-        minHeight: 40, paddingHorizontal: t.spacing.lg, borderRadius: t.radius.full, flexDirection: 'row', alignItems: 'center', gap: 6,
-        backgroundColor: selected ? t.colors.primary : t.colors.surface, borderWidth: 1, borderColor: selected ? t.colors.primary : t.colors.border,
-      }}
+      style={({ pressed }) => [
+        {
+          minHeight: 40,
+          paddingHorizontal: t.spacing.lg,
+          borderRadius: t.radius.full,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          backgroundColor: selected ? t.colors.primary : pressed ? t.colors.surfaceRaised : t.colors.surface,
+          borderWidth: 1,
+          borderColor: selected ? t.colors.primary : t.colors.border,
+        },
+        selected && t.mode === 'light' ? t.elevation.subtle : null,
+      ]}
     >
-      {icon ? <Icon name={icon} size={16} color={selected ? 'textOnPrimary' : 'textMuted'} /> : null}
+      {icon ? <Icon name={icon} size={15} color={selected ? 'textOnPrimary' : 'primary'} /> : null}
       <Text variant="label" style={{ color: selected ? t.colors.textOnPrimary : t.colors.text }}>{label}</Text>
     </Pressable>
   );

@@ -30,9 +30,20 @@ export function FavoriteButton({ id, isFavorite, overlay }: { id: string; isFavo
           onError: (e) => Alert.alert('Could not update saved places', errorMessage(e)),
         });
       }}
-      style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: overlay ? t.colors.surface : 'transparent' }}
+      style={({ pressed }) => [
+        {
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: overlay ? t.colors.scrimLight : pressed ? t.colors.accentSoft : 'transparent',
+          transform: [{ scale: pressed ? 0.92 : 1 }],
+        },
+        overlay && t.mode === 'light' ? t.elevation.subtle : null,
+      ]}
     >
-      <Icon name={isFavorite ? 'heart' : 'heart-outline'} size={24} color={isFavorite ? 'accent' : 'textMuted'} />
+      <Icon name={isFavorite ? 'heart' : 'heart-outline'} size={22} color={isFavorite ? 'accent' : 'text'} />
     </Pressable>
   );
 }

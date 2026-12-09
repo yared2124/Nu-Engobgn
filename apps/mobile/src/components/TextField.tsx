@@ -20,7 +20,7 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
   const borderColor = error ? t.colors.danger : focused ? t.colors.focusRing : t.colors.border;
   const secure = passwordToggle ? hidden : secureTextEntry;
   return (
-    <View style={{ gap: t.spacing.xs }}>
+    <View style={{ gap: t.spacing.xs + 2 }}>
       <Text variant="label">{label}</Text>
       <View>
         <TextInput
@@ -34,8 +34,14 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
           style={[
             t.typography.body,
             {
-              minHeight: multiline ? 110 : t.touchTarget.min, color: t.colors.text, backgroundColor: t.colors.surface, borderColor,
-              borderWidth: focused || error ? 2 : 1, borderRadius: t.radius.md, paddingHorizontal: t.spacing.lg, paddingVertical: multiline ? t.spacing.md : 0,
+              minHeight: multiline ? 116 : t.touchTarget.min + 2,
+              color: t.colors.text,
+              backgroundColor: t.colors.surface,
+              borderColor,
+              borderWidth: focused || error ? 2 : 1,
+              borderRadius: t.radius.md,
+              paddingHorizontal: t.spacing.lg,
+              paddingVertical: multiline ? t.spacing.md : 0,
               paddingRight: passwordToggle ? 52 : t.spacing.lg,
             },
             style,
@@ -43,7 +49,12 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
           {...rest}
         />
         {passwordToggle ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Show password' : 'Hide password'} onPress={() => setHidden((h) => !h)} style={{ position: 'absolute', right: 0, top: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            onPress={() => setHidden((h) => !h)}
+            style={{ position: 'absolute', right: 0, top: 0, width: 48, height: 50, alignItems: 'center', justifyContent: 'center' }}
+          >
             <Icon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color="textMuted" />
           </Pressable>
         ) : null}

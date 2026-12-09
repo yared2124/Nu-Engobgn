@@ -18,12 +18,16 @@ export function StatusBadge({ status }: { status: BookingStatus }) {
       accessibilityLabel={`Status: ${en.status[status]}`}
       style={{
         alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
         backgroundColor: c.bg,
         borderRadius: t.radius.full,
         paddingHorizontal: t.spacing.md,
-        paddingVertical: t.spacing.xs,
+        paddingVertical: t.spacing.xs + 1,
       }}
     >
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.fg }} />
       <Text variant="label" style={{ color: c.fg }}>
         {en.status[status]}
       </Text>

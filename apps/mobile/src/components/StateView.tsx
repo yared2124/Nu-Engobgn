@@ -1,8 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { en } from '../i18n/en';
-import { useTheme } from '../theme';
+import { useTheme, type ColorTokens } from '../theme';
 import { Button } from './Button';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export type StateKind = 'loading' | 'empty' | 'error' | 'offline';
@@ -22,10 +23,10 @@ export interface StateViewProps {
 export function StateView({ kind, title, body, actionLabel, onAction }: StateViewProps) {
   const t = useTheme();
   const copy = {
-    loading: { title: en.common.loading, body: undefined },
-    empty: { title: en.states.emptyTitle, body: undefined },
-    error: { title: en.states.errorTitle, body: en.states.errorBody },
-    offline: { title: en.states.offlineTitle, body: en.states.offlineBody },
+    loading: { title: en.common.loading, body: undefined, icon: undefined, bg: t.colors.primarySoft, iconColor: 'primary' as keyof ColorTokens },
+    empty: { title: en.states.emptyTitle, body: undefined, icon: 'compass-outline' as IconName, bg: t.colors.primarySoft, iconColor: 'primary' as keyof ColorTokens },
+    error: { title: en.states.errorTitle, body: en.states.errorBody, icon: 'alert-circle-outline' as IconName, bg: t.colors.dangerSoft, iconColor: 'dangerText' as keyof ColorTokens },
+    offline: { title: en.states.offlineTitle, body: en.states.offlineBody, icon: 'cloud-offline-outline' as IconName, bg: t.colors.surfaceRaised, iconColor: 'textMuted' as keyof ColorTokens },
   }[kind];
 
   return (
@@ -33,12 +34,18 @@ export function StateView({ kind, title, body, actionLabel, onAction }: StateVie
       accessibilityLiveRegion="polite"
       style={{ alignItems: 'center', justifyContent: 'center', padding: t.spacing.xxl, gap: t.spacing.md }}
     >
-      {kind === 'loading' ? <ActivityIndicator color={t.colors.primary} size="large" /> : null}
+      {kind === 'loading' ? (
+        <ActivityIndicator color={t.colors.primary} size="large" />
+      ) : copy.icon ? (
+        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: copy.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={copy.icon} size={30} color={copy.iconColor} />
+        </View>
+      ) : null}
       <Text variant="heading" style={{ textAlign: 'center' }}>
         {title ?? copy.title}
       </Text>
       {(body ?? copy.body) ? (
-        <Text color="textMuted" style={{ textAlign: 'center' }}>
+        <Text color="textMuted" style={{ textAlign: 'center', maxWidth: 300 }}>
           {body ?? copy.body}
         </Text>
       ) : null}

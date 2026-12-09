@@ -19,10 +19,10 @@ export function Button({ label, variant = 'primary', loading, disabled, fullWidt
   const inactive = disabled || loading; // loading also blocks double submit (UX-01)
 
   const palette = {
-    primary: { bg: t.colors.primary, pressed: t.colors.primaryPressed, fg: t.colors.textOnPrimary, border: 'transparent' },
-    secondary: { bg: 'transparent', pressed: t.colors.primarySoft, fg: t.colors.primary, border: t.colors.primary },
-    ghost: { bg: 'transparent', pressed: t.colors.primarySoft, fg: t.colors.primary, border: 'transparent' },
-    danger: { bg: t.colors.danger, pressed: t.colors.danger, fg: t.colors.textOnPrimary, border: 'transparent' },
+    primary: { bg: t.colors.primary, pressed: t.colors.primaryPressed, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
+    secondary: { bg: t.colors.surface, pressed: t.colors.primarySoft, fg: t.colors.primary, border: t.colors.primary, elevated: false },
+    ghost: { bg: 'transparent', pressed: t.colors.primarySoft, fg: t.colors.primary, border: 'transparent', elevated: false },
+    danger: { bg: t.colors.danger, pressed: t.colors.dangerText, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
   }[variant];
 
   return (
@@ -34,6 +34,7 @@ export function Button({ label, variant = 'primary', loading, disabled, fullWidt
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        palette.elevated && !inactive && t.mode === 'light' ? t.elevation.subtle : null,
         {
           minHeight: t.touchTarget.min,
           borderRadius: t.radius.md,
@@ -42,6 +43,7 @@ export function Button({ label, variant = 'primary', loading, disabled, fullWidt
           borderColor: palette.border,
           opacity: inactive ? 0.5 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
+          transform: [{ scale: pressed && !inactive ? 0.985 : 1 }],
         },
       ]}
       {...rest}

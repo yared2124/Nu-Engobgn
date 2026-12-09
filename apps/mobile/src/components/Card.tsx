@@ -7,7 +7,7 @@ export interface CardProps extends ViewProps {
   accessibilityLabel?: string;
 }
 
-/** Surface with a border (not only a shadow) so cards stay visible in dark mode and on low-end screens. */
+/** Elevated editorial surface with a crisp hairline border so cards hold depth in both light and dark modes. */
 export function Card({ onPress, children, style, accessibilityLabel, ...rest }: CardProps) {
   const t = useTheme();
   const container = {
@@ -16,6 +16,7 @@ export function Card({ onPress, children, style, accessibilityLabel, ...rest }: 
     borderWidth: 1,
     borderRadius: t.radius.md,
     padding: t.spacing.lg,
+    ...(t.mode === 'light' ? t.elevation.card : t.elevation.none),
   };
   if (onPress) {
     return (
@@ -23,7 +24,12 @@ export function Card({ onPress, children, style, accessibilityLabel, ...rest }: 
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={onPress}
-        style={({ pressed }) => [container, pressed && { backgroundColor: t.colors.primarySoft }, style as object]}
+        style={({ pressed }) => [
+          container,
+          { transform: [{ scale: pressed ? 0.99 : 1 }] },
+          pressed && { backgroundColor: t.colors.surfaceRaised },
+          style as object,
+        ]}
       >
         {children}
       </Pressable>
