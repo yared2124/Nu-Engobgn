@@ -22,10 +22,10 @@ export function KpiCard({
   const subClass = tone === 'warning' ? 'text-accent-700 font-medium' : 'text-muted';
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 shadow-card transition hover:border-hint">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand-300">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-subtle text-navy-700">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700">
           {icon}
         </span>
       </div>
