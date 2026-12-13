@@ -164,7 +164,7 @@ export default function Explore() {
         <FlatList
           data={items}
           keyExtractor={(d) => d.id}
-          contentContainerStyle={{ padding: t.screenPadding, gap: t.spacing.md, flexGrow: 1 }}
+          contentContainerStyle={{ padding: t.screenPadding, paddingBottom: 116, gap: t.spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={list.isRefetching && !list.isFetchingNextPage} onRefresh={() => void list.refetch()} tintColor={t.colors.primary} />}
           onEndReachedThreshold={0.6}
           onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
@@ -185,7 +185,7 @@ export default function Explore() {
             style={[
               {
                 position: 'absolute',
-                bottom: t.spacing.lg,
+                bottom: 96,
                 alignSelf: 'center',
                 backgroundColor: t.colors.scrimLight,
                 paddingHorizontal: t.spacing.lg,
