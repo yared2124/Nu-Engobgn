@@ -1,21 +1,21 @@
 /**
- * Admin Design System colour tokens.
- * Mirrors apps/mobile/src/theme/colors.ts with Admin Navy (#1A365D) for the portal shell.
+ * Admin Design System colour tokens — "Misty Forest & Lush Emerald".
+ * Mirrors apps/mobile/src/theme/colors.ts with a deep misty pine sidebar shell.
  */
 export const palette = {
-  green: { 50: '#E9F4ED', 100: '#CFE7D8', 500: '#0F723A', 600: '#0C5F31', 700: '#094B27', 300: '#4FB27A' },
-  orange: { 50: '#FDEBE3', 500: '#E05320', 700: '#A93A12', 300: '#F08A62' },
-  amber: { 50: '#FEF3DC', 500: '#F5A623', 800: '#5A3A00', 300: '#F8C45F' },
-  navy: { 50: '#E6ECF4', 700: '#1A365D', 800: '#142B4B', 900: '#0E1F38', 300: '#8FA6C6' },
-  red: { 50: '#FBE5DF', 700: '#9C2B0E', 400: '#F2866A' },
+  green: { 50: '#E6F7E9', 100: '#CBEFD2', 300: '#3BE04B', 500: '#0E8416', 600: '#0C7413', 700: '#0A6510' },
+  orange: { 50: '#FDECEC', 300: '#F46B68', 500: '#E53935', 700: '#C62828' },
+  amber: { 50: '#FEF6DC', 300: '#F8CB46', 500: '#F5B400', 800: '#4A3300' },
+  navy: { 50: '#E6F2EB', 300: '#8AB89B', 700: '#12261A', 800: '#0E1F15', 900: '#0A170F' },
+  red: { 50: '#FCEAE8', 400: '#F2867A', 700: '#B4281B' },
   gray: {
     0: '#FFFFFF',
-    50: '#F6F8F6',
-    100: '#EDF1EE',
-    200: '#DCE3DE',
-    400: '#8A9A91',
-    600: '#4B5B52',
-    900: '#14201A',
+    50: '#F6FAF7',
+    100: '#EBF3ED',
+    200: '#DAE6DD',
+    400: '#899B8F',
+    600: '#516357',
+    900: '#111D15',
   },
 } as const;
 
@@ -44,4 +44,3 @@ export const colors = {
   navy: palette.navy[700],
   navySoft: palette.navy[50],
 } as const;
-
