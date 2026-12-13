@@ -154,14 +154,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-sm font-medium transition ${
                 active
-                  ? 'bg-navy-900 text-white shadow-sm ring-1 ring-white/15'
+                  ? 'bg-brand-500 text-white shadow-sm ring-1 ring-white/20'
                   : 'text-navy-50/80 hover:bg-navy-800 hover:text-white'
               }`}
             >
               <span className="flex items-center gap-3">
-                <Icon className={`h-4 w-4 ${active ? 'text-brand-300' : 'text-navy-300'}`} />
+                <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-navy-300'}`} />
                 {item.label}
               </span>
               {badge > 0 && (
@@ -226,7 +226,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/85 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -265,7 +265,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-muted transition hover:border-hint hover:text-ink"
+              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition hover:border-brand-500 hover:text-ink"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Quick search...</span>
@@ -273,12 +273,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
             {/* SLA Bell */}
             <div className="relative">
-              <button
-                type="button"
-                onClick={() => setBellOpen((o) => !o)}
-                className="relative rounded-lg border border-line bg-surface p-2 text-muted transition hover:bg-subtle hover:text-ink"
-                aria-label="SLA alerts"
-              >
+            <button
+              type="button"
+              onClick={() => setBellOpen((o) => !o)}
+              className="relative rounded-full border border-line bg-surface p-2 text-muted transition hover:bg-brand-50 hover:text-brand-700"
+              aria-label="SLA alerts"
+            >
                 <Bell className="h-4 w-4" />
                 {overdueBookings.length > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">
@@ -421,7 +421,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <button
             type="submit"
-            className="w-full rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+            className="w-full rounded-full bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
             Verify & Unlock Portal
           </button>
