@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
 import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
 import { DEMO_ACCOUNTS } from '../../src/data/seed';
-import { IS_LOCAL_API, USE_MOCK } from '../../src/config';
+import { API_URL, IS_LOCAL_API, USE_MOCK } from '../../src/config';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -45,7 +45,8 @@ export default function Login() {
   }
 
   return (
-    <Screen>
+    <Screen mintWash>
+      {/* Misty Forest Welcome Hero (inspired by Screen 1) */}
       <View
         style={[
           {
@@ -53,35 +54,83 @@ export default function Login() {
             borderRadius: t.radius.xl,
             padding: t.spacing.xl,
             alignItems: 'center',
-            gap: t.spacing.sm,
+            gap: t.spacing.md,
+            borderWidth: 1,
+            borderColor: t.colors.glassDarkBorder,
           },
           t.mode === 'light' ? t.elevation.floating : null,
         ]}
       >
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: t.colors.heroSurface, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="earth" size={34} color="highlight" />
+        <View
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: t.colors.heroSurface,
+            borderWidth: 1,
+            borderColor: t.colors.glassDarkBorder,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="leaf" size={30} color="primaryVibrant" />
         </View>
-        <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>Nu Engobgn</Text>
-        <Text variant="title" accessibilityRole="header" style={{ color: t.colors.heroText, textAlign: 'center' }}>Welcome back</Text>
-        <Text style={{ color: t.colors.heroTextMuted, textAlign: 'center' }}>Log in to save places, plan trips, and send booking requests.</Text>
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>
+            Nu Engobgn · ኑ እንጎብኝ
+          </Text>
+          <Text variant="title" accessibilityRole="header" style={{ color: t.colors.heroText, textAlign: 'center' }}>
+            Your Next Adventure Starts Here!
+          </Text>
+          <Text style={{ color: t.colors.heroTextMuted, textAlign: 'center' }}>
+            Plan smarter, travel better. Discover top stays, expert guides, and Ethiopian gems in one app.
+          </Text>
+        </View>
       </View>
 
       {formError ? <Banner kind="danger" message={formError} /> : null}
 
       <Card style={{ gap: t.spacing.md }}>
-        <TextField label="Email" value={email} onChangeText={setEmail} error={errors.email} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@example.com" />
-        <TextField label="Password" value={password} onChangeText={setPassword} error={errors.password} passwordToggle autoComplete="password" onSubmitEditing={() => void submit()} />
+        <TextField
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          error={errors.email}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          placeholder="you@example.com"
+        />
+        <TextField
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          error={errors.password}
+          passwordToggle
+          autoComplete="password"
+          onSubmitEditing={() => void submit()}
+        />
         <Button label="Forgot password?" variant="ghost" fullWidth={false} onPress={() => router.push('/(auth)/forgot-password')} />
-        <Button label="Log in" loading={busy} onPress={() => void submit()} />
+        <Button label="Get Started" loading={busy} onPress={() => void submit()} />
       </Card>
 
       <View style={{ gap: t.spacing.sm }}>
-        <Button label="Create an account" variant="secondary" onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })} />
+        <Button
+          label="Create an account"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })}
+        />
         <Button label="Browse as guest" variant="ghost" onPress={() => router.replace('/(tabs)')} />
       </View>
 
       {USE_MOCK || IS_LOCAL_API ? (
-        <Banner kind="info" title={USE_MOCK ? 'Mock mode: demo accounts' : 'Local shared server: demo accounts'} message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}`} actionLabel="Use the verified demo account" onAction={() => void submit(DEMO_ACCOUNTS.verified)} />
+        <Banner
+          kind="info"
+          title={USE_MOCK ? 'Mock mode: demo accounts' : 'Local shared server: demo accounts'}
+          message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}${USE_MOCK ? '' : `\nAPI: ${API_URL}`}`}
+          actionLabel="Use the verified demo account"
+          onAction={() => void submit(DEMO_ACCOUNTS.verified)}
+        />
       ) : null}
     </Screen>
   );
