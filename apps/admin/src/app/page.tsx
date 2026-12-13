@@ -89,7 +89,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/bookings"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
           >
             Review Queue
             <ArrowRight className="h-4 w-4" />
