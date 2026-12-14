@@ -13,7 +13,7 @@ export default function Saved() {
   const q = useFavorites();
   if (status !== 'authed') {
     return (
-      <Screen>
+      <Screen mintWash tabBarSpace>
         <StateView
           kind="empty"
           title="Save places you love"
@@ -26,7 +26,7 @@ export default function Saved() {
   }
   const items = flatten(q.data);
   return (
-    <Screen onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen mintWash tabBarSpace onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <QueryBoundary
         query={q}
         isEmpty={items.length === 0}
