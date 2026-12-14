@@ -55,7 +55,7 @@ export default function Profile() {
 
   if (status !== 'authed' || !user) {
     return (
-      <Screen>
+      <Screen mintWash tabBarSpace>
         <View
           style={[
             {
@@ -92,7 +92,7 @@ export default function Profile() {
     );
   }
   return (
-    <Screen>
+    <Screen mintWash tabBarSpace>
       {/* Editorial Traveler Profile Card */}
       <View
         style={[
