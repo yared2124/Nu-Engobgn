@@ -1,21 +1,66 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { Banner, Chip, DestinationCard, Icon, QueryBoundary, Screen, SectionHeader, Text } from '../../src/components';
+import {
+  Banner,
+  Chip,
+  DestinationCard,
+  HeaderBell,
+  Icon,
+  QueryBoundary,
+  RemoteImage,
+  Screen,
+  SectionHeader,
+  Text,
+  type IconName,
+} from '../../src/components';
 import { flatten, useCategories, useDestinations } from '../../src/features/destinations';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme, type ColorTokens } from '../../src/theme';
+
+function categoryIcon(slug: string): IconName {
+  const s = slug.toLowerCase();
+  if (s.includes('nature') || s.includes('mountain') || s.includes('park') || s.includes('trek')) return 'leaf-outline';
+  if (s.includes('water') || s.includes('lake') || s.includes('beach') || s.includes('fall')) return 'water-outline';
+  if (s.includes('histor') || s.includes('heritage') || s.includes('church') || s.includes('castle')) return 'business-outline';
+  if (s.includes('cultur') || s.includes('food') || s.includes('coffee')) return 'cafe-outline';
+  if (s.includes('wild') || s.includes('safari')) return 'paw-outline';
+  return 'compass-outline';
+}
 
 export default function Home() {
   const t = useTheme();
   const router = useRouter();
   const qc = useQueryClient();
   const { user, status } = useAuth();
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
   const categories = useCategories();
   const featured = useDestinations({ sort: 'rating', limit: 6 });
-  const recent = useDestinations({ sort: 'newest', limit: 4 });
-  const refreshing = featured.isRefetching || recent.isRefetching;
+  const nearby = useDestinations({ sort: 'newest', category: activeCategory ?? undefined, limit: 6 });
+  const refreshing = featured.isRefetching || nearby.isRefetching;
+
+  const firstName = status === 'authed' && user ? user.name.trim().split(/\s+/)[0] : null;
+  const initials =
+    status === 'authed' && user
+      ? user.name
+          .trim()
+          .split(/\s+/)
+          .map((p) => p[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase()
+      : 'NE';
+
+  const nearbyItems = flatten(nearby.data);
+  const nearbyPairs = useMemo(() => {
+    const rows: (typeof nearbyItems)[] = [];
+    for (let i = 0; i < Math.min(nearbyItems.length, 4); i += 2) {
+      rows.push(nearbyItems.slice(i, i + 2));
+    }
+    return rows;
+  }, [nearbyItems]);
 
   const services: {
     type: 'HOTEL' | 'TOUR_GUIDE' | 'TOUR_PACKAGE';
@@ -38,126 +83,224 @@ export default function Home() {
   ];
 
   return (
-    <Screen onRefresh={() => void qc.invalidateQueries()} refreshing={refreshing}>
-      {/* Editorial Hero Banner */}
-      <View
-        style={[
-          {
-            backgroundColor: t.colors.heroBg,
-            borderRadius: t.radius.xl,
-            padding: t.spacing.xl,
-            gap: t.spacing.lg,
-          },
-          t.mode === 'light' ? t.elevation.floating : null,
-        ]}
-      >
-        <View style={{ gap: t.spacing.sm }}>
-          <View
-            style={{
-              alignSelf: 'flex-start',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              backgroundColor: t.colors.heroSurface,
-              paddingHorizontal: t.spacing.md,
-              paddingVertical: 5,
-              borderRadius: t.radius.full,
-            }}
-          >
-            <Icon name="earth" size={14} color="highlight" />
-            <Text variant="overline" style={{ color: t.colors.heroText }}>
-              Ethiopia Travel Guide
+    <Screen
+      mintWash
+      tabBarSpace
+      edges={['top', 'left', 'right']}
+      onRefresh={() => void qc.invalidateQueries()}
+      refreshing={refreshing}
+      contentStyle={{ gap: t.spacing.xl - 4 }}
+    >
+      {/* Top User Greeting Header + Circular Bell */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open profile"
+          onPress={() => router.push('/(tabs)/profile')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, flex: 1 }}
+        >
+          {status === 'authed' && user?.imageUrl ? (
+            <RemoteImage
+              uri={user.imageUrl}
+              alt={user.name}
+              style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: t.colors.surface }}
+            />
+          ) : (
+            <View
+              style={[
+                {
+                  width: 46,
+                  height: 46,
+                  borderRadius: 23,
+                  backgroundColor: t.colors.primary,
+                  borderWidth: 2,
+                  borderColor: t.colors.surface,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                t.mode === 'light' ? t.elevation.subtle : null,
+              ]}
+            >
+              <Text variant="label" style={{ color: t.colors.textOnPrimary, fontSize: 15 }}>
+                {initials}
+              </Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Text variant="subheading" numberOfLines={1} style={{ fontSize: 16, lineHeight: 21 }}>
+              {firstName ? `Hello ${firstName}!` : 'Hello Explorer!'}
+            </Text>
+            <Text variant="caption" color="textMuted" numberOfLines={1}>
+              {status === 'authed' ? 'Ethiopia Traveler' : 'Nu Engobgn Guide'}
             </Text>
           </View>
-          <Text variant="display" accessibilityRole="header" style={{ color: t.colors.heroText }}>
-            {status === 'authed' && user ? `Hello, ${user.name.split(' ')[0]}` : 'Discover Ethiopia'}
-          </Text>
-          <Text style={{ color: t.colors.heroTextMuted }}>
-            Explore ancient heritage, highland landscapes, and trusted local experiences.
-          </Text>
-        </View>
+        </Pressable>
+        <HeaderBell />
+      </View>
 
-        <Pressable
-          accessibilityRole="search"
-          accessibilityLabel="Search destinations"
-          onPress={() => router.push({ pathname: '/(tabs)/explore', params: { focus: '1' } })}
-          style={({ pressed }) => [
-            {
-              minHeight: 54,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: t.spacing.md,
-              paddingLeft: t.spacing.lg,
-              paddingRight: t.spacing.sm,
-              borderRadius: t.radius.full,
-              backgroundColor: pressed ? t.colors.surfaceRaised : t.colors.surface,
-            },
-            t.mode === 'light' ? t.elevation.card : null,
-          ]}
-        >
-          <Icon name="search" size={20} color="primary" />
-          <Text color="textMuted" style={{ flex: 1 }}>Search places, regions, attractions</Text>
+      {/* Hero Headline + Pill Search Bar + Filter Button */}
+      <View style={{ gap: t.spacing.md + 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text
+            variant="display"
+            accessibilityRole="header"
+            style={{ fontSize: 27, lineHeight: 34, letterSpacing: -0.5, flexShrink: 1 }}
+          >
+            Let&apos;s Prepare Your Trip
+          </Text>
           <View
             style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
+              width: 34,
+              height: 34,
+              borderRadius: 17,
               backgroundColor: t.colors.primarySoft,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="options-outline" size={18} color="primary" />
+            <Icon name="airplane" size={18} color="primary" />
           </View>
-        </Pressable>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm + 2 }}>
+          <Pressable
+            accessibilityRole="search"
+            accessibilityLabel="Search destinations"
+            onPress={() => router.push({ pathname: '/(tabs)/explore', params: { focus: '1' } })}
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                minHeight: 54,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: t.spacing.md,
+                paddingHorizontal: t.spacing.lg,
+                borderRadius: t.radius.full,
+                backgroundColor: pressed ? t.colors.surfaceRaised : t.colors.surface,
+                borderWidth: 1,
+                borderColor: t.colors.border,
+              },
+              t.mode === 'light' ? t.elevation.subtle : null,
+            ]}
+          >
+            <Icon name="search-outline" size={21} color="textMuted" />
+            <Text color="textMuted" style={{ flex: 1 }}>
+              Search your place
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open filters"
+            onPress={() => router.push('/(tabs)/explore')}
+            style={({ pressed }) => [
+              {
+                width: 54,
+                height: 54,
+                borderRadius: 27,
+                backgroundColor: pressed ? t.colors.primarySoft : t.colors.surface,
+                borderWidth: 1,
+                borderColor: t.colors.border,
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              },
+              t.mode === 'light' ? t.elevation.subtle : null,
+            ]}
+          >
+            <Icon name="options-outline" size={21} color="text" />
+          </Pressable>
+        </View>
       </View>
 
       {status === 'authed' && user && !user.emailVerified ? (
-        <Banner kind="warning" title="Verify your email" message="You need a verified email to write reviews and send booking requests." actionLabel="Verify now" onAction={() => router.push('/(auth)/verify-email')} />
+        <Banner
+          kind="warning"
+          title="Verify your email"
+          message="You need a verified email to write reviews and send booking requests."
+          actionLabel="Verify now"
+          onAction={() => router.push('/(auth)/verify-email')}
+        />
       ) : null}
 
-      {/* Categories */}
-      {(categories.data ?? []).length > 0 ? (
-        <View style={{ gap: t.spacing.sm }}>
-          <Text variant="overline" color="textMuted">Browse by interest</Text>
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={categories.data ?? []}
-            keyExtractor={(c) => c.id}
-            contentContainerStyle={{ gap: t.spacing.sm, paddingVertical: 2 }}
-            renderItem={({ item }) => (
-              <Chip label={item.name} onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: item.slug } })} />
-            )}
-          />
-        </View>
-      ) : null}
-
-      {/* Featured Destinations */}
+      {/* Recommended Immersive Cards */}
       <View style={{ gap: t.spacing.md }}>
         <SectionHeader
-          title="Featured destinations"
-          subtitle="Top-rated wonders across Ethiopia"
+          title="Recommended"
           actionLabel="See all"
           onAction={() => router.push('/(tabs)/explore')}
         />
-        <QueryBoundary query={featured} isEmpty={flatten(featured.data).length === 0} emptyTitle="No destinations yet" emptyBody="Check back soon.">
+        <QueryBoundary
+          query={featured}
+          isEmpty={flatten(featured.data).length === 0}
+          emptyTitle="No destinations yet"
+          emptyBody="Check back soon."
+        >
           <FlatList
             horizontal
             showsHorizontalScrollIndicator={false}
             data={flatten(featured.data)}
             keyExtractor={(d) => d.id}
-            contentContainerStyle={{ gap: t.spacing.md, paddingBottom: 4 }}
-            renderItem={({ item }) => <DestinationCard d={item} variant="large" width={284} />}
+            contentContainerStyle={{ gap: t.spacing.md, paddingBottom: 6 }}
+            renderItem={({ item }) => <DestinationCard d={item} variant="large" width={296} />}
           />
         </QueryBoundary>
       </View>
 
-      {/* Services Trio */}
+      {/* Explore Nearby + Category Pills + 2-Column Photo Grid */}
       <View style={{ gap: t.spacing.md }}>
         <SectionHeader
-          title="Hotels, guides and tours"
-          subtitle="Verified local travel partners"
+          title="Explore Nearby"
+          actionLabel="See all"
+          onAction={() => router.push('/(tabs)/explore')}
+        />
+
+        {(categories.data ?? []).length > 0 ? (
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={[{ id: 'for-you', name: 'For You', slug: '' }, ...(categories.data ?? [])]}
+            keyExtractor={(c) => c.id}
+            contentContainerStyle={{ gap: t.spacing.sm, paddingVertical: 2 }}
+            renderItem={({ item }) => {
+              const isAll = item.slug === '';
+              const selected = isAll ? activeCategory === null : activeCategory === item.slug;
+              return (
+                <Chip
+                  label={item.name}
+                  selected={selected}
+                  icon={isAll ? undefined : categoryIcon(item.slug)}
+                  onPress={() => setActiveCategory(isAll ? null : item.slug)}
+                />
+              );
+            }}
+          />
+        ) : null}
+
+        <QueryBoundary
+          query={nearby}
+          isEmpty={nearbyItems.length === 0}
+          emptyTitle="No places in this category"
+          emptyBody="Try another category or explore all destinations."
+        >
+          <View style={{ gap: t.spacing.md }}>
+            {nearbyPairs.map((pair, idx) => (
+              <View key={idx} style={{ flexDirection: 'row', gap: t.spacing.md }}>
+                {pair.map((d) => (
+                  <DestinationCard key={d.id} d={d} variant="grid" />
+                ))}
+                {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
+              </View>
+            ))}
+          </View>
+        </QueryBoundary>
+      </View>
+
+      {/* Verified Local Travel Partners */}
+      <View style={{ gap: t.spacing.md }}>
+        <SectionHeader
+          title="Stays, guides & tours"
+          subtitle="Verified Ethiopian travel partners"
           actionLabel="See all"
           onAction={() => router.push('/services')}
         />
@@ -173,34 +316,37 @@ export default function Home() {
                   flex: 1,
                   minHeight: 112,
                   padding: t.spacing.md,
-                  borderRadius: t.radius.md,
+                  borderRadius: t.radius.lg,
                   backgroundColor: pressed ? t.colors.surfaceRaised : t.colors.surface,
                   borderWidth: 1,
                   borderColor: t.colors.border,
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 6,
-                  transform: [{ scale: pressed ? 0.98 : 1 }],
+                  transform: [{ scale: pressed ? 0.97 : 1 }],
                 },
                 t.mode === 'light' ? t.elevation.card : null,
               ]}
             >
-              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: s.tintBg, alignItems: 'center', justifyContent: 'center' }}>
+              <View
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 23,
+                  backgroundColor: s.tintBg,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <Icon name={s.icon} size={22} color={s.iconColor} />
               </View>
               <Text variant="label">{s.label}</Text>
-              <Text variant="caption" color="textMuted" style={{ fontSize: 11, lineHeight: 14 }}>{s.caption}</Text>
+              <Text variant="caption" color="textMuted" style={{ fontSize: 11, lineHeight: 14 }}>
+                {s.caption}
+              </Text>
             </Pressable>
           ))}
         </View>
-      </View>
-
-      {/* Recently Added */}
-      <View style={{ gap: t.spacing.md }}>
-        <SectionHeader title="Recently added" subtitle="Fresh places to inspire your itinerary" />
-        <QueryBoundary query={recent} isEmpty={flatten(recent.data).length === 0}>
-          <View style={{ gap: t.spacing.md }}>{flatten(recent.data).map((d) => <DestinationCard key={d.id} d={d} />)}</View>
-        </QueryBoundary>
       </View>
     </Screen>
   );
