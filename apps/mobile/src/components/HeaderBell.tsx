@@ -17,27 +17,36 @@ export function HeaderBell() {
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
       onPress={() => requireAuth({ returnTo: '/notifications' }) && router.push('/notifications')}
-      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: 4 }}
+      style={({ pressed }) => ({
+        width: 46,
+        height: 46,
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: [{ scale: pressed ? 0.94 : 1 }],
+      })}
     >
       <View
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: 19,
-          backgroundColor: t.colors.surfaceRaised,
-          borderWidth: 1,
-          borderColor: t.colors.border,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          {
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: t.colors.surface,
+            borderWidth: 1,
+            borderColor: t.colors.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          t.mode === 'light' ? t.elevation.subtle : null,
+        ]}
       >
-        <Icon name="notifications-outline" size={20} color="text" />
+        <Icon name="notifications-outline" size={21} color="text" />
       </View>
       {count > 0 ? (
         <View
           style={{
             position: 'absolute',
-            top: 4,
+            top: 3,
             right: 2,
             minWidth: 18,
             height: 18,
@@ -50,7 +59,9 @@ export function HeaderBell() {
             paddingHorizontal: 4,
           }}
         >
-          <Text variant="caption" style={{ color: t.colors.textOnPrimary, fontSize: 10, lineHeight: 13 }}>{count > 9 ? '9+' : count}</Text>
+          <Text variant="caption" style={{ color: t.colors.onMedia, fontSize: 10, lineHeight: 13 }}>
+            {count > 9 ? '9+' : count}
+          </Text>
         </View>
       ) : null}
     </Pressable>

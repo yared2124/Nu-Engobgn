@@ -1,6 +1,6 @@
 import { useRouter, usePathname } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { LoginInput, RegisterInput } from '@nu/shared';
+import type { GoogleAuthInput, LoginInput, RegisterInput } from '@nu/shared';
 import { api } from '../api/endpoints';
 import { isOfflineError, onSessionExpired } from '../api/client';
 import { getRefreshToken } from '../api/tokenStore';
@@ -15,6 +15,7 @@ interface AuthValue {
   /** Stable id used in cache keys. */
   uid: string;
   signIn: (i: LoginInput) => Promise<UserDto>;
+  signInWithGoogle: (i: GoogleAuthInput) => Promise<UserDto>;
   register: (i: RegisterInput) => Promise<UserDto>;
   signOut: () => Promise<void>;
   setUser: (u: UserDto) => void;
@@ -69,6 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       uid: user?.id ?? GUEST,
       signIn: async (i) => finishAuth(await api.auth.login(i)),
+      signInWithGoogle: async (i) => finishAuth(await api.auth.google(i)),
       register: async (i) => finishAuth(await api.auth.register(i)),
       signOut: async () => {
         try {

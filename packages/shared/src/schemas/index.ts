@@ -24,6 +24,14 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(LIMITS.PASSWORD_MAX),
 });
 
+export const googleAuthSchema = z.object({
+  idToken: z.string().min(1).optional(),
+  accessToken: z.string().min(1).optional(),
+  email: z.string().trim().toLowerCase().email(),
+  name: z.string().trim().min(1).max(LIMITS.NAME_MAX),
+  imageUrl: z.string().url().nullable().optional(),
+});
+
 export const createTripSchema = z
   .object({
     title: z.string().trim().min(1).max(LIMITS.TRIP_TITLE_MAX),
@@ -77,6 +85,7 @@ export const rejectBookingSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
 export type CreateTripInput = z.infer<typeof createTripSchema>;
 export type CreateTripItemInput = z.infer<typeof createTripItemSchema>;
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;

@@ -15,9 +15,17 @@ export function userRoutes(r: Router) {
 
   r.patch('/users/me', (ctx) => {
     const user = me(ctx);
-    const b = parse(z.object({ name: z.string().trim().min(1).max(LIMITS.NAME_MAX).optional(), phone: phoneE164.nullable().optional() }), ctx.body);
+    const b = parse(
+      z.object({
+        name: z.string().trim().min(1).max(LIMITS.NAME_MAX).optional(),
+        phone: phoneE164.nullable().optional(),
+        imageUrl: z.string().trim().min(1).max(2048).nullable().optional(),
+      }),
+      ctx.body,
+    );
     if (b.name !== undefined) user.name = b.name;
     if (b.phone !== undefined) user.phone = b.phone;
+    if (b.imageUrl !== undefined) user.imageUrl = b.imageUrl;
     return ok(toUser(user));
   });
 

@@ -90,54 +90,54 @@ export default function Home() {
       onRefresh={() => void qc.invalidateQueries()}
       refreshing={refreshing}
       contentStyle={{ gap: t.spacing.xl - 4 }}
-    >
-      {/* Top User Greeting Header + Circular Bell */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open profile"
-          onPress={() => router.push('/(tabs)/profile')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, flex: 1 }}
-        >
-          {status === 'authed' && user?.imageUrl ? (
-            <RemoteImage
-              uri={user.imageUrl}
-              alt={user.name}
-              style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: t.colors.surface }}
-            />
-          ) : (
-            <View
-              style={[
-                {
-                  width: 46,
-                  height: 46,
-                  borderRadius: 23,
-                  backgroundColor: t.colors.primary,
-                  borderWidth: 2,
-                  borderColor: t.colors.surface,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                t.mode === 'light' ? t.elevation.subtle : null,
-              ]}
-            >
-              <Text variant="label" style={{ color: t.colors.textOnPrimary, fontSize: 15 }}>
-                {initials}
+      header={
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+            onPress={() => router.push('/(tabs)/profile')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, flex: 1 }}
+          >
+            {status === 'authed' && user?.imageUrl ? (
+              <RemoteImage
+                uri={user.imageUrl}
+                alt={user.name}
+                style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: t.colors.surface }}
+              />
+            ) : (
+              <View
+                style={[
+                  {
+                    width: 46,
+                    height: 46,
+                    borderRadius: 23,
+                    backgroundColor: t.colors.primary,
+                    borderWidth: 2,
+                    borderColor: t.colors.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  },
+                  t.mode === 'light' ? t.elevation.subtle : null,
+                ]}
+              >
+                <Text variant="label" style={{ color: t.colors.textOnPrimary, fontSize: 15 }}>
+                  {initials}
+                </Text>
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text variant="subheading" numberOfLines={1} style={{ fontSize: 16, lineHeight: 21 }}>
+                {firstName ? `Hello ${firstName}!` : 'Hello Explorer!'}
+              </Text>
+              <Text variant="caption" color="textMuted" numberOfLines={1}>
+                {status === 'authed' ? 'Ethiopia Traveler' : 'Nu Engobgn Guide'}
               </Text>
             </View>
-          )}
-          <View style={{ flex: 1 }}>
-            <Text variant="subheading" numberOfLines={1} style={{ fontSize: 16, lineHeight: 21 }}>
-              {firstName ? `Hello ${firstName}!` : 'Hello Explorer!'}
-            </Text>
-            <Text variant="caption" color="textMuted" numberOfLines={1}>
-              {status === 'authed' ? 'Ethiopia Traveler' : 'Nu Engobgn Guide'}
-            </Text>
-          </View>
-        </Pressable>
-        <HeaderBell />
-      </View>
-
+          </Pressable>
+          <HeaderBell />
+        </View>
+      }
+    >
       {/* Hero Headline + Pill Search Bar + Filter Button */}
       <View style={{ gap: t.spacing.md + 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

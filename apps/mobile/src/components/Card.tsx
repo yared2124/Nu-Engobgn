@@ -7,14 +7,14 @@ export interface CardProps extends ViewProps {
   accessibilityLabel?: string;
 }
 
-/** Elevated editorial surface with a crisp hairline border so cards hold depth in both light and dark modes. */
+/** Airy rounded card surface with soft shadow and crisp hairline border. */
 export function Card({ onPress, children, style, accessibilityLabel, ...rest }: CardProps) {
   const t = useTheme();
   const container = {
     backgroundColor: t.colors.surface,
     borderColor: t.colors.border,
     borderWidth: 1,
-    borderRadius: t.radius.md,
+    borderRadius: t.radius.lg,
     padding: t.spacing.lg,
     ...(t.mode === 'light' ? t.elevation.card : t.elevation.none),
   };

@@ -5,6 +5,7 @@ import {
   createTripSchema,
   dateOnly,
   ErrorCode,
+  googleAuthSchema,
   LIMITS,
   loginSchema,
   phoneE164,
@@ -39,6 +40,7 @@ import {
   type Ctx,
   type Router,
 } from './helpers';
+import { normalizeUploadUrl } from './uploads';
 import type {
   BookingRow,
   DestinationRow,
@@ -306,6 +308,48 @@ export function registerTravelerRoutes(r: Router) {
     return ok({ user: toUser(user), ...issueSession(ctx.db, user, ctx.now) });
   });
 
+  r.post('/auth/google', (ctx) => {
+    const body = parse(googleAuthSchema, ctx.body);
+    rateLimit(ctx.db, ctx.now, 'google-auth', 30, 3600_000);
+    const email = body.email.toLowerCase();
+    const existing = ctx.db.users.find((u) => u.email.toLowerCase() === email && u.status !== 'DELETED');
+    if (existing) {
+      if (existing.status === 'SUSPENDED') throw forbidden('This account is suspended. Contact support.');
+      if (!existing.emailVerifiedAt) {
+        existing.emailVerifiedAt = ctx.now.toISOString();
+        existing.status = 'ACTIVE';
+        existing.verifyCode = null;
+      }
+      if (!existing.imageUrl && body.imageUrl) existing.imageUrl = body.imageUrl;
+      existing.failedLogins = 0;
+      existing.lockedUntil = null;
+      existing.lastLoginAt = ctx.now.toISOString();
+      return ok({ user: toUser(existing), ...issueSession(ctx.db, existing, ctx.now) });
+    }
+    const user: UserRow = {
+      id: uuid(),
+      email,
+      passwordHash: mockHash(`google-oauth:${uuid()}`),
+      role: 'TOURIST',
+      status: 'ACTIVE',
+      name: body.name,
+      phone: null,
+      imageUrl: body.imageUrl ?? null,
+      emailVerifiedAt: ctx.now.toISOString(),
+      pendingEmail: null,
+      verifyCode: null,
+      resetCode: null,
+      failedLogins: 0,
+      lockedUntil: null,
+      promotions: false,
+      mfaEnabled: false,
+      lastLoginAt: ctx.now.toISOString(),
+      createdAt: ctx.now.toISOString(),
+    };
+    ctx.db.users.push(user);
+    return created({ user: toUser(user), ...issueSession(ctx.db, user, ctx.now) });
+  });
+
   r.post('/auth/refresh', (ctx) => {
     const { refreshToken } = parse(z.object({ refreshToken: z.string().min(1) }), ctx.body);
     const out = rotate(ctx.db, refreshToken, ctx.now);
@@ -391,11 +435,16 @@ export function registerTravelerRoutes(r: Router) {
   r.patch('/users/me', (ctx) => {
     const user = me(ctx);
     const b = parse(
-      z.object({ name: z.string().trim().min(1).max(LIMITS.NAME_MAX).optional(), phone: phoneE164.nullable().optional() }),
+      z.object({
+        name: z.string().trim().min(1).max(LIMITS.NAME_MAX).optional(),
+        phone: phoneE164.nullable().optional(),
+        imageUrl: z.string().trim().min(1).max(2048).nullable().optional(),
+      }),
       ctx.body,
     );
     if (b.name !== undefined) user.name = b.name;
     if (b.phone !== undefined) user.phone = b.phone;
+    if (b.imageUrl !== undefined) user.imageUrl = b.imageUrl ? normalizeUploadUrl(b.imageUrl) : null;
     return ok(toUser(user));
   });
   r.post('/users/me/email', (ctx) => {

@@ -1,42 +1,45 @@
 /**
- * International editorial tourism colour system: "Warm Highland Teal & Terracotta".
+ * Misty Forest & Lush Emerald colour system for Nu Engobgn.
  *
- * - Primary: Deep Highland Emerald-Teal (#0B6B60) — adventurous, serene, authoritative.
- * - Canvas: Warm Ivory Sand (#FAF7F2) + Crisp White cards (#FFFFFF) — sunlit editorial warmth.
- * - Accent: Lalibela Terracotta (#D4552B / text-safe #A83B17) — vibrant travel highlights & favorites.
- * - Highlight: Sunlit Ethiopian Gold (#E69B19 / text #4A2D00) — ratings, badges & amber status.
+ * - Primary: Lush Emerald Green (#0E8416, vibrant decorative #16B81E) — fresh, nature-led CTAs & active states.
+ * - Canvas: Crisp Mint-Tinted Off-White (#F6FAF7) + Pure White cards (#FFFFFF) + soft mint top wash (#DDF2E1).
+ * - Accent: Vivid Coral Heart (#E53935 / text-safe #C62828) — favorites & urgent highlights.
+ * - Highlight: Warm Starlight Amber (#F5B400 / text #4A3300) — ratings & stars.
+ * - Surfaces & Glass: Frosted dark-forest glass overlays over photography + floating pill navigation.
  *
  * Every text/surface pair is verified against WCAG 2.1 AA in both light and dark modes (colors.spec.ts).
  */
 export const palette = {
-  teal: {
-    50: '#E6F3F1',
-    100: '#C4E4DF',
-    300: '#4CC3B3',
-    400: '#6FD1C4',
-    500: '#0B6B60',
-    600: '#095A51',
-    700: '#084F47',
-    800: '#0A4640',
-    900: '#082E2A',
+  emerald: {
+    50: '#E6F7E9',
+    100: '#CBEFD2',
+    200: '#A5E3B1',
+    300: '#3BE04B',
+    400: '#5BE868',
+    vibrant: '#16B81E',
+    500: '#0E8416',
+    600: '#0C7413',
+    700: '#0A6510',
+    800: '#0E3317',
+    900: '#0A2411',
   },
-  terracotta: {
-    50: '#FDECE5',
-    300: '#F08A62',
-    400: '#F49D7A',
-    500: '#D4552B',
-    700: '#A83B17',
+  coral: {
+    50: '#FDECEC',
+    300: '#F46B68',
+    400: '#F98B88',
+    500: '#E53935',
+    700: '#C62828',
   },
-  gold: {
-    50: '#FDF3DC',
-    300: '#F5BC4E',
-    500: '#E69B19',
-    800: '#4A2D00',
+  amber: {
+    50: '#FEF6DC',
+    300: '#F8CB46',
+    500: '#F5B400',
+    800: '#4A3300',
   },
-  navy: {
-    50: '#E8EEF5',
-    300: '#97B4D8',
-    700: '#1A365D',
+  slateBlue: {
+    50: '#E8F0F8',
+    300: '#92B8DE',
+    700: '#1D426B',
   },
   crimson: {
     50: '#FCEAE8',
@@ -45,23 +48,24 @@ export const palette = {
     700: '#B4281B',
     800: '#9E2115',
   },
-  sand: {
+  mist: {
     0: '#FFFFFF',
-    50: '#FAF7F2',
-    100: '#F3EDE3',
-    150: '#EFEAE1',
-    200: '#E5DDD0',
-    400: '#8F9893',
-    600: '#55615C',
-    900: '#172220',
+    50: '#F6FAF7',
+    75: '#EFF7F1',
+    100: '#EBF3ED',
+    150: '#E4EFE7',
+    200: '#DAE6DD',
+    400: '#899B8F',
+    600: '#516357',
+    900: '#111D15',
   },
   dark: {
-    bg: '#0D1514',
-    surface: '#14201F',
-    raised: '#1C2C2A',
-    border: '#2A3D3A',
-    text: '#F3EFE8',
-    textMuted: '#A3B3AE',
+    bg: '#0B120E',
+    surface: '#131E17',
+    raised: '#1A2920',
+    border: '#273C2E',
+    text: '#F2F7F3',
+    textMuted: '#9EB5A5',
   },
 } as const;
 
@@ -74,21 +78,29 @@ export interface ColorTokens {
   textMuted: string;
   textOnPrimary: string;
   primary: string;
+  primaryVibrant: string; // vivid decorative green for icons, glows, and active rings
   primaryPressed: string;
   primarySoft: string;
   primaryOnSoft: string;
+  mintWash: string; // soft mint atmospheric top gradient start
   accent: string; // icons, hearts, decorative badges
-  accentText: string; // text-safe terracotta
+  accentText: string; // text-safe coral-red
   accentSoft: string;
-  highlight: string; // sunlit gold fills & stars
+  highlight: string; // warm starlight gold fills & stars
   highlightText: string;
   highlightSoft: string;
-  heroBg: string; // rich editorial banner background
+  heroBg: string; // deep misty pine banner background
   heroSurface: string; // elevated pill/card inside hero banner
   heroText: string;
   heroTextMuted: string;
   scrim: string; // dark translucent overlay on photography
   scrimLight: string; // frosted light pill over photography
+  glassDark: string; // dark frosted glass card/bar surface
+  glassDarkBorder: string; // subtle highlight rim on dark glass
+  glassLight: string; // light frosted glass pill surface
+  glassLightBorder: string;
+  onMedia: string; // crisp white text/icons over photography & dark glass
+  scrimBase: string; // dark forest base colour for SVG photo scrim gradients
   danger: string;
   dangerSoft: string;
   dangerText: string;
@@ -99,42 +111,50 @@ export interface ColorTokens {
 }
 
 export const lightColors: ColorTokens = {
-  background: palette.sand[50],
-  surface: palette.sand[0],
-  surfaceRaised: palette.sand[100],
-  border: palette.sand[200],
-  text: palette.sand[900],
-  textMuted: palette.sand[600],
-  textOnPrimary: palette.sand[0],
-  primary: palette.teal[500],
-  primaryPressed: palette.teal[700],
-  primarySoft: palette.teal[50],
-  primaryOnSoft: palette.teal[700],
-  accent: palette.terracotta[500],
-  accentText: palette.terracotta[700],
-  accentSoft: palette.terracotta[50],
-  highlight: palette.gold[500],
-  highlightText: palette.gold[800],
-  highlightSoft: palette.gold[50],
-  heroBg: palette.teal[800],
-  heroSurface: '#125B53',
-  heroText: palette.sand[50],
-  heroTextMuted: '#C4DFDA',
-  scrim: 'rgba(15, 24, 22, 0.56)',
-  scrimLight: 'rgba(255, 255, 255, 0.92)',
+  background: palette.mist[50],
+  surface: palette.mist[0],
+  surfaceRaised: palette.mist[100],
+  border: palette.mist[200],
+  text: palette.mist[900],
+  textMuted: palette.mist[600],
+  textOnPrimary: palette.mist[0],
+  primary: palette.emerald[500],
+  primaryVibrant: palette.emerald.vibrant,
+  primaryPressed: palette.emerald[700],
+  primarySoft: palette.emerald[50],
+  primaryOnSoft: palette.emerald[700],
+  mintWash: '#D8F1DD',
+  accent: palette.coral[500],
+  accentText: palette.coral[700],
+  accentSoft: palette.coral[50],
+  highlight: palette.amber[500],
+  highlightText: palette.amber[800],
+  highlightSoft: palette.amber[50],
+  heroBg: '#12261A',
+  heroSurface: '#1C3826',
+  heroText: palette.mist[50],
+  heroTextMuted: '#B9D4C0',
+  scrim: 'rgba(12, 24, 16, 0.58)',
+  scrimLight: 'rgba(255, 255, 255, 0.90)',
+  glassDark: 'rgba(17, 29, 21, 0.68)',
+  glassDarkBorder: 'rgba(255, 255, 255, 0.24)',
+  glassLight: 'rgba(255, 255, 255, 0.84)',
+  glassLightBorder: 'rgba(255, 255, 255, 0.62)',
+  onMedia: palette.mist[0],
+  scrimBase: '#0B160F',
   danger: palette.crimson[700],
   dangerSoft: palette.crimson[50],
   dangerText: palette.crimson[800],
-  link: palette.teal[500],
-  overlay: 'rgba(15, 24, 22, 0.52)',
-  focusRing: palette.teal[500],
+  link: palette.emerald[500],
+  overlay: 'rgba(12, 24, 16, 0.54)',
+  focusRing: palette.emerald[500],
   status: {
-    PENDING: { bg: palette.gold[50], fg: palette.gold[800] },
-    CONFIRMED: { bg: palette.teal[50], fg: palette.teal[700] },
+    PENDING: { bg: palette.amber[50], fg: palette.amber[800] },
+    CONFIRMED: { bg: palette.emerald[50], fg: palette.emerald[700] },
     REJECTED: { bg: palette.crimson[50], fg: palette.crimson[800] },
-    CANCELLED: { bg: palette.sand[150], fg: palette.sand[600] },
-    EXPIRED: { bg: palette.sand[150], fg: palette.sand[600] },
-    COMPLETED: { bg: palette.navy[50], fg: palette.navy[700] },
+    CANCELLED: { bg: palette.mist[150], fg: palette.mist[600] },
+    EXPIRED: { bg: palette.mist[150], fg: palette.mist[600] },
+    COMPLETED: { bg: palette.slateBlue[50], fg: palette.slateBlue[700] },
   },
 };
 
@@ -145,35 +165,43 @@ export const darkColors: ColorTokens = {
   border: palette.dark.border,
   text: palette.dark.text,
   textMuted: palette.dark.textMuted,
-  textOnPrimary: '#081C19',
-  primary: palette.teal[300],
-  primaryPressed: palette.teal[400],
-  primarySoft: '#133430',
-  primaryOnSoft: '#9EE6DC',
-  accent: palette.terracotta[300],
-  accentText: palette.terracotta[400],
-  accentSoft: '#391F15',
-  highlight: palette.gold[300],
-  highlightText: '#2B1B00',
-  highlightSoft: '#382A0A',
-  heroBg: '#102B28',
-  heroSurface: '#183C38',
+  textOnPrimary: '#061F09',
+  primary: palette.emerald[300],
+  primaryVibrant: palette.emerald[400],
+  primaryPressed: palette.emerald[400],
+  primarySoft: '#112E16',
+  primaryOnSoft: '#9DF0A4',
+  mintWash: '#102917',
+  accent: palette.coral[300],
+  accentText: palette.coral[400],
+  accentSoft: '#381818',
+  highlight: palette.amber[300],
+  highlightText: '#2A1D00',
+  highlightSoft: '#362A08',
+  heroBg: '#0E2115',
+  heroSurface: '#163220',
   heroText: palette.dark.text,
-  heroTextMuted: '#B5D1CC',
-  scrim: 'rgba(8, 15, 14, 0.68)',
-  scrimLight: 'rgba(20, 32, 31, 0.90)',
+  heroTextMuted: '#B2CFB9',
+  scrim: 'rgba(7, 14, 10, 0.72)',
+  scrimLight: 'rgba(19, 30, 23, 0.88)',
+  glassDark: 'rgba(14, 24, 18, 0.82)',
+  glassDarkBorder: 'rgba(255, 255, 255, 0.16)',
+  glassLight: 'rgba(26, 41, 32, 0.86)',
+  glassLightBorder: 'rgba(255, 255, 255, 0.14)',
+  onMedia: palette.mist[0],
+  scrimBase: '#070E0A',
   danger: palette.crimson[400],
   dangerSoft: '#3A1B18',
   dangerText: palette.crimson[500],
-  link: palette.teal[300],
-  overlay: 'rgba(0, 0, 0, 0.65)',
-  focusRing: palette.teal[300],
+  link: palette.emerald[300],
+  overlay: 'rgba(0, 0, 0, 0.68)',
+  focusRing: palette.emerald[300],
   status: {
-    PENDING: { bg: '#382A0A', fg: palette.gold[300] },
-    CONFIRMED: { bg: '#133430', fg: '#9EE6DC' },
+    PENDING: { bg: '#362A08', fg: palette.amber[300] },
+    CONFIRMED: { bg: '#112E16', fg: '#9DF0A4' },
     REJECTED: { bg: '#3A1B18', fg: palette.crimson[500] },
     CANCELLED: { bg: palette.dark.raised, fg: palette.dark.textMuted },
     EXPIRED: { bg: palette.dark.raised, fg: palette.dark.textMuted },
-    COMPLETED: { bg: '#18283C', fg: palette.navy[300] },
+    COMPLETED: { bg: '#17273A', fg: palette.slateBlue[300] },
   },
 };

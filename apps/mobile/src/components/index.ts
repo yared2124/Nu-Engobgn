@@ -22,3 +22,4 @@ export * from './DateField';
 export * from './HeaderBell';
 export * from './Segmented';
 export * from './DestinationMap';
+export * from './MintBackdrop';

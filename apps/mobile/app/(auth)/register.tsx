@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
 import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
+import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -20,6 +21,8 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const go = () => (returnTo ? router.replace(returnTo as never) : router.replace('/(tabs)'));
 
   async function submit() {
     setFormError(null);
@@ -63,6 +66,15 @@ export default function Register() {
       {formError ? <Banner kind="danger" message={formError} /> : null}
 
       <Card style={{ gap: t.spacing.md }}>
+        <GoogleAuthButton
+          disabled={busy}
+          onSuccess={go}
+          onError={(msg) => setFormError(msg)}
+        />
+        <Text variant="caption" color="textMuted" style={{ textAlign: 'center', fontSize: 11 }}>
+          By continuing with Google, you agree to our Terms and Privacy Policy.
+        </Text>
+        <AuthDivider label="or register with email" />
         <TextField label="Full name" value={name} onChangeText={setName} error={errors.name} autoComplete="name" autoCapitalize="words" />
         <TextField label="Email" value={email} onChangeText={setEmail} error={errors.email} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@example.com" />
         <TextField label="Password" value={password} onChangeText={setPassword} error={errors.password} passwordToggle hint="At least 10 characters." />

@@ -15,7 +15,7 @@ export default function Trips() {
   const q = useTrips();
   if (status !== 'authed') {
     return (
-      <Screen>
+      <Screen mintWash tabBarSpace>
         <StateView
           kind="empty"
           title="Plan your journey"
@@ -28,7 +28,7 @@ export default function Trips() {
   }
   const trips = q.data?.items ?? [];
   return (
-    <Screen onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen mintWash tabBarSpace onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Banner kind="info" message="Trips are your private itinerary. Adding a place does not book anything." />
       <Button label="Create a trip" onPress={() => router.push('/trips/new')} leading={<Icon name="add-circle-outline" size={22} color="textOnPrimary" />} />
       <QueryBoundary query={q} isEmpty={trips.length === 0} emptyTitle="No trips yet" emptyBody="Create a trip, then add the places you want to visit.">

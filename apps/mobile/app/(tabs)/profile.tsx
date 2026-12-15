@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { Banner, Button, Card, Icon, Screen, Text, type IconName } from '../../src/components';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Banner, Button, Card, Icon, RemoteImage, Screen, Text, type IconName } from '../../src/components';
 import { USE_MOCK } from '../../src/config';
 import { useDownloads } from '../../src/features/offline/hooks';
+import { useAvatarPicker } from '../../src/features/profile/useAvatarPicker';
 import { confirm } from '../../src/lib/alert';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -52,6 +53,7 @@ export default function Profile() {
   const router = useRouter();
   const { user, status, signOut } = useAuth();
   const downloads = useDownloads();
+  const { uploading, openPhotoActions } = useAvatarPicker();
 
   if (status !== 'authed' || !user) {
     return (
@@ -107,20 +109,59 @@ export default function Profile() {
           t.mode === 'light' ? t.elevation.floating : null,
         ]}
       >
-        <View
-          style={{
-            width: 66,
-            height: 66,
-            borderRadius: 33,
-            backgroundColor: t.colors.heroSurface,
-            borderWidth: 2,
-            borderColor: t.colors.highlight,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={user.imageUrl ? 'Change or remove profile photo' : 'Add profile photo'}
+          disabled={uploading}
+          onPress={() => openPhotoActions(!!user.imageUrl)}
+          style={{ position: 'relative' }}
         >
-          <Text variant="title" style={{ color: t.colors.heroText }}>{user.name.trim().charAt(0).toUpperCase()}</Text>
-        </View>
+          {user.imageUrl ? (
+            <RemoteImage
+              uri={user.imageUrl}
+              alt={user.name}
+              style={{
+                width: 66,
+                height: 66,
+                borderRadius: 33,
+                borderWidth: 2,
+                borderColor: t.colors.highlight,
+              }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 66,
+                height: 66,
+                borderRadius: 33,
+                backgroundColor: t.colors.heroSurface,
+                borderWidth: 2,
+                borderColor: t.colors.highlight,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text variant="title" style={{ color: t.colors.heroText }}>{user.name.trim().charAt(0).toUpperCase()}</Text>
+            </View>
+          )}
+          <View
+            style={{
+              position: 'absolute',
+              right: -2,
+              bottom: -2,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: t.colors.primary,
+              borderWidth: 2,
+              borderColor: t.colors.heroBg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {uploading ? <ActivityIndicator size="small" color={t.colors.textOnPrimary} /> : <Icon name="camera" size={12} color="textOnPrimary" />}
+          </View>
+        </Pressable>
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="heading" numberOfLines={1} style={{ color: t.colors.heroText }}>{user.name}</Text>
           <Text variant="caption" numberOfLines={1} style={{ color: t.colors.heroTextMuted }}>{user.email}</Text>

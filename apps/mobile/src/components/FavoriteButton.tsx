@@ -25,25 +25,32 @@ export function FavoriteButton({ id, isFavorite, overlay }: { id: string; isFavo
       onPress={() => {
         if (!requireAuth()) return;
         if (!online) return Alert.alert('You are offline', 'Saving places needs a connection.');
-        toggle.mutate({ id, makeFavorite: !isFavorite }, {
-          onSuccess: () => { if (!isFavorite && settings.downloadAllSaved) void saveGuide(id).catch(() => {}); },
-          onError: (e) => Alert.alert('Could not update saved places', errorMessage(e)),
-        });
+        toggle.mutate(
+          { id, makeFavorite: !isFavorite },
+          {
+            onSuccess: () => {
+              if (!isFavorite && settings.downloadAllSaved) void saveGuide(id).catch(() => {});
+            },
+            onError: (e) => Alert.alert('Could not update saved places', errorMessage(e)),
+          },
+        );
       }}
       style={({ pressed }) => [
         {
-          width: 44,
-          height: 44,
-          borderRadius: 22,
+          width: 42,
+          height: 42,
+          borderRadius: 21,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: overlay ? t.colors.scrimLight : pressed ? t.colors.accentSoft : 'transparent',
+          backgroundColor: overlay ? t.colors.glassLight : pressed ? t.colors.accentSoft : 'transparent',
+          borderWidth: overlay ? 1 : 0,
+          borderColor: overlay ? t.colors.glassLightBorder : 'transparent',
           transform: [{ scale: pressed ? 0.92 : 1 }],
         },
         overlay && t.mode === 'light' ? t.elevation.subtle : null,
       ]}
     >
-      <Icon name={isFavorite ? 'heart' : 'heart-outline'} size={22} color={isFavorite ? 'accent' : 'text'} />
+      <Icon name={isFavorite ? 'heart' : 'heart-outline'} size={21} color={isFavorite ? 'accent' : 'text'} />
     </Pressable>
   );
 }

@@ -23,6 +23,8 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-font',
+    'expo-web-browser',
+    ['expo-image-picker', { photosPermission: 'Nu Engobgn uses your photo library so you can set a profile picture.' }],
     ['expo-location', { locationWhenInUsePermission: 'Nu Engobgn uses your location to show places near you. It is optional.' }],
     'expo-notifications',
   ],

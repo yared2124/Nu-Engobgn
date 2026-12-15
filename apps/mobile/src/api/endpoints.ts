@@ -2,13 +2,14 @@
  * Every network call the app makes, one function per REST endpoint (SRS section 8.3).
  * This file is the contract with the backend: when the real API is ready, compare each path and shape here.
  */
-import type { CreateBookingInput, CreateReviewInput, CreateTripInput, CreateTripItemInput, LoginInput, RegisterInput } from '@nu/shared';
+import { ErrorCode, IMAGE_MIME_TYPES, LIMITS, type ApiErrorBody, type CreateBookingInput, type CreateReviewInput, type CreateTripInput, type CreateTripItemInput, type GoogleAuthInput, type LoginInput, type RegisterInput } from '@nu/shared';
 import type {
   AuthResult, BookingDto, CategoryDto, DestinationDetail, DestinationSummary, NotificationDto, Page, Preferences, ReviewDto, ReviewList,
   ServiceDetail, ServiceSummary, TripDetail, TripDto, TripItemDto, UserDto, UserExport,
 } from '../types/api';
-import { request } from './client';
-import { clearTokens, getRefreshToken, setTokens } from './tokenStore';
+import { API_URL, APP_VERSION, USE_MOCK } from '../config';
+import { ApiError, NETWORK_OFFLINE, request } from './client';
+import { clearTokens, getAccessToken, getRefreshToken, setTokens } from './tokenStore';
 
 export interface DestinationQuery {
   q?: string;
@@ -42,6 +43,11 @@ export const api = {
       await setTokens(r.accessToken, r.refreshToken);
       return r.user;
     },
+    async google(input: GoogleAuthInput) {
+      const r = await request<AuthResult>('POST', '/auth/google', { body: input, auth: 'none' });
+      await setTokens(r.accessToken, r.refreshToken);
+      return r.user;
+    },
     async logout() {
       const refreshToken = await getRefreshToken();
       try {
@@ -58,7 +64,42 @@ export const api = {
   },
   users: {
     me: () => request<UserDto>('GET', '/users/me', { auth: 'required' }),
-    updateMe: (b: { name?: string; phone?: string | null }) => request<UserDto>('PATCH', '/users/me', { body: b, auth: 'required' }),
+    updateMe: (b: { name?: string; phone?: string | null; imageUrl?: string | null }) => request<UserDto>('PATCH', '/users/me', { body: b, auth: 'required' }),
+    async uploadAvatar(file: { uri: string; mimeType: string; filename: string; sizeBytes?: number }): Promise<UserDto> {
+      const cleanMime = file.mimeType.toLowerCase().split(';')[0]?.trim() ?? '';
+      if (!(IMAGE_MIME_TYPES as readonly string[]).includes(cleanMime)) {
+        throw new ApiError(400, ErrorCode.UPLOAD_INVALID_TYPE, 'Please choose a JPEG, PNG, or WebP image.');
+      }
+      if (file.sizeBytes != null && file.sizeBytes > LIMITS.IMAGE_MAX_BYTES) {
+        const maxMb = Math.round(LIMITS.IMAGE_MAX_BYTES / (1024 * 1024));
+        throw new ApiError(413, ErrorCode.UPLOAD_TOO_LARGE, `Image must be ${maxMb} MB or smaller.`);
+      }
+      if (USE_MOCK) {
+        return request<UserDto>('PATCH', '/users/me', { body: { imageUrl: file.uri }, auth: 'required' });
+      }
+      const token = await getAccessToken();
+      const form = new FormData();
+      form.append('file', { uri: file.uri, name: file.filename, type: cleanMime } as unknown as Blob);
+      let res: Response;
+      try {
+        res = await fetch(`${API_URL}/users/me/avatar`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'X-App-Version': APP_VERSION,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: form,
+        });
+      } catch {
+        throw new ApiError(0, NETWORK_OFFLINE, 'You appear to be offline.');
+      }
+      const text = await res.text();
+      const body = text ? (JSON.parse(text) as unknown) : null;
+      if (res.status >= 200 && res.status < 300) return body as UserDto;
+      const err = (body as ApiErrorBody | null)?.error;
+      throw new ApiError(res.status, err?.code ?? 'UNKNOWN', err?.message ?? 'Could not upload profile photo.', err?.details, err?.requestId);
+    },
     changeEmail: (b: { newEmail: string; password: string }) => request<UserDto>('POST', '/users/me/email', { body: b, auth: 'required' }),
     preferences: () => request<Preferences>('GET', '/users/me/preferences', { auth: 'required' }),
     updatePreferences: (b: { promotions: boolean }) => request<Preferences>('PUT', '/users/me/preferences', { body: b, auth: 'required' }),

@@ -70,6 +70,12 @@ describe('auth', () => {
     expect((await call('GET', '/users/me')).status).toBe(401);
     const { accessToken } = await login();
     expect((await call('GET', '/users/me', { token: accessToken })).status).toBe(200);
+    const withPhoto = await call('PATCH', '/users/me', { token: accessToken, body: { imageUrl: 'file:///tmp/avatar.jpg' } });
+    expect(withPhoto.status).toBe(200);
+    expect(withPhoto.body.imageUrl).toBe('file:///tmp/avatar.jpg');
+    const cleared = await call('PATCH', '/users/me', { token: accessToken, body: { imageUrl: null } });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.imageUrl).toBeNull();
     now = new Date(now.getTime() + 16 * 60_000);
     const r = await call('GET', '/users/me', { token: accessToken });
     expect(r.status).toBe(401);
@@ -87,6 +93,31 @@ describe('auth', () => {
     const a = await login();
     await call('POST', '/auth/logout', { body: { refreshToken: a.refreshToken } });
     expect((await call('POST', '/auth/refresh', { body: { refreshToken: a.refreshToken } })).status).toBe(401);
+  });
+  it('registers and signs in with Google, marking email verified', async () => {
+    const created = await call('POST', '/auth/google', {
+      body: { idToken: 'tok-1', email: 'Selam@gmail.com', name: 'Selam Bekele', imageUrl: 'https://example.com/a.jpg' },
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.user.email).toBe('selam@gmail.com');
+    expect(created.body.user.emailVerified).toBe(true);
+    expect(created.body.user.imageUrl).toBe('https://example.com/a.jpg');
+    expect((await call('GET', '/users/me', { token: created.body.accessToken })).status).toBe(200);
+
+    const again = await call('POST', '/auth/google', {
+      body: { idToken: 'tok-2', email: 'selam@gmail.com', name: 'Selam Bekele' },
+    });
+    expect(again.status).toBe(200);
+    expect(again.body.user.id).toBe(created.body.user.id);
+
+    const unverified = await registerUser('unverified@gmail.com');
+    expect(unverified.user.emailVerified).toBe(false);
+    const linked = await call('POST', '/auth/google', {
+      body: { idToken: 'tok-3', email: 'unverified@gmail.com', name: 'Test User' },
+    });
+    expect(linked.status).toBe(200);
+    expect(linked.body.user.id).toBe(unverified.user.id);
+    expect(linked.body.user.emailVerified).toBe(true);
   });
   it('requires verified email for reviews and bookings, then allows them after verifying', async () => {
     const u = await registerUser('fresh@example.test');

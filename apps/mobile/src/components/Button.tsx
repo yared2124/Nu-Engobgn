@@ -18,9 +18,9 @@ export function Button({ label, variant = 'primary', loading, disabled, fullWidt
   const t = useTheme();
   const inactive = disabled || loading; // loading also blocks double submit (UX-01)
 
-  const palette = {
+  const colorsByVariant = {
     primary: { bg: t.colors.primary, pressed: t.colors.primaryPressed, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
-    secondary: { bg: t.colors.surface, pressed: t.colors.primarySoft, fg: t.colors.primary, border: t.colors.primary, elevated: false },
+    secondary: { bg: t.colors.surface, pressed: t.colors.primarySoft, fg: t.colors.primary, border: t.colors.border, elevated: false },
     ghost: { bg: 'transparent', pressed: t.colors.primarySoft, fg: t.colors.primary, border: 'transparent', elevated: false },
     danger: { bg: t.colors.danger, pressed: t.colors.dangerText, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
   }[variant];
@@ -34,26 +34,26 @@ export function Button({ label, variant = 'primary', loading, disabled, fullWidt
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        palette.elevated && !inactive && t.mode === 'light' ? t.elevation.subtle : null,
+        colorsByVariant.elevated && !inactive && t.mode === 'light' ? t.elevation.card : null,
         {
-          minHeight: t.touchTarget.min,
-          borderRadius: t.radius.md,
+          minHeight: t.touchTarget.min + 4,
+          borderRadius: t.radius.full,
           paddingHorizontal: t.spacing.xl,
-          backgroundColor: pressed ? palette.pressed : palette.bg,
-          borderColor: palette.border,
+          backgroundColor: pressed ? colorsByVariant.pressed : colorsByVariant.bg,
+          borderColor: colorsByVariant.border,
           opacity: inactive ? 0.5 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          transform: [{ scale: pressed && !inactive ? 0.985 : 1 }],
+          transform: [{ scale: pressed && !inactive ? 0.98 : 1 }],
         },
       ]}
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={palette.fg} />
+        <ActivityIndicator color={colorsByVariant.fg} />
       ) : (
         <View style={styles.row}>
           {leading}
-          <Text variant="subheading" style={{ color: palette.fg }}>
+          <Text variant="subheading" style={{ color: colorsByVariant.fg }}>
             {label}
           </Text>
         </View>

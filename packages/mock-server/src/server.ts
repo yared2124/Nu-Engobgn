@@ -83,14 +83,29 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Handle multipart image upload directly: POST /api/v1/admin/uploads
+  // Handle multipart image upload directly: POST /api/v1/admin/uploads or POST /api/v1/users/me/avatar
   const contentType = req.headers['content-type'] ?? '';
+  const cleanPathname = url.pathname.replace(/\/+$/, '');
   if (
     req.method === 'POST' &&
-    url.pathname.replace(/\/+$/, '') === '/api/v1/admin/uploads' &&
+    (cleanPathname === '/api/v1/admin/uploads' || cleanPathname === '/api/v1/users/me/avatar') &&
     contentType.toLowerCase().startsWith('multipart/form-data')
   ) {
     try {
+      const headers: Record<string, string> = {};
+      for (const [k, v] of Object.entries(req.headers)) {
+        if (typeof v === 'string') headers[k] = v;
+      }
+
+      if (cleanPathname === '/api/v1/users/me/avatar') {
+        const authCheck = app.handle({ method: 'GET', path: '/api/v1/users/me', headers, origin });
+        if (authCheck.status !== 200) {
+          res.writeHead(authCheck.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(authCheck.body));
+          return;
+        }
+      }
+
       const raw = await readRawBody(req, LIMITS.IMAGE_MAX_BYTES + 1024 * 1024);
       const parsed = parseMultipartImage(raw, contentType);
       if (!parsed) {
@@ -99,6 +114,19 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const saved = saveUploadedImage(app.uploadsDir, parsed.buffer, parsed.mimeType, parsed.filename);
+      if (cleanPathname === '/api/v1/users/me/avatar') {
+        const updated = app.handle({
+          method: 'PATCH',
+          path: '/api/v1/users/me',
+          body: { imageUrl: saved.relativeUrl },
+          headers,
+          origin,
+        });
+        res.writeHead(updated.status, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(updated.body));
+        return;
+      }
+
       const payload = resolveUploadUrls(
         { filename: saved.filename, url: saved.relativeUrl, size: saved.size, mimeType: saved.mimeType },
         origin,

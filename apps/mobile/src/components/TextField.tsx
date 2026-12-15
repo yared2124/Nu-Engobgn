@@ -34,12 +34,12 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
           style={[
             t.typography.body,
             {
-              minHeight: multiline ? 116 : t.touchTarget.min + 2,
+              minHeight: multiline ? 116 : t.touchTarget.min + 4,
               color: t.colors.text,
               backgroundColor: t.colors.surface,
               borderColor,
               borderWidth: focused || error ? 2 : 1,
-              borderRadius: t.radius.md,
+              borderRadius: multiline ? t.radius.md : t.radius.full,
               paddingHorizontal: t.spacing.lg,
               paddingVertical: multiline ? t.spacing.md : 0,
               paddingRight: passwordToggle ? 52 : t.spacing.lg,
@@ -53,13 +53,21 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
             onPress={() => setHidden((h) => !h)}
-            style={{ position: 'absolute', right: 0, top: 0, width: 48, height: 50, alignItems: 'center', justifyContent: 'center' }}
+            style={{ position: 'absolute', right: 4, top: 2, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
           >
             <Icon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color="textMuted" />
           </Pressable>
         ) : null}
       </View>
-      {error ? <Text variant="caption" color="dangerText" accessibilityLiveRegion="polite">{error}</Text> : hint ? <Text variant="caption" color="textMuted">{hint}</Text> : null}
+      {error ? (
+        <Text variant="caption" color="dangerText" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text variant="caption" color="textMuted">
+          {hint}
+        </Text>
+      ) : null}
     </View>
   );
 }

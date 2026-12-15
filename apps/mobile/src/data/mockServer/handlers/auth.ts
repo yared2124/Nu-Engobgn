@@ -1,4 +1,4 @@
-import { ErrorCode, LIMITS, loginSchema, registerSchema } from '@nu/shared';
+import { ErrorCode, LIMITS, googleAuthSchema, loginSchema, registerSchema } from '@nu/shared';
 import { z } from 'zod';
 import { uuid } from '../../../lib/uuid';
 import { MOCK_VERIFICATION_CODE } from '../constants';
@@ -47,6 +47,45 @@ export function authRoutes(r: Router) {
     user.failedLogins = 0;
     user.lockedUntil = null;
     return ok({ user: toUser(user), ...issueSession(ctx.db, user, ctx.now) });
+  });
+
+  r.post('/auth/google', (ctx) => {
+    const body = parse(googleAuthSchema, ctx.body);
+    rateLimit(ctx, 'google-auth', 30, 3600_000);
+    const email = body.email.toLowerCase();
+    const existing = ctx.db.users.find((u) => u.email.toLowerCase() === email && u.status !== 'DELETED');
+    if (existing) {
+      if (existing.status === 'SUSPENDED') throw forbidden('This account is suspended. Contact support.');
+      if (!existing.emailVerifiedAt) {
+        existing.emailVerifiedAt = ctx.now.toISOString();
+        existing.status = 'ACTIVE';
+        existing.verifyCode = null;
+      }
+      if (!existing.imageUrl && body.imageUrl) existing.imageUrl = body.imageUrl;
+      existing.failedLogins = 0;
+      existing.lockedUntil = null;
+      return ok({ user: toUser(existing), ...issueSession(ctx.db, existing, ctx.now) });
+    }
+    const user: UserRow = {
+      id: uuid(),
+      email,
+      passwordHash: mockHash(`google-oauth:${uuid()}`),
+      role: 'TOURIST',
+      status: 'ACTIVE',
+      name: body.name,
+      phone: null,
+      imageUrl: body.imageUrl ?? null,
+      emailVerifiedAt: ctx.now.toISOString(),
+      pendingEmail: null,
+      verifyCode: null,
+      resetCode: null,
+      failedLogins: 0,
+      lockedUntil: null,
+      promotions: false,
+      createdAt: ctx.now.toISOString(),
+    };
+    ctx.db.users.push(user);
+    return created({ user: toUser(user), ...issueSession(ctx.db, user, ctx.now) });
   });
 
   r.post('/auth/refresh', (ctx) => {
