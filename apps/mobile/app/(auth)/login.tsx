@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
 import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
+import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { DEMO_ACCOUNTS } from '../../src/data/seed';
 import { API_URL, IS_LOCAL_API, USE_MOCK } from '../../src/config';
 import { first } from '../../src/lib/params';
@@ -112,6 +113,12 @@ export default function Login() {
         />
         <Button label="Forgot password?" variant="ghost" fullWidth={false} onPress={() => router.push('/(auth)/forgot-password')} />
         <Button label="Get Started" loading={busy} onPress={() => void submit()} />
+        <AuthDivider />
+        <GoogleAuthButton
+          disabled={busy}
+          onSuccess={go}
+          onError={(msg) => setFormError(msg)}
+        />
       </Card>
 
       <View style={{ gap: t.spacing.sm }}>
