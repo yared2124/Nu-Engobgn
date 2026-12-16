@@ -2,9 +2,9 @@ import { loginSchema } from '@nu/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
-import { Banner, Button, Card, Screen, Text, TextField } from '../../src/components';
+import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
 import appLogo from '../../assets/splash-icon.png';
 import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { DEMO_ACCOUNTS } from '../../src/data/seed';
@@ -48,7 +48,28 @@ function LoginContent() {
   }
 
   return (
-    <Screen mintWash>
+    <Screen mintWash edges={['top', 'bottom', 'left', 'right']}>
+      {router.canGoBack() ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={() => router.back()}
+          style={({ pressed }) => ({
+            alignSelf: 'flex-start',
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: pressed ? t.colors.heroSurface : t.colors.glassDark,
+            borderWidth: 1,
+            borderColor: t.colors.glassDarkBorder,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}
+        >
+          <Icon name="chevron-back" size={20} color="onMedia" />
+        </Pressable>
+      ) : null}
+
       {/* Misty Forest Welcome Hero (inspired by Screen 1) */}
       <View
         style={[
@@ -146,10 +167,7 @@ export default function Login() {
       <StatusBar style="light" />
       <Stack.Screen
         options={{
-          title: '',
-          headerStyle: { backgroundColor: darkTheme.colors.background },
-          headerTintColor: darkTheme.colors.primary,
-          headerShadowVisible: false,
+          headerShown: false,
           contentStyle: { backgroundColor: darkTheme.colors.background },
         }}
       />
