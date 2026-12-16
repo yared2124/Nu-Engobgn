@@ -4,11 +4,11 @@ import type { BookingStatus, ContentStatus, ReviewStatus, Role, UserStatus } fro
 type Variant = 'green' | 'amber' | 'orange' | 'red' | 'navy' | 'gray';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  green: 'bg-brand-50 text-brand-700 border-brand-100',
-  amber: 'bg-amberBrand-50 text-amberBrand-800 border-amberBrand-300/50',
-  orange: 'bg-accent-50 text-accent-700 border-accent-300/50',
-  red: 'bg-danger-50 text-danger-700 border-danger-400/40',
-  navy: 'bg-navy-50 text-navy-700 border-navy-300/50',
+  green: 'bg-mint-50 text-mint-700 border-mint-100',
+  amber: 'bg-amberBrand-50 text-amberBrand-800 border-amberBrand-300/40',
+  orange: 'bg-blush-50 text-blush-700 border-blush-100',
+  red: 'bg-danger-50 text-danger-700 border-danger-400/35',
+  navy: 'bg-skyBrand-50 text-skyBrand-700 border-skyBrand-100',
   gray: 'bg-subtle text-muted border-line',
 };
 
@@ -23,7 +23,7 @@ export function Pill({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-tight ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px] font-semibold tracking-tight ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {children}
     </span>
@@ -45,11 +45,11 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
 }
 
 const CONTENT_META: Record<ContentStatus, { label: string; variant: Variant }> = {
-  PUBLISHED: { label: 'PUBLISHED', variant: 'green' },
-  DRAFT: { label: 'DRAFT', variant: 'amber' },
-  IN_REVIEW: { label: 'IN REVIEW', variant: 'navy' },
-  UNPUBLISHED: { label: 'UNPUBLISHED', variant: 'orange' },
-  ARCHIVED: { label: 'ARCHIVED', variant: 'gray' },
+  PUBLISHED: { label: 'Published', variant: 'green' },
+  DRAFT: { label: 'Draft', variant: 'amber' },
+  IN_REVIEW: { label: 'In review', variant: 'navy' },
+  UNPUBLISHED: { label: 'Unpublished', variant: 'orange' },
+  ARCHIVED: { label: 'Archived', variant: 'gray' },
 };
 
 export function ContentStatusBadge({ status }: { status: ContentStatus }) {
@@ -58,10 +58,10 @@ export function ContentStatusBadge({ status }: { status: ContentStatus }) {
 }
 
 const REVIEW_META: Record<ReviewStatus, { label: string; variant: Variant }> = {
-  PENDING: { label: 'PENDING', variant: 'amber' },
-  PUBLISHED: { label: 'PUBLISHED', variant: 'green' },
-  HIDDEN: { label: 'HIDDEN', variant: 'orange' },
-  REMOVED: { label: 'REMOVED', variant: 'red' },
+  PENDING: { label: 'Pending', variant: 'amber' },
+  PUBLISHED: { label: 'Published', variant: 'green' },
+  HIDDEN: { label: 'Hidden', variant: 'orange' },
+  REMOVED: { label: 'Removed', variant: 'red' },
 };
 
 export function ReviewStatusBadge({ status }: { status: ReviewStatus }) {
@@ -70,10 +70,10 @@ export function ReviewStatusBadge({ status }: { status: ReviewStatus }) {
 }
 
 const USER_STATUS_META: Record<UserStatus, { label: string; variant: Variant }> = {
-  ACTIVE: { label: 'ACTIVE', variant: 'green' },
-  UNVERIFIED: { label: 'UNVERIFIED', variant: 'amber' },
-  SUSPENDED: { label: 'SUSPENDED', variant: 'red' },
-  DELETED: { label: 'DELETED', variant: 'gray' },
+  ACTIVE: { label: 'Active', variant: 'green' },
+  UNVERIFIED: { label: 'Unverified', variant: 'amber' },
+  SUSPENDED: { label: 'Suspended', variant: 'red' },
+  DELETED: { label: 'Deleted', variant: 'gray' },
 };
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {
@@ -92,4 +92,3 @@ export function RoleBadge({ role }: { role: Role }) {
   const m = ROLE_META[role];
   return <Pill variant={m.variant}>{m.label}</Pill>;
 }
-

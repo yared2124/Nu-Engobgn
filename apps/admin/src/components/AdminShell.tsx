@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -8,11 +8,14 @@ import {
   Building2,
   CalendarCheck2,
   ChevronRight,
+  Compass,
   LayoutDashboard,
   Lock,
   MapPin,
   Menu,
   MessageSquareWarning,
+  Moon,
+  Plus,
   RefreshCw,
   Search,
   Settings,
@@ -25,27 +28,49 @@ import { useAdminStore } from '@/data/adminStore';
 import { Modal } from './Modal';
 import { RoleBadge } from './StatusBadge';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/destinations', label: 'Destinations', icon: MapPin },
-  { href: '/providers', label: 'Providers & Services', icon: Building2 },
-  { href: '/bookings', label: 'Booking Requests', icon: CalendarCheck2, badgeKey: 'bookings' as const },
-  { href: '/reviews', label: 'Reviews', icon: MessageSquareWarning, badgeKey: 'reviews' as const },
-  { href: '/users', label: 'Users & Roles', icon: Users },
-  { href: '/audit-log', label: 'Audit Log', icon: ShieldCheck },
-  { href: '/settings', label: 'Settings', icon: Settings },
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeKey?: 'bookings' | 'reviews';
+};
+
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'MAIN',
+    items: [
+      { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/bookings', label: 'Reservations', icon: CalendarCheck2, badgeKey: 'bookings' },
+      { href: '/destinations', label: 'Destinations', icon: MapPin },
+      { href: '/providers', label: 'Providers', icon: Building2 },
+    ],
+  },
+  {
+    title: 'OPERATIONS',
+    items: [
+      { href: '/reviews', label: 'Reviews', icon: MessageSquareWarning, badgeKey: 'reviews' },
+      { href: '/users', label: 'Staff & Users', icon: Users },
+      { href: '/audit-log', label: 'Audit Log', icon: ShieldCheck },
+    ],
+  },
+  {
+    title: 'OTHER',
+    items: [{ href: '/settings', label: 'Settings', icon: Settings }],
+  },
 ];
 
 const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Dashboard',
+  '/': 'Overview',
   '/destinations': 'Destinations',
   '/providers': 'Providers & Services',
-  '/bookings': 'Booking Requests Queue',
-  '/reviews': 'Review Moderation',
-  '/users': 'Users & Roles',
+  '/bookings': 'Reservations',
+  '/reviews': 'Reviews',
+  '/users': 'Staff & Users',
   '/audit-log': 'Audit Log',
-  '/settings': 'Settings & Security',
+  '/settings': 'Settings',
 };
+
+const THEME_STORAGE_KEY = 'nu-admin-theme';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -57,6 +82,32 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [globalQuery, setGlobalQuery] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [totpError, setTotpError] = useState('');
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark') {
+        setDarkMode(true);
+        document.documentElement.classList.add('dark');
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const pendingBookings = useMemo(
     () => state.bookings.filter((b) => b.status === 'PENDING'),
@@ -86,7 +137,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       }
     }
     for (const b of state.bookings) {
-      if (b.code.toLowerCase().includes(q) || b.userName.toLowerCase().includes(q) || b.serviceName.toLowerCase().includes(q)) {
+      if (
+        b.code.toLowerCase().includes(q) ||
+        b.userName.toLowerCase().includes(q) ||
+        b.serviceName.toLowerCase().includes(q)
+      ) {
         items.push({ title: `${b.code} • ${b.serviceName}`, subtitle: `Booking • ${b.userName}`, href: '/bookings' });
       }
     }
@@ -110,97 +165,145 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const initials = currentAdmin.name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2);
+
   const navContent = (
-    <div className="flex h-full flex-col bg-navy-700 text-white">
-      {/* Brand */}
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+    <div className="flex h-full flex-col border-r border-line bg-sidebar text-ink">
+      {/* Brand Header */}
+      <div className="flex items-center justify-between px-5 pb-4 pt-5">
         <Link href="/" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface p-0.5 shadow-sm">
-            <img
-              src="/brand/nu-engobgn-mark.png"
-              alt="Nu Engobgn logo"
-              className="h-full w-full rounded-full object-contain"
-            />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
+            <Compass className="h-5 w-5" />
           </span>
-          <div>
-            <div className="text-sm font-bold tracking-wide text-white">NU ENGOBGN</div>
-            <div className="text-[11px] font-medium text-navy-300">ኑ እንጎብኝ • Admin v2.0</div>
+          <div className="leading-tight">
+            <div className="text-[15px] font-semibold tracking-tight text-ink">Nu Engobgn</div>
+            <div className="text-[11px] font-medium text-hint">ኑ እንጎብኝ • Ethiopia</div>
           </div>
         </Link>
         <button
           type="button"
-          className="rounded-lg p-1 text-navy-300 hover:bg-white/10 hover:text-white lg:hidden"
+          className="rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-ink lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close navigation"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Nav Links */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
-        {NAV_ITEMS.map((item) => {
-          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-          const Icon = item.icon;
-          const badge =
-            item.badgeKey === 'bookings'
-              ? pendingBookings.length
-              : item.badgeKey === 'reviews'
-                ? pendingReviewsCount
-                : 0;
+      {/* Grouped Nav Links */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3.5 py-2" aria-label="Admin navigation">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title}>
+            <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-hint">
+              {group.title}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                const Icon = item.icon;
+                const badge =
+                  item.badgeKey === 'bookings'
+                    ? pendingBookings.length
+                    : item.badgeKey === 'reviews'
+                      ? pendingReviewsCount
+                      : 0;
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center justify-between rounded-full px-3.5 py-2.5 text-sm font-medium transition ${
-                active
-                  ? 'bg-brand-500 text-white shadow-sm ring-1 ring-white/20'
-                  : 'text-navy-50/80 hover:bg-navy-800 hover:text-white'
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-navy-300'}`} />
-                {item.label}
-              </span>
-              {badge > 0 && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    item.badgeKey === 'bookings' && overdueBookings.length > 0
-                      ? 'bg-accent-500 text-white'
-                      : 'bg-white/15 text-white'
-                  }`}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all ${
+                      active
+                        ? 'bg-brand-500 text-white shadow-sm'
+                        : 'text-muted hover:bg-subtle/90 hover:text-ink'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className={`h-[17px] w-[17px] ${active ? 'text-white' : 'text-hint'}`} />
+                      {item.label}
+                    </span>
+                    {badge > 0 && (
+                      <span
+                        className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${
+                          item.badgeKey === 'bookings' && overdueBookings.length > 0
+                            ? 'bg-accent-500 text-white'
+                            : active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-subtle text-ink'
+                        }`}
+                      >
+                        {badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+
+              {/* Dark Mode Toggle inside OTHER group (matches reference UI) */}
+              {group.title === 'OTHER' && (
+                <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  role="switch"
+                  aria-checked={darkMode}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-muted transition hover:bg-subtle/90 hover:text-ink"
                 >
-                  {badge}
-                </span>
+                  <span className="flex items-center gap-3">
+                    <Moon className="h-[17px] w-[17px] text-hint" />
+                    Dark Mode
+                  </span>
+                  <span
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                      darkMode ? 'bg-brand-500' : 'bg-line'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-sm transition-transform ${
+                        darkMode ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                      }`}
+                    />
+                  </span>
+                </button>
               )}
-            </Link>
-          );
-        })}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      {/* Current Admin Footer */}
-      <div className="border-t border-white/10 p-4">
-        <div className="flex items-center gap-3 rounded-lg bg-navy-800/80 p-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">
-            {currentAdmin.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('')
-              .slice(0, 2)}
+      {/* Bottom Profile Card */}
+      <div className="border-t border-line p-4">
+        <div className="flex items-center gap-3 rounded-xl px-1.5 py-1">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">
+            {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-white">{currentAdmin.name}</div>
-            <div className="truncate text-[11px] text-navy-300">
-              {currentAdmin.role.replace('_', ' ')} • TOTP Active
+            <select
+              aria-label="Switch acting admin"
+              value={currentAdmin.id}
+              onChange={(e) => switchAdmin(e.target.value)}
+              className="w-full cursor-pointer truncate bg-transparent text-[13px] font-semibold text-ink focus:outline-none"
+            >
+              {adminUsers.map((u) => (
+                <option key={u.id} value={u.id} className="bg-surface text-ink">
+                  {u.name}
+                </option>
+              ))}
+            </select>
+            <div className="truncate text-[11px] text-hint">
+              {currentAdmin.role.replace('_', ' ')} • MFA Active
             </div>
           </div>
           <button
             type="button"
             onClick={setMfaLocked}
             title="Lock session (Test TOTP MFA gate R-6)"
-            className="rounded-md p-1.5 text-navy-300 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-hint transition hover:bg-subtle hover:text-ink"
+            aria-label="Lock session"
           >
             <Lock className="h-3.5 w-3.5" />
           </button>
@@ -212,90 +315,95 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-[248px] shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
         {navContent}
       </aside>
 
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div className="fixed inset-0 bg-ink/50" onClick={() => setSidebarOpen(false)} />
-          <div className="relative z-50 w-64 max-w-[80vw]">{navContent}</div>
+          <div className="fixed inset-0 bg-ink/40 backdrop-blur-[1px]" onClick={() => setSidebarOpen(false)} />
+          <div className="relative z-50 w-[260px] max-w-[82vw]">{navContent}</div>
         </div>
       )}
 
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/85 px-4 backdrop-blur-md lg:px-6">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between bg-canvas/90 px-5 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-ink lg:hidden"
+              className="rounded-xl p-2 text-muted hover:bg-subtle hover:text-ink lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-1.5 text-sm">
-              <span className="hidden font-medium text-muted sm:inline">Nu Engobgn</span>
-              <ChevronRight className="hidden h-4 w-4 text-hint sm:inline" />
-              <span className="font-semibold text-ink">{pageTitle}</span>
-            </div>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+              {pageTitle}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* Soft Pill Search Trigger (matches reference top search bar) */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex items-center gap-2.5 rounded-full bg-subtle px-4 py-2 text-xs font-medium text-muted transition hover:bg-line/80 hover:text-ink sm:w-52"
+            >
+              <Search className="h-3.5 w-3.5 shrink-0 text-hint" />
+              <span className="hidden truncate sm:inline">Search</span>
+            </button>
+
+            {/* Compact Live Sync Status */}
             <button
               type="button"
               onClick={() => void refreshState()}
               title={
                 syncMode === 'live'
-                  ? 'Connected to shared mock API — click to refresh data from mobile'
-                  : 'Shared mock API offline — using local browser fallback'
+                  ? 'Connected to shared mock API — click to refresh'
+                  : 'Shared mock API offline — local preview'
               }
-              className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition md:inline-flex ${
+              className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition md:inline-flex ${
                 syncMode === 'live'
-                  ? 'border-brand-100 bg-brand-50 text-brand-700 hover:bg-brand-100/60'
-                  : 'border-amberBrand-300/60 bg-amberBrand-50 text-amberBrand-800 hover:bg-amberBrand-50/80'
+                  ? 'border-mint-100 bg-mint-50 text-mint-700 hover:bg-mint-100/70'
+                  : 'border-amberBrand-300/60 bg-amberBrand-50 text-amberBrand-800 hover:opacity-90'
               }`}
             >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  syncMode === 'live' ? 'bg-mint-500' : 'bg-amberBrand-500'
+                }`}
+              />
               <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
-              {syncMode === 'live' ? 'Synced with Mobile' : 'Local Fallback'}
+              {syncMode === 'live' ? 'Live' : 'Local'}
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition hover:border-brand-500 hover:text-ink"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Quick search...</span>
-            </button>
-
-            {/* SLA Bell */}
+            {/* SLA Alert Bell */}
             <div className="relative">
-            <button
-              type="button"
-              onClick={() => setBellOpen((o) => !o)}
-              className="relative rounded-full border border-line bg-surface p-2 text-muted transition hover:bg-brand-50 hover:text-brand-700"
-              aria-label="SLA alerts"
-            >
+              <button
+                type="button"
+                onClick={() => setBellOpen((o) => !o)}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:bg-subtle hover:text-ink"
+                aria-label="SLA alerts"
+              >
                 <Bell className="h-4 w-4" />
                 {overdueBookings.length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">
                     {overdueBookings.length}
                   </span>
                 )}
               </button>
 
               {bellOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-line bg-surface p-3 shadow-lg">
-                  <div className="flex items-center justify-between border-b border-line pb-2">
-                    <span className="text-xs font-bold text-ink">Operational Alerts</span>
-                    <span className="text-[11px] font-semibold text-accent-700">
+                <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-line bg-surface p-3.5 shadow-float">
+                  <div className="flex items-center justify-between border-b border-line pb-2.5">
+                    <span className="text-xs font-semibold text-ink">Operational Alerts</span>
+                    <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-semibold text-accent-700">
                       {overdueBookings.length} overdue (&gt;24h)
                     </span>
                   </div>
-                  <div className="mt-2 max-h-60 space-y-2 overflow-y-auto">
+                  <div className="mt-2.5 max-h-60 space-y-2 overflow-y-auto">
                     {overdueBookings.length === 0 ? (
                       <p className="py-4 text-center text-xs text-muted">
                         All pending booking requests are within the 24h SLA.
@@ -306,10 +414,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                           key={b.id}
                           href="/bookings"
                           onClick={() => setBellOpen(false)}
-                          className="block rounded-lg border border-accent-300/40 bg-accent-50/60 p-2.5 text-xs transition hover:bg-accent-50"
+                          className="block rounded-xl border border-accent-300/40 bg-accent-50/50 p-2.5 text-xs transition hover:bg-accent-50"
                         >
                           <div className="flex items-center justify-between font-semibold text-ink">
-                            <span>{b.code} • {b.userName}</span>
+                            <span>
+                              {b.code} • {b.userName}
+                            </span>
                             <span className="text-accent-700">&gt;24h</span>
                           </div>
                           <div className="mt-0.5 truncate text-muted">{b.serviceName}</div>
@@ -321,33 +431,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            {/* Active Admin Switcher */}
-            <div className="hidden items-center gap-2 rounded-lg border border-line bg-canvas px-2.5 py-1 sm:flex">
-              <RoleBadge role={currentAdmin.role} />
-              <select
-                aria-label="Switch acting admin"
-                value={currentAdmin.id}
-                onChange={(e) => switchAdmin(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-ink focus:outline-none"
-              >
-                {adminUsers.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Primary Slate-Pine Pill CTA (matches "+ Add Activity" in reference) */}
+            <Link
+              href={pathname === '/bookings' ? '/destinations' : '/bookings'}
+              className="hidden items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:inline-flex"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {pathname === '/bookings' ? 'Add Destination' : 'Review Queue'}
+            </Link>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 pb-8 pt-2 lg:px-8">{children}</main>
       </div>
 
       {/* Quick Search Modal */}
       <Modal
         open={searchOpen}
         title="Quick Search"
-        subtitle="Jump to a destination, provider, or booking request"
+        subtitle="Jump to a destination, provider, or reservation"
         onClose={() => setSearchOpen(false)}
       >
         <input
@@ -356,15 +458,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           value={globalQuery}
           onChange={(e) => setGlobalQuery(e.target.value)}
           placeholder="Search Lalibela, BK-2041, Abay Heritage..."
-          className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+          className="w-full rounded-xl border border-line bg-subtle/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-hint focus:border-brand-500 focus:bg-surface focus:outline-none"
         />
         <div className="mt-3 space-y-1.5">
           {globalQuery.trim() === '' ? (
-            <p className="py-4 text-center text-xs text-muted">
+            <p className="py-5 text-center text-xs text-muted">
               Type a destination name, region, booking code, or provider.
             </p>
           ) : searchResults.length === 0 ? (
-            <p className="py-4 text-center text-xs text-muted">No matching records found.</p>
+            <p className="py-5 text-center text-xs text-muted">No matching records found.</p>
           ) : (
             searchResults.map((item, idx) => (
               <Link
@@ -374,13 +476,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   setSearchOpen(false);
                   setGlobalQuery('');
                 }}
-                className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm transition hover:border-brand-500 hover:bg-brand-50/40"
+                className="flex items-center justify-between rounded-xl border border-line px-3.5 py-2.5 text-sm transition hover:border-brand-300 hover:bg-subtle/60"
               >
                 <div>
                   <div className="font-semibold text-ink">{item.title}</div>
                   <div className="text-xs text-muted">{item.subtitle}</div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted" />
+                <ChevronRight className="h-4 w-4 text-hint" />
               </Link>
             ))
           )}
@@ -390,21 +492,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Admin TOTP MFA Gate (Rule R-6) */}
       <Modal
         open={!state.mfaVerified}
-        title="Admin MFA Verification Required (R-6)"
+        title="Admin MFA Verification"
         subtitle={`Verify TOTP code for ${currentAdmin.email}`}
         onClose={() => {}}
       >
         <form onSubmit={handleMfaSubmit} className="space-y-4">
-          <div className="flex justify-center">
-            <img
-              src="/brand/nu-engobgn-logo.jpg"
-              alt="Nu Engobgn — Explore Ethiopia"
-              className="h-28 w-28 rounded-xl border border-line object-contain bg-surface p-1"
-            />
+          <div className="flex flex-col items-center gap-2 py-2">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-sm">
+              <Compass className="h-7 w-7" />
+            </span>
+            <div className="text-center">
+              <div className="font-display text-lg font-semibold text-ink">Nu Engobgn</div>
+              <div className="mt-0.5 flex items-center justify-center gap-2">
+                <RoleBadge role={currentAdmin.role} />
+              </div>
+            </div>
           </div>
-          <div className="rounded-lg border border-navy-300/40 bg-navy-50 p-3 text-xs text-navy-700">
+          <div className="rounded-xl border border-line bg-subtle/70 p-3.5 text-xs text-muted">
             Admin portal sessions require 6-digit TOTP verification. Enter any 6-digit code (e.g.{' '}
-            <span className="font-mono font-bold">123456</span>) to unlock this preview session.
+            <span className="font-mono font-bold text-ink">123456</span>) to unlock this session.
           </div>
           <div>
             <label className="block text-xs font-semibold text-ink">Authenticator Code</label>
@@ -415,19 +521,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value)}
               placeholder="123456"
-              className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-mono text-base tracking-widest text-ink focus:border-brand-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-base tracking-widest text-ink focus:border-brand-500 focus:outline-none"
             />
-            {totpError && <p className="mt-1 text-xs font-medium text-danger-700">{totpError}</p>}
+            {totpError && <p className="mt-1.5 text-xs font-medium text-danger-700">{totpError}</p>}
           </div>
           <button
             type="submit"
             className="w-full rounded-full bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
-            Verify & Unlock Portal
+            Verify &amp; Unlock Portal
           </button>
         </form>
       </Modal>
     </div>
   );
 }
-
