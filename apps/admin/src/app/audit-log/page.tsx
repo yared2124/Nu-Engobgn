@@ -62,31 +62,28 @@ export default function AuditLogPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-ink">System Audit Log (Append-Only)</h1>
-            <Pill variant="navy">
-              <Lock className="h-3 w-3" />
-              Immutable
-            </Pill>
-          </div>
-          <p className="mt-0.5 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <p className="text-sm text-muted">
             Every administrative mutation writes an append-only audit record (FR-ADM-08).
           </p>
+          <Pill variant="navy">
+            <Lock className="h-3 w-3" />
+            Immutable
+          </Pill>
         </div>
 
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
         >
-          <Download className="h-4 w-4 text-muted" />
+          <Download className="h-3.5 w-3.5 text-muted" />
           Export CSV
         </button>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-card sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-surface p-4 shadow-card sm:grid-cols-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-hint" />
           <input

@@ -68,17 +68,12 @@ export default function ReviewsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-ink">Review Moderation Queue</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            Publishing or hiding a review immediately recalculates destination avgRating and reviewCount.
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-muted">
+        Publishing or hiding a review immediately recalculates destination avgRating and reviewCount.
+      </p>
 
       {/* Policy Banner */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-navy-300/40 bg-navy-50/70 px-4 py-3 text-xs text-navy-700">
+      <div className="flex items-start gap-2.5 rounded-2xl border border-skyBrand-100 bg-skyBrand-50 px-4 py-3 text-xs text-skyBrand-700">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           Only <strong>PUBLISHED</strong> reviews contribute to public destination ratings. Flagged reviews show traveler report reasons below.
@@ -87,7 +82,7 @@ export default function ReviewsPage() {
 
       {/* Tabs + Search */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1 shadow-card">
+        <div className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1 shadow-card">
           {TABS.map((t) => {
             const active = tab === t.key;
             return (
@@ -95,8 +90,8 @@ export default function ReviewsPage() {
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  active ? 'bg-navy-700 text-white' : 'text-muted hover:bg-subtle hover:text-ink'
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active ? 'bg-brand-500 text-white shadow-sm' : 'text-muted hover:bg-subtle hover:text-ink'
                 }`}
               >
                 {t.label} ({counts[t.key] ?? 0})

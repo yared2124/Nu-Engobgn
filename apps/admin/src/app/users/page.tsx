@@ -53,27 +53,24 @@ export default function UsersPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-ink">Users &amp; Roles</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            Manage RBAC assignments, account status, and mandatory TOTP MFA for staff (Rule R-6).
-          </p>
-        </div>
+        <p className="text-sm text-muted">
+          Manage RBAC assignments, account status, and mandatory TOTP MFA for staff (Rule R-6).
+        </p>
         <button
           type="button"
           onClick={() => {
             setErrorMsg(null);
             setInviteOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-700"
+          className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           Invite Staff User
         </button>
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-card sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-surface p-4 shadow-card sm:grid-cols-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-hint" />
           <input

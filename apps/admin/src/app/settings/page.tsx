@@ -12,16 +12,13 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-ink">Settings &amp; Security</h1>
-        <p className="mt-0.5 text-sm text-muted">
-          Admin security policies, SLA thresholds from @nu/shared, and mock workspace controls.
-        </p>
-      </div>
+      <p className="text-sm text-muted">
+        Admin security policies, SLA thresholds from @nu/shared, and workspace controls.
+      </p>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* MFA Card */}
-        <div className="rounded-xl border border-line bg-surface p-5 shadow-card">
+        <div className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-ink">Admin MFA Enforcement (R-6)</h2>
@@ -49,15 +46,15 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={setMfaLocked}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-navy-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-navy-800"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
           >
-            <Lock className="h-4 w-4" />
+            <Lock className="h-3.5 w-3.5" />
             Test TOTP MFA Lock Screen
           </button>
         </div>
 
         {/* Operational Limits Card */}
-        <div className="rounded-xl border border-line bg-surface p-5 shadow-card">
+        <div className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
           <h2 className="text-sm font-bold text-ink">Operational SLA &amp; Shared Limits</h2>
           <p className="mt-1 text-xs text-muted">
             Values synchronized directly from <code className="rounded bg-subtle px-1">@nu/shared</code>.

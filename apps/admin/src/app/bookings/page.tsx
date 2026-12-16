@@ -134,26 +134,23 @@ export default function BookingsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
+      {/* Sub-header & Actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-ink">Booking Requests Queue</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            Coordinate availability offline with providers and transition requests per BOOKING_TRANSITIONS.
-          </p>
-        </div>
+        <p className="text-sm text-muted">
+          Coordinate availability offline with providers and transition requests per BOOKING_TRANSITIONS.
+        </p>
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
         >
-          <Download className="h-4 w-4 text-muted" />
+          <Download className="h-3.5 w-3.5 text-muted" />
           Export CSV
         </button>
       </div>
 
       {/* SLA Notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-amberBrand-300/60 bg-amberBrand-50/70 px-4 py-3 text-xs text-amberBrand-800">
+      <div className="flex items-start gap-2.5 rounded-2xl border border-amberBrand-300/50 bg-amberBrand-50 px-4 py-3 text-xs text-amberBrand-800">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           <strong>Oldest pending requests appear first.</strong> Pending requests expire automatically after{' '}
@@ -164,7 +161,7 @@ export default function BookingsPage() {
 
       {/* Tabs + Search */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1 shadow-card">
+        <div className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1 shadow-card">
           {STATUS_TABS.map((s) => {
             const active = statusTab === s;
             return (
@@ -172,8 +169,8 @@ export default function BookingsPage() {
                 key={s}
                 type="button"
                 onClick={() => setStatusTab(s)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  active ? 'bg-navy-700 text-white' : 'text-muted hover:bg-subtle hover:text-ink'
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active ? 'bg-brand-500 text-white shadow-sm' : 'text-muted hover:bg-subtle hover:text-ink'
                 }`}
               >
                 {s === 'ALL' ? 'All' : s.charAt(0) + s.slice(1).toLowerCase()} ({counts[s] ?? 0})

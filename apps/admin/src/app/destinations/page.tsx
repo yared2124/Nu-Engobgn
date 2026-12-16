@@ -179,29 +179,26 @@ export default function DestinationsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
+      {/* Sub-header & Actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-ink">Destinations ({state.destinations.length})</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            Manage catalog guides, verify field notes, and enforce the publish checklist.
-          </p>
-        </div>
+        <p className="text-sm text-muted">
+          Manage <span className="font-semibold text-ink">{state.destinations.length}</span> catalog guides, verify field notes, and enforce the publish checklist.
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
           >
-            <Download className="h-4 w-4 text-muted" />
+            <Download className="h-3.5 w-3.5 text-muted" />
             Export CSV
           </button>
           <button
             type="button"
             onClick={openNewModal}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-700"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Add Destination
           </button>
         </div>
@@ -217,7 +214,7 @@ export default function DestinationsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-card sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-[20px] border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-hint" />
           <input
