@@ -2,9 +2,12 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { errorMessage } from '../../src/api/client';
 import { api } from '../../src/api/endpoints';
-import { Banner, Button, Screen, Text, TextField } from '../../src/components';
+import { Banner, Button, Icon, TextField } from '../../src/components';
+import { AuthScaffold } from '../../src/features/auth/AuthScaffold';
+import { useTheme } from '../../src/theme';
 
-export default function ForgotPassword() {
+function ForgotPasswordForm() {
+  const t = useTheme();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,13 +26,45 @@ export default function ForgotPassword() {
       setBusy(false);
     }
   }
+
   return (
-    <Screen>
-      <Text variant="title" accessibilityRole="header">Reset your password</Text>
-      <Text color="textMuted">Enter your email. If an account exists, we will send a code to reset your password.</Text>
+    <>
       {error ? <Banner kind="danger" message={error} /> : null}
-      <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Button label="Send reset code" loading={busy} disabled={!valid} onPress={() => void submit()} />
-    </Screen>
+
+      <TextField
+        label="Email address*"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="email"
+        placeholder="example@gmail.com"
+        style={{ borderRadius: t.radius.md }}
+      />
+
+      <Button
+        label="Send Code"
+        loading={busy}
+        disabled={!valid}
+        leading={<Icon name="sparkles-outline" size={17} color="textOnPrimary" />}
+        onPress={() => void submit()}
+      />
+    </>
+  );
+}
+
+export default function ForgotPassword() {
+  const router = useRouter();
+
+  return (
+    <AuthScaffold
+      title="Forgot Password?"
+      subtitle="Enter your email and we'll send a verification code instantly."
+      footerPrompt="Already have an account?"
+      footerActionLabel="Sign In"
+      onFooterAction={() => router.replace('/(auth)/login')}
+    >
+      <ForgotPasswordForm />
+    </AuthScaffold>
   );
 }

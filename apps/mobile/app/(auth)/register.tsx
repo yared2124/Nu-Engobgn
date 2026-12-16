@@ -1,16 +1,16 @@
 import { registerSchema } from '@nu/shared';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
-import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
+import { Banner, Button, Icon, Text, TextField } from '../../src/components';
+import { AuthScaffold } from '../../src/features/auth/AuthScaffold';
 import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
-import { ThemeProvider, darkTheme, useTheme } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
-function RegisterContent() {
+function RegisterForm() {
   const t = useTheme();
   const router = useRouter();
   const { register } = useAuth();
@@ -24,6 +24,7 @@ function RegisterContent() {
   const [busy, setBusy] = useState(false);
 
   const go = () => (returnTo ? router.replace(returnTo as never) : router.replace('/(tabs)'));
+  const fieldStyle = { borderRadius: t.radius.md };
 
   async function submit() {
     setFormError(null);
@@ -47,90 +48,122 @@ function RegisterContent() {
   }
 
   return (
-    <Screen mintWash edges={['top', 'bottom', 'left', 'right']}>
-      {router.canGoBack() ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            alignSelf: 'flex-start',
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: pressed ? t.colors.heroSurface : t.colors.glassDark,
-            borderWidth: 1,
-            borderColor: t.colors.glassDarkBorder,
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}
-        >
-          <Icon name="chevron-back" size={20} color="onMedia" />
-        </Pressable>
-      ) : null}
-
-      <View
-        style={[
-          {
-            backgroundColor: t.colors.heroBg,
-            borderRadius: t.radius.xl,
-            padding: t.spacing.xl,
-            gap: t.spacing.xs,
-            borderWidth: 1,
-            borderColor: t.colors.glassDarkBorder,
-          },
-        ]}
-      >
-        <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>Start your journey</Text>
-        <Text variant="title" accessibilityRole="header" style={{ color: t.colors.heroText }}>Create your account</Text>
-        <Text style={{ color: t.colors.heroTextMuted }}>Save favorite places, build private itineraries, and send booking requests across Ethiopia.</Text>
-      </View>
-
+    <>
       {formError ? <Banner kind="danger" message={formError} /> : null}
 
-      <Card style={{ gap: t.spacing.md }}>
-        <GoogleAuthButton
-          disabled={busy}
-          onSuccess={go}
-          onError={(msg) => setFormError(msg)}
-        />
-        <Text variant="caption" color="textMuted" style={{ textAlign: 'center', fontSize: 11 }}>
-          By continuing with Google, you agree to our Terms and Privacy Policy.
-        </Text>
-        <AuthDivider label="or register with email" />
-        <TextField label="Full name" value={name} onChangeText={setName} error={errors.name} autoComplete="name" autoCapitalize="words" />
-        <TextField label="Email" value={email} onChangeText={setEmail} error={errors.email} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@example.com" />
-        <TextField label="Password" value={password} onChangeText={setPassword} error={errors.password} passwordToggle hint="At least 10 characters." />
-        <View style={{ gap: t.spacing.xs }}>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} accessibilityLabel="I agree to the Terms and Privacy Policy" onPress={() => setAccepted((a) => !a)} style={{ flexDirection: 'row', gap: t.spacing.md, alignItems: 'center', minHeight: 48 }}>
-            <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: errors.acceptedTerms ? t.colors.danger : t.colors.primary, backgroundColor: accepted ? t.colors.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-              {accepted ? <Icon name="checkmark" size={17} color="textOnPrimary" /> : null}
-            </View>
-            <Text style={{ flex: 1 }}>I agree to the Terms and Privacy Policy</Text>
-          </Pressable>
-          <Button label="Read the Terms and Privacy Policy" variant="ghost" fullWidth={false} onPress={() => router.push('/settings/privacy')} />
-          {errors.acceptedTerms ? <Text variant="caption" color="dangerText">{errors.acceptedTerms}</Text> : null}
-        </View>
-        <Button label="Create account" loading={busy} onPress={() => void submit()} />
-      </Card>
+      <TextField
+        label="Full Name*"
+        value={name}
+        onChangeText={setName}
+        error={errors.name}
+        autoComplete="name"
+        autoCapitalize="words"
+        placeholder="Abebe Bikila"
+        style={fieldStyle}
+      />
 
-      <Button label="I already have an account" variant="ghost" onPress={() => router.replace({ pathname: '/(auth)/login', params: { returnTo } })} />
-    </Screen>
+      <TextField
+        label="Email address*"
+        value={email}
+        onChangeText={setEmail}
+        error={errors.email}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        placeholder="example@gmail.com"
+        style={fieldStyle}
+      />
+
+      <TextField
+        label="Password*"
+        value={password}
+        onChangeText={setPassword}
+        error={errors.password}
+        passwordToggle
+        placeholder="At least 10 characters"
+        style={fieldStyle}
+      />
+
+      <View style={{ gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: accepted }}
+            accessibilityLabel="I agree to the Terms and Privacy Policy"
+            onPress={() => setAccepted((a) => !a)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40, flex: 1 }}
+          >
+            <View
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 6,
+                borderWidth: 1.5,
+                borderColor: errors.acceptedTerms ? t.colors.danger : accepted ? t.colors.primary : t.colors.border,
+                backgroundColor: accepted ? t.colors.primary : 'transparent',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {accepted ? <Icon name="checkmark" size={14} color="textOnPrimary" /> : null}
+            </View>
+            <Text variant="caption" color="textMuted" style={{ flex: 1, fontSize: 12.5 }}>
+              I agree to the Terms &amp; Privacy Policy
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Read terms"
+            onPress={() => router.push('/settings/privacy')}
+            hitSlop={8}
+          >
+            <Text variant="caption" color="primary" style={{ fontSize: 12.5 }}>
+              Read
+            </Text>
+          </Pressable>
+        </View>
+        {errors.acceptedTerms ? (
+          <Text variant="caption" color="dangerText">
+            {errors.acceptedTerms}
+          </Text>
+        ) : null}
+      </View>
+
+      <Button
+        label="Register"
+        loading={busy}
+        leading={<Icon name="sparkles-outline" size={17} color="textOnPrimary" />}
+        onPress={() => void submit()}
+      />
+
+      <View style={{ marginVertical: 4 }}>
+        <AuthDivider label="Or continue with" />
+      </View>
+
+      <GoogleAuthButton
+        label="Google"
+        disabled={busy}
+        onSuccess={go}
+        onError={(msg) => setFormError(msg)}
+      />
+    </>
   );
 }
 
-/** Registration always stays in Misty Forest dark mode even when the rest of the mobile app uses Light Mode. */
 export default function Register() {
+  const router = useRouter();
+  const returnTo = first(useLocalSearchParams<{ returnTo?: string }>().returnTo);
+
   return (
-    <ThemeProvider preference="dark">
-      <StatusBar style="light" />
-      <Stack.Screen
-        options={{
-          headerShown: false,
-          contentStyle: { backgroundColor: darkTheme.colors.background },
-        }}
-      />
-      <RegisterContent />
-    </ThemeProvider>
+    <AuthScaffold
+      title="Create Your Account"
+      subtitle="Create your account to explore exciting Ethiopian destinations and adventures."
+      footerPrompt="Already have an account?"
+      footerActionLabel="Sign In"
+      onFooterAction={() => router.replace({ pathname: '/(auth)/login', params: { returnTo } })}
+    >
+      <RegisterForm />
+    </AuthScaffold>
   );
 }

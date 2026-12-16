@@ -1,30 +1,32 @@
 import { loginSchema } from '@nu/shared';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
-import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
-import appLogo from '../../assets/splash-icon.png';
-import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
-import { DEMO_ACCOUNTS } from '../../src/data/seed';
+import { Banner, Button, Icon, Text, TextField } from '../../src/components';
 import { API_URL, IS_LOCAL_API, USE_MOCK } from '../../src/config';
+import { DEMO_ACCOUNTS } from '../../src/data/seed';
+import { AuthScaffold } from '../../src/features/auth/AuthScaffold';
+import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
-import { ThemeProvider, darkTheme, useTheme } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
-function LoginContent() {
+function LoginForm() {
   const t = useTheme();
   const router = useRouter();
   const { signIn } = useAuth();
   const returnTo = first(useLocalSearchParams<{ returnTo?: string }>().returnTo);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [showDemo, setShowDemo] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const go = () => (returnTo ? router.replace(returnTo as never) : router.replace('/(tabs)'));
+  const fieldStyle = { borderRadius: t.radius.md };
 
   async function submit(creds = { email, password }) {
     setFormError(null);
@@ -48,130 +50,138 @@ function LoginContent() {
   }
 
   return (
-    <Screen mintWash edges={['top', 'bottom', 'left', 'right']}>
-      {router.canGoBack() ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            alignSelf: 'flex-start',
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: pressed ? t.colors.heroSurface : t.colors.glassDark,
-            borderWidth: 1,
-            borderColor: t.colors.glassDarkBorder,
-            alignItems: 'center',
-            justifyContent: 'center',
-          })}
-        >
-          <Icon name="chevron-back" size={20} color="onMedia" />
-        </Pressable>
-      ) : null}
-
-      {/* Misty Forest Welcome Hero (inspired by Screen 1) */}
-      <View
-        style={[
-          {
-            backgroundColor: t.colors.heroBg,
-            borderRadius: t.radius.xl,
-            padding: t.spacing.xl,
-            alignItems: 'center',
-            gap: t.spacing.md,
-            borderWidth: 1,
-            borderColor: t.colors.glassDarkBorder,
-          },
-          t.mode === 'light' ? t.elevation.floating : null,
-        ]}
-      >
-        <Image
-          source={appLogo}
-          accessibilityLabel="Nu Engobgn app logo"
-          style={{
-            width: 76,
-            height: 76,
-            borderRadius: 20,
-            borderWidth: 1,
-            borderColor: t.colors.glassDarkBorder,
-          }}
-        />
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>
-            Nu Engobgn · ኑ እንጎብኝ
-          </Text>
-          <Text variant="title" accessibilityRole="header" style={{ color: t.colors.heroText, textAlign: 'center' }}>
-            Your Next Adventure Starts Here!
-          </Text>
-          <Text style={{ color: t.colors.heroTextMuted, textAlign: 'center' }}>
-            Plan smarter, travel better. Discover top stays, expert guides, and Ethiopian gems in one app.
-          </Text>
-        </View>
-      </View>
-
+    <>
       {formError ? <Banner kind="danger" message={formError} /> : null}
 
-      <Card style={{ gap: t.spacing.md }}>
-        <TextField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={errors.email}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          placeholder="you@example.com"
-        />
-        <TextField
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          error={errors.password}
-          passwordToggle
-          autoComplete="password"
-          onSubmitEditing={() => void submit()}
-        />
-        <Button label="Forgot password?" variant="ghost" fullWidth={false} onPress={() => router.push('/(auth)/forgot-password')} />
-        <Button label="Get Started" loading={busy} onPress={() => void submit()} />
-        <AuthDivider />
-        <GoogleAuthButton
-          disabled={busy}
-          onSuccess={go}
-          onError={(msg) => setFormError(msg)}
-        />
-      </Card>
+      <TextField
+        label="Email address*"
+        value={email}
+        onChangeText={setEmail}
+        error={errors.email}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        placeholder="example@gmail.com"
+        style={fieldStyle}
+      />
+
+      <TextField
+        label="Password*"
+        value={password}
+        onChangeText={setPassword}
+        error={errors.password}
+        passwordToggle
+        autoComplete="password"
+        placeholder="Enter your password"
+        onSubmitEditing={() => void submit()}
+        style={fieldStyle}
+      />
+
+      {/* Remember me + Forgot Password inline row */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginTop: -2,
+        }}
+      >
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: rememberMe }}
+          accessibilityLabel="Remember me"
+          onPress={() => setRememberMe((v) => !v)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}
+        >
+          <View
+            style={{
+              width: 20,
+              height: 20,
+              borderRadius: 6,
+              borderWidth: 1.5,
+              borderColor: rememberMe ? t.colors.primary : t.colors.border,
+              backgroundColor: rememberMe ? t.colors.primary : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {rememberMe ? <Icon name="checkmark" size={14} color="textOnPrimary" /> : null}
+          </View>
+          <Text variant="caption" color="textMuted" style={{ fontSize: 13 }}>
+            Remember me
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Forgot Password?"
+          onPress={() => router.push('/(auth)/forgot-password')}
+          hitSlop={8}
+        >
+          <Text variant="caption" color="text" style={{ fontSize: 13 }}>
+            Forgot Password?
+          </Text>
+        </Pressable>
+      </View>
 
       <Button
-        label="Create an account"
-        variant="secondary"
-        onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })}
+        label="Sign in"
+        loading={busy}
+        leading={<Icon name="sparkles-outline" size={17} color="textOnPrimary" />}
+        onPress={() => void submit()}
+      />
+
+      <View style={{ marginVertical: 4 }}>
+        <AuthDivider label="Or continue with" />
+      </View>
+
+      <GoogleAuthButton
+        label="Google"
+        disabled={busy}
+        onSuccess={go}
+        onError={(msg) => setFormError(msg)}
       />
 
       {USE_MOCK || IS_LOCAL_API ? (
-        <Banner
-          kind="info"
-          title={USE_MOCK ? 'Mock mode: demo accounts' : 'Local shared server: demo accounts'}
-          message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}${USE_MOCK ? '' : `\nAPI: ${API_URL}`}`}
-          actionLabel="Use the verified demo account"
-          onAction={() => void submit(DEMO_ACCOUNTS.verified)}
-        />
+        <View style={{ gap: t.spacing.sm, marginTop: 4 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Toggle demo accounts"
+            onPress={() => setShowDemo((v) => !v)}
+            style={{ alignSelf: 'center', paddingVertical: 4 }}
+          >
+            <Text variant="caption" color="primary" style={{ fontSize: 12 }}>
+              {showDemo ? 'Hide demo accounts' : 'Use a demo account'}
+            </Text>
+          </Pressable>
+          {showDemo ? (
+            <Banner
+              kind="info"
+              title={USE_MOCK ? 'Mock mode: demo accounts' : 'Local server: demo accounts'}
+              message={`Verified: ${DEMO_ACCOUNTS.verified.email}\nNot verified: ${DEMO_ACCOUNTS.unverified.email}\nPassword: ${DEMO_ACCOUNTS.verified.password}${USE_MOCK ? '' : `\nAPI: ${API_URL}`}`}
+              actionLabel="Sign in with verified demo"
+              onAction={() => void submit(DEMO_ACCOUNTS.verified)}
+            />
+          ) : null}
+        </View>
       ) : null}
-    </Screen>
+    </>
   );
 }
 
-/** Login always stays in Misty Forest dark mode even when the rest of the mobile app uses Light Mode. */
 export default function Login() {
+  const router = useRouter();
+  const returnTo = first(useLocalSearchParams<{ returnTo?: string }>().returnTo);
+
   return (
-    <ThemeProvider preference="dark">
-      <StatusBar style="light" />
-      <Stack.Screen
-        options={{
-          headerShown: false,
-          contentStyle: { backgroundColor: darkTheme.colors.background },
-        }}
-      />
-      <LoginContent />
-    </ThemeProvider>
+    <AuthScaffold
+      title="Welcome Back!"
+      subtitle="Sign in to access smart, personalized travel plans made for you."
+      footerPrompt="Don't have an account?"
+      footerActionLabel="Sign up"
+      onFooterAction={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })}
+    >
+      <LoginForm />
+    </AuthScaffold>
   );
 }

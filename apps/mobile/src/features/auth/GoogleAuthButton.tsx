@@ -65,7 +65,7 @@ function GoogleButtonChrome({
         {
           minHeight: 52,
           paddingHorizontal: t.spacing.lg,
-          borderRadius: t.radius.md,
+          borderRadius: t.radius.full,
           borderWidth: 1,
           borderColor: t.colors.border,
           backgroundColor: pressed ? t.colors.surfaceRaised : t.colors.surface,
