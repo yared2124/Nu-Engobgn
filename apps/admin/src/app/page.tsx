@@ -384,13 +384,13 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-line text-[11px] font-medium text-hint">
-                  <th className="pb-3 pr-2 font-medium">Service</th>
-                  <th className="pb-3 pr-2 font-medium">Traveler</th>
-                  <th className="pb-3 pr-2 font-medium">Provider</th>
-                  <th className="pb-3 pr-2 font-medium">Guests</th>
-                  <th className="pb-3 pr-2 font-medium">Status</th>
-                  <th className="pb-3 text-right font-medium" aria-label="Action" />
+                <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.05em] text-hint">
+                  <th className="pb-3 pr-2 text-left">Service</th>
+                  <th className="pb-3 pr-2 text-left">Traveler</th>
+                  <th className="pb-3 pr-2 text-left">Provider</th>
+                  <th className="pb-3 pr-2 text-center">Guests</th>
+                  <th className="pb-3 pr-2 text-center">Status</th>
+                  <th className="pb-3 text-right" aria-label="Action" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -444,7 +444,7 @@ export default function DashboardPage() {
                             <span className="max-w-[100px] truncate">{b.providerName}</span>
                           </span>
                         </td>
-                        <td className="py-3.5 pr-2 whitespace-nowrap tabular-nums text-muted">
+                        <td className="whitespace-nowrap py-3.5 pr-2 text-center align-middle tabular-nums text-muted">
                           <div>{b.guestCount} {b.guestCount === 1 ? 'Guest' : 'Guests'}</div>
                           {b.status === 'PENDING' && (
                             <div
@@ -456,7 +456,7 @@ export default function DashboardPage() {
                             </div>
                           )}
                         </td>
-                        <td className="py-3.5 pr-2">
+                        <td className="py-3.5 pr-2 text-center align-middle">
                           <BookingStatusBadge status={b.status} />
                         </td>
                         <td className="py-3.5 text-right">

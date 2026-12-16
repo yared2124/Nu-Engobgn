@@ -270,17 +270,17 @@ export default function DestinationsPage() {
 
       {/* Table + Publish Checklist Drawer */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card xl:col-span-8">
+        <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card xl:col-span-8">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  <th className="px-4 py-3">Destination</th>
-                  <th className="px-4 py-3">Region</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Verified Info</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                  <th className="px-4 py-3.5 text-left">Destination</th>
+                  <th className="px-4 py-3.5 text-left">Region</th>
+                  <th className="px-4 py-3.5 text-left">Category</th>
+                  <th className="px-4 py-3.5 text-center">Status</th>
+                  <th className="px-4 py-3.5 text-center">Verified</th>
+                  <th className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -297,41 +297,49 @@ export default function DestinationsPage() {
                       <tr
                         key={d.id}
                         onClick={() => setSelectedId(d.id)}
-                        className={`cursor-pointer transition ${
-                          isSelected ? 'bg-brand-50/50' : 'hover:bg-canvas'
+                        className={`cursor-pointer transition-colors ${
+                          isSelected ? 'bg-brand-50/60' : 'hover:bg-subtle/45'
                         }`}
                       >
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5 align-middle">
                           <div className="flex items-center gap-3">
                             <img
                               src={d.images[0]?.url ?? 'https://picsum.photos/seed/placeholder/120/90'}
                               alt={d.name}
-                              className="h-10 w-14 shrink-0 rounded-md border border-line object-cover"
+                              className="h-10 w-14 shrink-0 rounded-lg border border-line object-cover"
                             />
-                            <div>
+                            <div className="min-w-0">
                               <div className="font-semibold text-ink">{d.name}</div>
-                              <div className="text-[11px] text-muted">
+                              <div className="mt-0.5 text-[11px] tabular-nums text-muted">
                                 {d.city ?? d.region} • ★ {d.avgRating.toFixed(1)} ({d.reviewCount})
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-medium text-ink">{d.region}</td>
-                        <td className="px-4 py-3 text-muted">{d.categories.join(', ')}</td>
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3.5 align-middle font-medium text-ink">
+                          {d.region}
+                        </td>
+                        <td className="px-4 py-3.5 align-middle text-muted">
+                          {d.categories.join(', ')}
+                        </td>
+                        <td className="px-4 py-3.5 text-center align-middle">
                           <ContentStatusBadge status={d.status} />
                         </td>
-                        <td className="px-4 py-3 text-muted">
-                          {d.lastVerifiedAt ? d.lastVerifiedAt : <span className="text-accent-700">Unverified</span>}
+                        <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle font-mono text-[11px] tabular-nums text-muted">
+                          {d.lastVerifiedAt ? (
+                            d.lastVerifiedAt
+                          ) : (
+                            <span className="font-sans font-medium text-accent-700">Unverified</span>
+                          )}
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setEditing(d);
                             }}
-                            className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink hover:bg-subtle"
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:bg-subtle"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             Edit
@@ -347,7 +355,7 @@ export default function DestinationsPage() {
         </div>
 
         {/* Publish Checklist Side Panel */}
-        <aside className="rounded-xl border border-line bg-surface p-5 shadow-card xl:col-span-4">
+        <aside className="rounded-[20px] border border-line bg-surface p-5 shadow-card xl:col-span-4">
           {selected && checklist ? (
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-2 border-b border-line pb-3">

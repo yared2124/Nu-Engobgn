@@ -113,18 +113,18 @@ export default function ReviewsPage() {
       </div>
 
       {/* Reviews Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                <th className="px-4 py-3">Destination</th>
-                <th className="px-4 py-3">Reviewer</th>
-                <th className="px-4 py-3">Rating</th>
-                <th className="px-4 py-3">Review</th>
-                <th className="px-4 py-3">Reports</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                <th className="px-4 py-3.5 text-left">Destination</th>
+                <th className="px-4 py-3.5 text-left">Reviewer</th>
+                <th className="px-4 py-3.5 text-center">Rating</th>
+                <th className="px-4 py-3.5 text-left">Review</th>
+                <th className="px-4 py-3.5 text-center">Reports</th>
+                <th className="px-4 py-3.5 text-center">Status</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -138,25 +138,27 @@ export default function ReviewsPage() {
                 filtered.map((r) => {
                   const openReports = r.reports.filter((rep) => rep.status === 'OPEN');
                   return (
-                    <tr key={r.id} className="align-top hover:bg-canvas">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
+                    <tr key={r.id} className="transition-colors hover:bg-subtle/45">
+                      <td className="px-4 py-3.5 align-middle">
+                        <div className="flex items-center gap-3">
                           <img
                             src={r.destinationImage ?? 'https://picsum.photos/seed/dest/100/70'}
                             alt={r.destinationName}
-                            className="h-9 w-12 shrink-0 rounded-md border border-line object-cover"
+                            className="h-9 w-12 shrink-0 rounded-lg border border-line object-cover"
                           />
                           <div className="font-semibold text-ink">{r.destinationName}</div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3.5 align-middle">
                         <div className="font-semibold text-ink">{r.authorName}</div>
-                        <div className="text-[11px] text-muted">{r.authorEmail}</div>
+                        <div className="mt-0.5 text-[11px] text-muted">{r.authorEmail}</div>
                       </td>
-                      <td className="px-4 py-3">
-                        <StarRating rating={r.rating} />
+                      <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle">
+                        <div className="inline-flex justify-center">
+                          <StarRating rating={r.rating} />
+                        </div>
                       </td>
-                      <td className="max-w-xs px-4 py-3 text-ink">
+                      <td className="max-w-xs px-4 py-3.5 align-middle leading-relaxed text-ink">
                         <p>{r.comment ?? <span className="italic text-muted">No comment</span>}</p>
                         {r.moderationReason && (
                           <div className="mt-1 text-[11px] text-accent-700">
@@ -164,31 +166,31 @@ export default function ReviewsPage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5 text-center align-middle">
                         {openReports.length > 0 ? (
-                          <div className="space-y-1">
+                          <div className="inline-flex flex-col items-center gap-1">
                             <Pill variant="red">
                               <Flag className="h-3 w-3" />
                               {openReports.length} open
                             </Pill>
-                            <div className="text-[11px] text-muted">
+                            <div className="max-w-[140px] truncate text-[11px] text-muted">
                               {openReports[0]?.reason}
                             </div>
                           </div>
                         ) : (
-                          <span className="text-hint">0</span>
+                          <span className="tabular-nums text-hint">0</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5 text-center align-middle">
                         <ReviewStatusBadge status={r.status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex flex-wrap justify-end gap-1.5">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           {r.status !== 'PUBLISHED' && (
                             <button
                               type="button"
                               onClick={() => moderateReview(r.id, 'PUBLISHED')}
-                              className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2.5 py-1.5 font-semibold text-white hover:bg-brand-700"
+                              className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-3 py-1.5 font-semibold text-white transition hover:bg-brand-700"
                             >
                               <Check className="h-3.5 w-3.5" />
                               Publish
@@ -201,7 +203,7 @@ export default function ReviewsPage() {
                                 setHideTarget(r);
                                 setReason('');
                               }}
-                              className="inline-flex items-center gap-1 rounded-md border border-accent-300 bg-accent-50 px-2.5 py-1.5 font-semibold text-accent-700 hover:bg-accent-50/80"
+                              className="inline-flex items-center gap-1 rounded-full border border-accent-300/60 bg-accent-50 px-3 py-1.5 font-semibold text-accent-700 transition hover:bg-accent-50/80"
                             >
                               <EyeOff className="h-3.5 w-3.5" />
                               Hide
@@ -211,9 +213,9 @@ export default function ReviewsPage() {
                             <button
                               type="button"
                               onClick={() => dismissReviewReports(r.id)}
-                              className="rounded-md border border-line bg-surface px-2.5 py-1.5 font-semibold text-ink hover:bg-subtle"
+                              className="rounded-full border border-line bg-surface px-3 py-1.5 font-semibold text-ink transition hover:bg-subtle"
                             >
-                              Dismiss Flags
+                              Dismiss
                             </button>
                           )}
                           {r.status !== 'REMOVED' && (
@@ -222,7 +224,7 @@ export default function ReviewsPage() {
                               onClick={() =>
                                 moderateReview(r.id, 'REMOVED', 'Removed for policy violation.')
                               }
-                              className="inline-flex items-center gap-1 rounded-md border border-danger-400/40 bg-danger-50 px-2 py-1.5 font-semibold text-danger-700"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-danger-400/40 bg-danger-50 text-danger-700 transition hover:opacity-90"
                               title="Remove review"
                             >
                               <Trash2 className="h-3.5 w-3.5" />

@@ -192,18 +192,18 @@ export default function BookingsPage() {
       </div>
 
       {/* Queue Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                <th className="px-4 py-3">Booking ID</th>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Service</th>
-                <th className="px-4 py-3">Dates</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Guests</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                <th className="px-4 py-3.5 text-left">Booking ID</th>
+                <th className="px-4 py-3.5 text-left">Traveler</th>
+                <th className="px-4 py-3.5 text-left">Service</th>
+                <th className="px-4 py-3.5 text-center">Dates</th>
+                <th className="px-4 py-3.5 text-center">Status</th>
+                <th className="px-4 py-3.5 text-center">Guests</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -219,40 +219,44 @@ export default function BookingsPage() {
                   const canConfirm = canTransition(b.status, 'CONFIRMED', 'ADMIN');
                   const canReject = canTransition(b.status, 'REJECTED', 'ADMIN');
                   return (
-                    <tr key={b.id} className="hover:bg-canvas">
-                      <td className="px-4 py-3">
-                        <div className="font-mono font-bold text-ink">{b.code}</div>
+                    <tr key={b.id} className="transition-colors hover:bg-subtle/45">
+                      <td className="whitespace-nowrap px-4 py-3.5 align-middle">
+                        <div className="font-mono font-bold tabular-nums text-ink">{b.code}</div>
                         {b.status === 'PENDING' && (
                           <div
-                            className={`mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium ${
+                            className={`mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium tabular-nums ${
                               overdue ? 'text-accent-700' : 'text-muted'
                             }`}
                           >
-                            <Clock className="h-3 w-3" />
-                            {Math.round(bookingAgeHours(b))}h ago {overdue ? '(SLA)' : ''}
+                            <Clock className="h-3 w-3 shrink-0" />
+                            {Math.round(bookingAgeHours(b))}h {overdue ? '(SLA)' : 'ago'}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3.5 align-middle">
                         <div className="font-semibold text-ink">{b.userName}</div>
-                        <div className="font-mono text-[11px] text-muted">{b.contactPhone}</div>
+                        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted">
+                          {b.contactPhone}
+                        </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5 align-middle">
                         <div className="font-semibold text-ink">{b.serviceName}</div>
-                        <div className="text-[11px] text-muted">
+                        <div className="mt-0.5 text-[11px] tabular-nums text-muted">
                           {b.providerName} • {formatEtb(b.priceFromEtb)}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-ink">
-                        {b.startDate}
-                        {b.endDate ? ` → ${b.endDate}` : ''}
+                      <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle font-mono text-[11px] tabular-nums text-ink">
+                        <div>{b.startDate}</div>
+                        {b.endDate && <div className="text-hint">→ {b.endDate}</div>}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5 text-center align-middle">
                         <BookingStatusBadge status={b.status} />
                       </td>
-                      <td className="px-4 py-3 font-semibold text-ink">{b.guestCount}</td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="px-4 py-3.5 text-center align-middle font-semibold tabular-nums text-ink">
+                        {b.guestCount}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           {canConfirm && (
                             <button
                               type="button"
@@ -261,7 +265,7 @@ export default function BookingsPage() {
                                 setAdminNote('');
                                 setShareWithUser(true);
                               }}
-                              className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700"
+                              className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700"
                             >
                               <Check className="h-3.5 w-3.5" />
                               Confirm
@@ -276,7 +280,7 @@ export default function BookingsPage() {
                                 setShareWithUser(true);
                                 setFormError(null);
                               }}
-                              className="inline-flex items-center gap-1 rounded-md bg-danger-700 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                              className="inline-flex items-center gap-1 rounded-full bg-danger-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
                             >
                               <X className="h-3.5 w-3.5" />
                               Reject
@@ -285,7 +289,7 @@ export default function BookingsPage() {
                           <button
                             type="button"
                             onClick={() => setDetailBooking(b)}
-                            className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-subtle"
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-subtle"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             Details

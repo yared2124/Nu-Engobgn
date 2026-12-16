@@ -110,43 +110,47 @@ export default function UsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Assigned Role</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                <th className="px-4 py-3.5 text-left">User</th>
+                <th className="px-4 py-3.5 text-left">Email</th>
+                <th className="px-4 py-3.5 text-left">Assigned Role</th>
+                <th className="px-4 py-3.5 text-center">Status</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.map((u) => {
                 const isSelf = u.id === currentAdmin.id;
                 return (
-                  <tr key={u.id} className="hover:bg-canvas">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-700 text-[11px] font-bold text-white">
+                  <tr key={u.id} className="transition-colors hover:bg-subtle/45">
+                    <td className="px-4 py-3.5 align-middle">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-semibold text-white">
                           {u.name
                             .split(' ')
                             .map((n) => n[0])
                             .join('')
                             .slice(0, 2)}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <div className="font-semibold text-ink">
                             {u.name}{' '}
-                            {isSelf && <span className="text-[11px] text-brand-600">(You)</span>}
+                            {isSelf && <span className="text-[11px] text-mint-700">(You)</span>}
                           </div>
-                          <div className="text-[11px] text-muted">{u.phone ?? 'No phone'}</div>
+                          <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted">
+                            {u.phone ?? 'No phone'}
+                          </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-ink">{u.email}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-3.5 align-middle font-mono text-ink">
+                      {u.email}
+                    </td>
+                    <td className="px-4 py-3.5 align-middle">
                       <div className="flex items-center gap-2">
                         <RoleBadge role={u.role} />
                         {!isSelf && (
@@ -154,7 +158,7 @@ export default function UsersPage() {
                             aria-label={`Change role for ${u.name}`}
                             value={u.role}
                             onChange={(e) => updateUserRole(u.id, e.target.value as Role)}
-                            className="rounded border border-line bg-canvas px-1.5 py-0.5 text-[11px] text-ink"
+                            className="rounded-lg border border-line bg-canvas px-2 py-1 text-[11px] text-ink focus:border-brand-500 focus:outline-none"
                           >
                             {ROLES.map((r) => (
                               <option key={r} value={r}>
@@ -165,10 +169,10 @@ export default function UsersPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 text-center align-middle">
                       <UserStatusBadge status={u.status} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
                       {!isSelf && (
                         <button
                           type="button"
@@ -178,10 +182,10 @@ export default function UsersPage() {
                               u.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
                             )
                           }
-                          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                             u.status === 'SUSPENDED'
-                              ? 'border-brand-100 bg-brand-50 text-brand-700'
-                              : 'border-danger-400/40 bg-danger-50 text-danger-700'
+                              ? 'border-mint-100 bg-mint-50 text-mint-700 hover:bg-mint-100/70'
+                              : 'border-danger-400/40 bg-danger-50 text-danger-700 hover:opacity-90'
                           }`}
                         >
                           <ShieldOff className="h-3.5 w-3.5" />

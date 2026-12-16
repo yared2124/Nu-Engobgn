@@ -119,37 +119,43 @@ export default function ProvidersPage() {
       </div>
 
       {/* Providers Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                <th className="px-4 py-3">Provider Name</th>
-                <th className="px-4 py-3">Verified</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Active Services</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+              <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                <th className="px-4 py-3.5 text-left">Provider Name</th>
+                <th className="px-4 py-3.5 text-center">Verified</th>
+                <th className="px-4 py-3.5 text-center">Type</th>
+                <th className="px-4 py-3.5 text-left">Contact</th>
+                <th className="px-4 py-3.5 text-center">Services</th>
+                <th className="px-4 py-3.5 text-center">Status</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.map((p) => {
                 const activeCount = p.services.filter((s) => s.status === 'PUBLISHED').length;
+                const typeLabel =
+                  p.primaryType === 'HOTEL'
+                    ? 'Hotel'
+                    : p.primaryType === 'TOUR_GUIDE'
+                      ? 'Tour Guide'
+                      : 'Tour Package';
                 return (
-                  <tr key={p.id} className="hover:bg-canvas">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700">
+                  <tr key={p.id} className="transition-colors hover:bg-subtle/45">
+                    <td className="px-4 py-3.5 align-middle">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-ink">
                           <Building2 className="h-4 w-4" />
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <div className="font-semibold text-ink">{p.name}</div>
-                          <div className="text-[11px] text-muted">{p.region}</div>
+                          <div className="mt-0.5 text-[11px] text-muted">{p.region}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5 text-center align-middle">
                       <button
                         type="button"
                         onClick={() => toggleProviderVerified(p.id)}
@@ -159,7 +165,7 @@ export default function ProvidersPage() {
                         {p.isVerified ? (
                           <Pill variant="green">
                             <BadgeCheck className="h-3.5 w-3.5" />
-                            Verified by Nu Engobgn
+                            Verified
                           </Pill>
                         ) : (
                           <Pill variant="amber">
@@ -169,25 +175,31 @@ export default function ProvidersPage() {
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-3 font-medium text-ink">{p.primaryType}</td>
-                    <td className="px-4 py-3 font-mono text-muted">{p.phone ?? '—'}</td>
-                    <td className="px-4 py-3 font-semibold text-ink">{activeCount}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle font-medium text-ink">
+                      {typeLabel}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 align-middle font-mono tabular-nums text-muted">
+                      {p.phone ?? '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-center align-middle font-semibold tabular-nums text-ink">
+                      {activeCount}
+                    </td>
+                    <td className="px-4 py-3.5 text-center align-middle">
                       <ContentStatusBadge status={p.status} />
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
+                      <div className="inline-flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setInspecting(p)}
-                          className="rounded-md border border-line bg-surface px-2.5 py-1 font-semibold text-brand-600 hover:bg-brand-50"
+                          className="rounded-full border border-line bg-surface px-3 py-1 font-semibold text-ink transition hover:border-brand-300 hover:bg-subtle"
                         >
-                          Manage Services ({p.services.length})
+                          Services ({p.services.length})
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditing(p)}
-                          className="rounded-md border border-line bg-surface px-2.5 py-1 font-semibold text-ink hover:bg-subtle"
+                          className="rounded-full border border-line bg-surface px-3 py-1 font-semibold text-ink transition hover:bg-subtle"
                         >
                           Edit
                         </button>

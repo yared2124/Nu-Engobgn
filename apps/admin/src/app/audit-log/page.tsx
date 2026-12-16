@@ -111,31 +111,31 @@ export default function AuditLogPage() {
       </div>
 
       {/* Audit Table */}
-      <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line bg-canvas text-[11px] font-semibold uppercase tracking-wide text-muted">
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Actor</th>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Entity ID</th>
-                <th className="px-4 py-3">Summary</th>
-                <th className="px-4 py-3">IP Address</th>
-                <th className="px-4 py-3 text-right">Details</th>
+              <tr className="border-b border-line bg-subtle/45 text-[11px] font-semibold uppercase tracking-[0.06em] text-hint">
+                <th className="px-4 py-3.5 text-left">Timestamp</th>
+                <th className="px-4 py-3.5 text-left">Actor</th>
+                <th className="px-4 py-3.5 text-center">Action</th>
+                <th className="px-4 py-3.5 text-left">Entity ID</th>
+                <th className="px-4 py-3.5 text-left">Summary</th>
+                <th className="px-4 py-3.5 text-center">IP Address</th>
+                <th className="px-4 py-3.5 text-right">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.map((a) => (
-                <tr key={a.id} className="hover:bg-canvas">
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-muted">
+                <tr key={a.id} className="transition-colors hover:bg-subtle/45">
+                  <td className="whitespace-nowrap px-4 py-3.5 align-middle font-mono text-[11px] tabular-nums text-muted">
                     {new Date(a.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3.5 align-middle">
                     <div className="font-semibold text-ink">{a.actorName}</div>
-                    <div className="text-[11px] text-muted">{a.actorEmail}</div>
+                    <div className="mt-0.5 text-[11px] text-muted">{a.actorEmail}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3.5 text-center align-middle">
                     <Pill
                       variant={
                         a.action.includes('REJECTED') || a.action.includes('SUSPENDED')
@@ -148,18 +148,20 @@ export default function AuditLogPage() {
                       {a.action}
                     </Pill>
                   </td>
-                  <td className="px-4 py-3 font-mono text-ink">
+                  <td className="whitespace-nowrap px-4 py-3.5 align-middle font-mono text-ink">
                     <span className="text-muted">{a.entityType}:</span> {a.entityId}
                   </td>
-                  <td className="max-w-xs truncate px-4 py-3 font-mono text-[11px] text-muted">
+                  <td className="max-w-xs truncate px-4 py-3.5 align-middle font-mono text-[11px] text-muted">
                     {JSON.stringify(a.summary)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-muted">{a.ip}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle font-mono tabular-nums text-muted">
+                    {a.ip}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
                     <button
                       type="button"
                       onClick={() => setInspecting(a)}
-                      className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink hover:bg-subtle"
+                      className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:bg-subtle"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       Inspect
