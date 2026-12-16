@@ -84,9 +84,9 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <img
-                src="/brand/nu-engobgn-logo.jpg"
+                src="/brand/nu-engobgn-logo.png"
                 alt="Nu Engobgn — Explore Ethiopia"
-                className="h-16 w-16 shrink-0 rounded-xl border border-line bg-surface object-contain p-1"
+                className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-sm"
               />
               <div>
                 <h2 className="text-sm font-bold text-ink">Nu Engobgn Brand &amp; Mock Workspace</h2>

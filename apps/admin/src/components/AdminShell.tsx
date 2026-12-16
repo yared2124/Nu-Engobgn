@@ -10,7 +10,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Compass,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -175,9 +174,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 text-ink">
         <div className="w-full max-w-md rounded-[24px] border border-line bg-surface p-7 shadow-float sm:p-8">
           <div className="flex flex-col items-center text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-sm">
-              <Compass className="h-6 w-6" />
-            </span>
+            <img
+              src="/brand/nu-engobgn-logo.png"
+              alt="Nu Engobgn logo"
+              className="h-14 w-14 rounded-2xl object-cover shadow-sm"
+            />
             <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-ink">
               Nu Engobgn Admin
             </h1>
@@ -260,12 +261,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Brand Header */}
       <div className="flex items-center justify-between px-5 pb-4 pt-5">
         <Link href="/" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
-            <Compass className="h-5 w-5" />
-          </span>
+          <img
+            src="/brand/nu-engobgn-logo.png"
+            alt="Nu Engobgn logo"
+            className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm"
+          />
           <div className="leading-tight">
             <div className="text-[15px] font-semibold tracking-tight text-ink">Nu Engobgn</div>
-            <div className="text-[11px] font-medium text-hint">ኑ እንጎብኝ • Ethiopia</div>
+            <div className="text-[11px] font-medium text-hint">Explore Ethiopia</div>
           </div>
         </Link>
         <button
