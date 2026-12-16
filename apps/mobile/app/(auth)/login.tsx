@@ -1,5 +1,6 @@
 import { loginSchema } from '@nu/shared';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
@@ -9,9 +10,9 @@ import { DEMO_ACCOUNTS } from '../../src/data/seed';
 import { API_URL, IS_LOCAL_API, USE_MOCK } from '../../src/config';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
-import { useTheme } from '../../src/theme';
+import { ThemeProvider, darkTheme, useTheme } from '../../src/theme';
 
-export default function Login() {
+function LoginContent() {
   const t = useTheme();
   const router = useRouter();
   const { signIn } = useAuth();
@@ -140,5 +141,24 @@ export default function Login() {
         />
       ) : null}
     </Screen>
+  );
+}
+
+/** Login always stays in Misty Forest dark mode even when the rest of the mobile app uses Light Mode. */
+export default function Login() {
+  return (
+    <ThemeProvider preference="dark">
+      <StatusBar style="light" />
+      <Stack.Screen
+        options={{
+          title: '',
+          headerStyle: { backgroundColor: darkTheme.colors.background },
+          headerTintColor: darkTheme.colors.primary,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: darkTheme.colors.background },
+        }}
+      />
+      <LoginContent />
+    </ThemeProvider>
   );
 }
