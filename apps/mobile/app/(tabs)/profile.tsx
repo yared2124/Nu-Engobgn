@@ -7,7 +7,98 @@ import { useDownloads } from '../../src/features/offline/hooks';
 import { useAvatarPicker } from '../../src/features/profile/useAvatarPicker';
 import { confirm } from '../../src/lib/alert';
 import { useAuth } from '../../src/state/AuthProvider';
-import { useTheme } from '../../src/theme';
+import { useTheme, useThemePreference, type ThemePreference } from '../../src/theme';
+
+const APPEARANCE_OPTIONS: { key: ThemePreference; label: string; icon: IconName }[] = [
+  { key: 'light', label: 'Light', icon: 'sunny-outline' },
+  { key: 'dark', label: 'Dark', icon: 'moon-outline' },
+  { key: 'system', label: 'System', icon: 'phone-portrait-outline' },
+];
+
+function AppearanceCard() {
+  const t = useTheme();
+  const { preference, setPreference } = useThemePreference();
+
+  return (
+    <View style={{ gap: t.spacing.sm }}>
+      <Text variant="overline" color="textMuted">Appearance</Text>
+      <Card style={{ gap: t.spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
+          <View
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: t.radius.sm,
+              backgroundColor: t.colors.primarySoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name={t.mode === 'dark' ? 'moon-outline' : 'sunny-outline'} size={19} color="primary" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Theme mode</Text>
+            <Text variant="caption" color="textMuted">
+              {preference === 'light'
+                ? 'Bright Misty Mint light theme'
+                : preference === 'dark'
+                  ? 'Deep forest dark theme'
+                  : 'Matches your phone setting'}
+            </Text>
+          </View>
+        </View>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Theme mode"
+          style={{
+            flexDirection: 'row',
+            gap: 6,
+            padding: 4,
+            borderRadius: t.radius.full,
+            backgroundColor: t.colors.surfaceRaised,
+            borderWidth: 1,
+            borderColor: t.colors.border,
+          }}
+        >
+          {APPEARANCE_OPTIONS.map((opt) => {
+            const active = preference === opt.key;
+            return (
+              <Pressable
+                key={opt.key}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${opt.label} mode`}
+                onPress={() => setPreference(opt.key)}
+                style={{
+                  flex: 1,
+                  minHeight: 38,
+                  borderRadius: t.radius.full,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  backgroundColor: active ? t.colors.primary : 'transparent',
+                }}
+              >
+                <Icon
+                  name={opt.icon}
+                  size={15}
+                  color={active ? 'textOnPrimary' : 'textMuted'}
+                />
+                <Text
+                  variant="label"
+                  style={{ color: active ? t.colors.textOnPrimary : t.colors.textMuted }}
+                >
+                  {opt.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+    </View>
+  );
+}
 
 function Row({ icon, label, detail, onPress, danger }: { icon: IconName; label: string; detail?: string; onPress: () => void; danger?: boolean }) {
   const t = useTheme();
@@ -81,6 +172,7 @@ export default function Profile() {
             <Button label="Create an account" variant="secondary" onPress={() => router.push('/(auth)/register')} />
           </View>
         </View>
+        <AppearanceCard />
         <View style={{ gap: t.spacing.sm }}>
           <Text variant="overline" color="textMuted">Resources</Text>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -200,6 +292,8 @@ export default function Profile() {
           <Row icon="cloud-download-outline" label="Offline guides and downloads" detail={`${downloads.list.length} downloaded`} onPress={() => router.push('/settings/offline')} />
         </Card>
       </View>
+
+      <AppearanceCard />
 
       <View style={{ gap: t.spacing.sm }}>
         <Text variant="overline" color="textMuted">Preferences & privacy</Text>

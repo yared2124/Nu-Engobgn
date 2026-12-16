@@ -3,4 +3,10 @@ export * from './typography';
 export * from './layout';
 export * from './contrast';
 export * from './themes';
-export { ThemeProvider, useTheme } from './ThemeProvider';
+export {
+  ThemeProvider,
+  resolveThemeMode,
+  useTheme,
+  useThemePreference,
+  type ThemePreference,
+} from './ThemeProvider';

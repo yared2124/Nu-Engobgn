@@ -17,7 +17,7 @@ import {
 } from '../../src/components';
 import { flatten, useCategories, useDestinations } from '../../src/features/destinations';
 import { useAuth } from '../../src/state/AuthProvider';
-import { useTheme, type ColorTokens } from '../../src/theme';
+import { useTheme, useThemePreference, type ColorTokens } from '../../src/theme';
 
 function categoryIcon(slug: string): IconName {
   const s = slug.toLowerCase();
@@ -31,6 +31,7 @@ function categoryIcon(slug: string): IconName {
 
 export default function Home() {
   const t = useTheme();
+  const { toggleMode } = useThemePreference();
   const router = useRouter();
   const qc = useQueryClient();
   const { user, status } = useAuth();
@@ -134,7 +135,29 @@ export default function Home() {
               </Text>
             </View>
           </Pressable>
-          <HeaderBell />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onPress={toggleMode}
+              style={({ pressed }) => [
+                {
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  backgroundColor: pressed ? t.colors.surfaceRaised : t.colors.surface,
+                  borderWidth: 1,
+                  borderColor: t.colors.border,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                t.mode === 'light' ? t.elevation.subtle : null,
+              ]}
+            >
+              <Icon name={t.mode === 'dark' ? 'sunny-outline' : 'moon-outline'} size={20} color="text" />
+            </Pressable>
+            <HeaderBell />
+          </View>
         </View>
       }
     >

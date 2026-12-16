@@ -10,7 +10,7 @@ import { useOfflineAutoRefresh } from '../src/features/offline/hooks';
 import { AuthProvider } from '../src/state/AuthProvider';
 import { NetworkProvider } from '../src/state/NetworkProvider';
 import { persistOptions, queryClient } from '../src/state/queryClient';
-import { SettingsProvider } from '../src/state/SettingsProvider';
+import { SettingsProvider, useSettings } from '../src/state/SettingsProvider';
 import { ThemeProvider, fontFamily, useTheme } from '../src/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -59,6 +59,20 @@ function Shell() {
   );
 }
 
+function ThemedApp() {
+  const { settings, update } = useSettings();
+  return (
+    <ThemeProvider
+      preference={settings.themeMode}
+      onPreferenceChange={(themeMode) => update({ themeMode })}
+    >
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   const [loaded] = useFonts({
     PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold,
@@ -72,11 +86,7 @@ export default function RootLayout() {
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <NetworkProvider>
         <SettingsProvider>
-          <ThemeProvider>
-            <AuthProvider>
-              <Shell />
-            </AuthProvider>
-          </ThemeProvider>
+          <ThemedApp />
         </SettingsProvider>
       </NetworkProvider>
     </PersistQueryClientProvider>
