@@ -3,10 +3,152 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Surfaces — airy alabaster sidebar & luminous white canvas */
+    --c-sidebar: 247 248 248;
+    --c-canvas: 252 253 253;
+    --c-surface: 255 255 255;
+    --c-subtle: 243 245 245;
+    --c-line: 234 238 238;
+    --c-ink: 23 33 34;
+    --c-muted: 98 111 114;
+    --c-hint: 147 158 160;
+
+    /* Primary Slate Pine (#1F3537) */
+    --c-brand-50: 238 244 244;
+    --c-brand-100: 218 230 230;
+    --c-brand-300: 138 163 166;
+    --c-brand-500: 31 53 55;
+    --c-brand-600: 25 44 46;
+    --c-brand-700: 19 34 36;
+
+    /* Slate Navy */
+    --c-navy-50: 238 243 244;
+    --c-navy-300: 143 165 168;
+    --c-navy-700: 31 53 55;
+    --c-navy-800: 22 39 41;
+    --c-navy-900: 15 27 29;
+
+    /* Soft Pastel Mint */
+    --c-mint-50: 232 249 236;
+    --c-mint-100: 210 244 218;
+    --c-mint-300: 182 241 195;
+    --c-mint-500: 39 155 82;
+    --c-mint-700: 25 111 58;
+
+    /* Soft Pastel Sky */
+    --c-sky-50: 231 245 250;
+    --c-sky-100: 207 235 245;
+    --c-sky-300: 185 227 240;
+    --c-sky-500: 46 137 168;
+    --c-sky-700: 27 97 122;
+
+    /* Soft Pastel Blush */
+    --c-blush-50: 252 236 243;
+    --c-blush-100: 249 216 231;
+    --c-blush-300: 244 182 208;
+    --c-blush-500: 217 91 130;
+    --c-blush-700: 163 51 88;
+
+    /* Coral Accent / SLA Alerts */
+    --c-accent-50: 253 236 236;
+    --c-accent-300: 245 154 156;
+    --c-accent-500: 229 72 77;
+    --c-accent-700: 184 41 47;
+
+    /* Soft Butter Yellow */
+    --c-amber-50: 254 247 214;
+    --c-amber-300: 247 223 132;
+    --c-amber-500: 212 160 23;
+    --c-amber-800: 120 91 6;
+
+    /* Danger */
+    --c-danger-50: 253 236 236;
+    --c-danger-400: 242 125 128;
+    --c-danger-700: 184 41 47;
+  }
+
+  .dark {
+    /* Surfaces — serene obsidian-pine dark theme */
+    --c-sidebar: 19 29 31;
+    --c-canvas: 14 22 24;
+    --c-surface: 22 33 35;
+    --c-subtle: 30 44 47;
+    --c-line: 39 56 59;
+    --c-ink: 240 245 245;
+    --c-muted: 155 171 174;
+    --c-hint: 112 129 132;
+
+    /* Primary Slate Pine — lifted luminous lagoon-teal for dark mode legibility */
+    --c-brand-50: 27 46 49;
+    --c-brand-100: 36 62 66;
+    --c-brand-300: 109 162 168;
+    --c-brand-500: 47 110 116;
+    --c-brand-600: 57 128 134;
+    --c-brand-700: 37 90 95;
+
+    --c-navy-50: 28 44 47;
+    --c-navy-300: 122 152 156;
+    --c-navy-700: 47 110 116;
+    --c-navy-800: 34 82 87;
+    --c-navy-900: 11 19 20;
+
+    --c-mint-50: 22 52 36;
+    --c-mint-100: 31 74 51;
+    --c-mint-300: 112 204 140;
+    --c-mint-500: 74 202 121;
+    --c-mint-700: 162 240 185;
+
+    --c-sky-50: 21 51 61;
+    --c-sky-100: 31 72 86;
+    --c-sky-300: 117 192 216;
+    --c-sky-500: 84 180 212;
+    --c-sky-700: 171 225 242;
+
+    --c-blush-50: 61 29 44;
+    --c-blush-100: 84 39 60;
+    --c-blush-300: 222 135 170;
+    --c-blush-500: 235 123 160;
+    --c-blush-700: 249 189 213;
+
+    --c-accent-50: 66 28 31;
+    --c-accent-300: 224 114 118;
+    --c-accent-500: 235 87 92;
+    --c-accent-700: 252 165 168;
+
+    --c-amber-50: 62 50 18;
+    --c-amber-300: 204 168 62;
+    --c-amber-500: 235 190 66;
+    --c-amber-800: 250 227 148;
+
+    --c-danger-50: 66 28 31;
+    --c-danger-400: 224 114 118;
+    --c-danger-700: 252 165 168;
+  }
+
   html,
   body {
-    @apply bg-canvas text-ink antialiased;
-    background-image: linear-gradient(180deg, #e2f4e6 0%, #f6faf7 280px);
-    background-repeat: no-repeat;
+    @apply bg-canvas text-ink antialiased transition-colors duration-200;
   }
+}
+
+/* Signature diagonal pastel stripe pattern (matches Yow Island capacity & column bars) */
+.bg-hatch {
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.36) 0px,
+    rgba(255, 255, 255, 0.36) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+}
+
+.dark .bg-hatch {
+  background-image: repeating-linear-gradient(
+    -52deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 2px,
+    transparent 2px,
+    transparent 7px
+  );
 }
