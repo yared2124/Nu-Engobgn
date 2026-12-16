@@ -7,6 +7,8 @@ import {
   Bell,
   Building2,
   CalendarCheck2,
+  Check,
+  ChevronDown,
   ChevronRight,
   Compass,
   LayoutDashboard,
@@ -26,6 +28,7 @@ import {
 import { isBookingOverdue } from '@/data/adminLogic';
 import { useAdminStore } from '@/data/adminStore';
 import { Modal } from './Modal';
+import { RoleBadge } from './StatusBadge';
 
 type NavItem = {
   href: string;
@@ -77,6 +80,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
   const [darkMode, setDarkMode] = useState(false);
@@ -355,43 +359,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
 
-      {/* Bottom Profile Card & Logout */}
-      <div className="space-y-2 border-t border-line p-4">
-        <div className="flex items-center gap-3 rounded-xl px-1.5 py-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <select
-              aria-label="Switch acting admin"
-              value={currentAdmin.id}
-              onChange={(e) => switchAdmin(e.target.value)}
-              className="w-full cursor-pointer truncate bg-transparent text-[13px] font-semibold text-ink focus:outline-none"
-            >
-              {adminUsers.map((u) => (
-                <option key={u.id} value={u.id} className="bg-surface text-ink">
-                  {u.name}
-                </option>
-              ))}
-            </select>
-            <div className="truncate text-[11px] text-hint">
-              {currentAdmin.role.replace('_', ' ')}
-            </div>
-          </div>
-        </div>
-
+      {/* Bottom Logout */}
+      <div className="border-t border-line p-3.5">
         <button
           type="button"
           onClick={() => {
             setSidebarOpen(false);
+            setProfileOpen(false);
             setLoginEmail(currentAdmin.email);
             setLoginPassword('');
             setLoginError('');
             logoutAdmin();
           }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition hover:bg-danger-50 hover:text-danger-700"
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-muted transition hover:bg-danger-50 hover:text-danger-700"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-[17px] w-[17px]" />
           Log out
         </button>
       </div>
@@ -469,7 +451,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setBellOpen((o) => !o)}
+                onClick={() => {
+                  setProfileOpen(false);
+                  setBellOpen((o) => !o);
+                }}
                 className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:bg-subtle hover:text-ink"
                 aria-label="SLA alerts"
               >
@@ -525,6 +510,104 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Plus className="h-3.5 w-3.5" />
               {pathname === '/bookings' ? 'Add Destination' : 'Review Queue'}
             </Link>
+
+            {/* Top-Right Admin Profile Menu */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setBellOpen(false);
+                  setProfileOpen((o) => !o);
+                }}
+                className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-2.5 text-left transition hover:bg-subtle"
+                aria-label="Admin profile menu"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-semibold text-white">
+                  {initials}
+                </span>
+                <span className="hidden max-w-[110px] truncate text-xs font-semibold text-ink xl:inline">
+                  {currentAdmin.name}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-hint" />
+              </button>
+
+              {profileOpen && (
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-line bg-surface p-3 shadow-float">
+                  <div className="border-b border-line pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">
+                        {initials}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-semibold text-ink">
+                          {currentAdmin.name}
+                        </div>
+                        <div className="truncate text-[11px] text-hint">{currentAdmin.email}</div>
+                      </div>
+                    </div>
+                    <div className="mt-2">
+                      <RoleBadge role={currentAdmin.role} />
+                    </div>
+                  </div>
+
+                  {/* Switch Staff Account */}
+                  <div className="border-b border-line py-2.5">
+                    <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-hint">
+                      Switch Account
+                    </div>
+                    <div className="space-y-0.5">
+                      {adminUsers.map((u) => {
+                        const active = u.id === currentAdmin.id;
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            onClick={() => {
+                              switchAdmin(u.id);
+                              setProfileOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition ${
+                              active
+                                ? 'bg-subtle font-semibold text-ink'
+                                : 'text-muted hover:bg-subtle/70 hover:text-ink'
+                            }`}
+                          >
+                            <span className="truncate">{u.name}</span>
+                            {active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-500" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Settings & Logout */}
+                  <div className="mt-2 space-y-0.5">
+                    <Link
+                      href="/settings"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition hover:bg-subtle hover:text-ink"
+                    >
+                      <Settings className="h-3.5 w-3.5" />
+                      Settings
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setLoginEmail(currentAdmin.email);
+                        setLoginPassword('');
+                        setLoginError('');
+                        logoutAdmin();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-danger-700 transition hover:bg-danger-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Log out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
