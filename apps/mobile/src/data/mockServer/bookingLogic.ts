@@ -1,4 +1,4 @@
-import { BOOKING_TRANSITIONS, ErrorCode, canTransition, type BookingActor, type BookingStatus } from '@nu/shared';
+import { ErrorCode, canTransition, type BookingActor, type BookingStatus } from '@nu/shared';
 import { todayEat, addDays } from '../../lib/dates';
 import type { BookingRow, Db } from './db';
 import { conflict } from './errors';
@@ -39,5 +39,3 @@ export function sweep(db: Db, now: Date): void {
     else if (b.status === 'CONFIRMED' && (b.endDate ?? b.startDate) < addDays(today, 0)) applyTransition(db, b, 'COMPLETED', 'SYSTEM', now);
   }
 }
-
-export const VALID_TRANSITIONS = BOOKING_TRANSITIONS;

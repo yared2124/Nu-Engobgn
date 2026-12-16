@@ -26,13 +26,3 @@ export const typography: Record<TextVariant, TextStyle> = {
   label: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 19, letterSpacing: 0.1 },
   overline: { fontFamily: fontFamily.bold, fontSize: 11, lineHeight: 16, letterSpacing: 1.0, textTransform: 'uppercase' },
 };
-
-/** Fonts loaded at startup (see app/_layout.tsx). */
-export const FONT_ASSETS = [
-  'PlusJakartaSans_400Regular',
-  'PlusJakartaSans_500Medium',
-  'PlusJakartaSans_600SemiBold',
-  'PlusJakartaSans_700Bold',
-  'NotoSansEthiopic_400Regular',
-  'NotoSansEthiopic_700Bold',
-] as const;

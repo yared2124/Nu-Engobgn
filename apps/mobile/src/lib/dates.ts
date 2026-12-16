@@ -1,6 +1,4 @@
-import { APP_TIME_ZONE } from '@nu/shared';
-
-void APP_TIME_ZONE; // all "today" logic uses Africa/Addis_Ababa (UTC+3, no DST)
+// All "today" logic uses Africa/Addis_Ababa (UTC+3, no DST)
 const EAT_OFFSET_MS = 3 * 60 * 60 * 1000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -20,11 +18,6 @@ export function addMonths(iso: string, months: number): string {
 }
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-}
-export function eachDay(start: string, end: string): string[] {
-  const out: string[] = [];
-  for (let d = start; d <= end && out.length < 400; d = addDays(d, 1)) out.push(d);
-  return out;
 }
 /** 2026-10-14 -> "14 Oct 2026" */
 export function formatDate(iso: string | null | undefined): string {

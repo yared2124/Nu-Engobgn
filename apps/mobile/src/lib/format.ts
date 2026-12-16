@@ -7,9 +7,6 @@ export function formatPriceRange(from: number | null, to: number | null): string
   if (to == null || to === from) return `${formatEtb(from)} (indicative)`;
   return `${formatEtb(from)} – ${formatEtb(to)} (indicative)`;
 }
-export function formatRating(n: number): string {
-  return n > 0 ? n.toFixed(1) : 'New';
-}
 export function formatDistance(km: number | undefined): string {
   if (km == null) return '';
   return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
