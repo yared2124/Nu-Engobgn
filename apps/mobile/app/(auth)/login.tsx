@@ -2,9 +2,10 @@ import { loginSchema } from '@nu/shared';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
-import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/components';
+import { Banner, Button, Card, Screen, Text, TextField } from '../../src/components';
+import appLogo from '../../assets/splash-icon.png';
 import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { DEMO_ACCOUNTS } from '../../src/data/seed';
 import { API_URL, IS_LOCAL_API, USE_MOCK } from '../../src/config';
@@ -63,20 +64,17 @@ function LoginContent() {
           t.mode === 'light' ? t.elevation.floating : null,
         ]}
       >
-        <View
+        <Image
+          source={appLogo}
+          accessibilityLabel="Nu Engobgn app logo"
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: 32,
-            backgroundColor: t.colors.heroSurface,
+            width: 76,
+            height: 76,
+            borderRadius: 20,
             borderWidth: 1,
             borderColor: t.colors.glassDarkBorder,
-            alignItems: 'center',
-            justifyContent: 'center',
           }}
-        >
-          <Icon name="leaf" size={30} color="primaryVibrant" />
-        </View>
+        />
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>
             Nu Engobgn · ኑ እንጎብኝ
@@ -122,14 +120,11 @@ function LoginContent() {
         />
       </Card>
 
-      <View style={{ gap: t.spacing.sm }}>
-        <Button
-          label="Create an account"
-          variant="secondary"
-          onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })}
-        />
-        <Button label="Browse as guest" variant="ghost" onPress={() => router.replace('/(tabs)')} />
-      </View>
+      <Button
+        label="Create an account"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/(auth)/register', params: { returnTo } })}
+      />
 
       {USE_MOCK || IS_LOCAL_API ? (
         <Banner
