@@ -1,5 +1,6 @@
 import { registerSchema } from '@nu/shared';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
@@ -7,9 +8,9 @@ import { Banner, Button, Card, Icon, Screen, Text, TextField } from '../../src/c
 import { AuthDivider, GoogleAuthButton } from '../../src/features/auth/GoogleAuthButton';
 import { first } from '../../src/lib/params';
 import { useAuth } from '../../src/state/AuthProvider';
-import { useTheme } from '../../src/theme';
+import { ThemeProvider, darkTheme, useTheme } from '../../src/theme';
 
-export default function Register() {
+function RegisterContent() {
   const t = useTheme();
   const router = useRouter();
   const { register } = useAuth();
@@ -46,7 +47,28 @@ export default function Register() {
   }
 
   return (
-    <Screen>
+    <Screen mintWash edges={['top', 'bottom', 'left', 'right']}>
+      {router.canGoBack() ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={() => router.back()}
+          style={({ pressed }) => ({
+            alignSelf: 'flex-start',
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: pressed ? t.colors.heroSurface : t.colors.glassDark,
+            borderWidth: 1,
+            borderColor: t.colors.glassDarkBorder,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}
+        >
+          <Icon name="chevron-back" size={20} color="onMedia" />
+        </Pressable>
+      ) : null}
+
       <View
         style={[
           {
@@ -54,8 +76,9 @@ export default function Register() {
             borderRadius: t.radius.xl,
             padding: t.spacing.xl,
             gap: t.spacing.xs,
+            borderWidth: 1,
+            borderColor: t.colors.glassDarkBorder,
           },
-          t.mode === 'light' ? t.elevation.floating : null,
         ]}
       >
         <Text variant="overline" style={{ color: t.colors.heroTextMuted }}>Start your journey</Text>
@@ -93,5 +116,21 @@ export default function Register() {
 
       <Button label="I already have an account" variant="ghost" onPress={() => router.replace({ pathname: '/(auth)/login', params: { returnTo } })} />
     </Screen>
+  );
+}
+
+/** Registration always stays in Misty Forest dark mode even when the rest of the mobile app uses Light Mode. */
+export default function Register() {
+  return (
+    <ThemeProvider preference="dark">
+      <StatusBar style="light" />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          contentStyle: { backgroundColor: darkTheme.colors.background },
+        }}
+      />
+      <RegisterContent />
+    </ThemeProvider>
   );
 }
