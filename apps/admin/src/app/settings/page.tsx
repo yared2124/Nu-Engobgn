@@ -79,7 +79,6 @@ export default function SettingsPage() {
             </div>
           </dl>
         </div>
-
         {/* Reset Mock Store */}
         <div className="rounded-[20px] border border-line bg-surface p-6 shadow-card lg:col-span-2">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
