@@ -1,17 +1,16 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Lock, Plus, Search, ShieldCheck, ShieldOff } from 'lucide-react';
+import { Plus, Search, ShieldOff } from 'lucide-react';
 import type { Role, UserStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
-import { Pill, RoleBadge, UserStatusBadge } from '@/components/StatusBadge';
+import { RoleBadge, UserStatusBadge } from '@/components/StatusBadge';
 import { useAdminStore } from '@/data/adminStore';
 
 const ROLES: Role[] = ['TOURIST', 'CONTENT_EDITOR', 'ADMIN', 'SUPER_ADMIN'];
 
 export default function UsersPage() {
-  const { state, currentAdmin, updateUserRole, updateUserStatus, toggleUserMfa, inviteUser } =
-    useAdminStore();
+  const { state, currentAdmin, updateUserRole, updateUserStatus, inviteUser } = useAdminStore();
   const [roleFilter, setRoleFilter] = useState<'ALL' | Role>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | UserStatus>('ALL');
   const [query, setQuery] = useState('');
@@ -54,7 +53,7 @@ export default function UsersPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted">
-          Manage RBAC assignments, account status, and mandatory TOTP MFA for staff (Rule R-6).
+          Manage RBAC role assignments and account status for travelers and staff.
         </p>
         <button
           type="button"
@@ -120,7 +119,6 @@ export default function UsersPage() {
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Assigned Role</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">MFA (TOTP)</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -170,26 +168,6 @@ export default function UsersPage() {
                     <td className="px-4 py-3">
                       <UserStatusBadge status={u.status} />
                     </td>
-                    <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleUserMfa(u.id)}
-                        className="inline-flex items-center"
-                        title="Toggle TOTP MFA enrollment"
-                      >
-                        {u.mfaEnabled ? (
-                          <Pill variant="green">
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            TOTP Enabled
-                          </Pill>
-                        ) : (
-                          <Pill variant={u.role === 'TOURIST' ? 'gray' : 'amber'}>
-                            <Lock className="h-3.5 w-3.5" />
-                            {u.role === 'TOURIST' ? 'Optional' : 'Required'}
-                          </Pill>
-                        )}
-                      </button>
-                    </td>
                     <td className="px-4 py-3 text-right">
                       {!isSelf && (
                         <button
@@ -223,7 +201,7 @@ export default function UsersPage() {
       <Modal
         open={inviteOpen}
         title="Invite Staff User"
-        subtitle="Staff roles enforce TOTP MFA enrollment on first sign-in."
+        subtitle="Assign a staff role for accessing the Nu Engobgn admin portal."
         onClose={() => setInviteOpen(false)}
       >
         <form onSubmit={handleInvite} className="space-y-3 text-xs">

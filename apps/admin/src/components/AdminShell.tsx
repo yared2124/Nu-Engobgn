@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Compass,
   LayoutDashboard,
-  Lock,
+  LogOut,
   MapPin,
   Menu,
   MessageSquareWarning,
@@ -26,7 +26,6 @@ import {
 import { isBookingOverdue } from '@/data/adminLogic';
 import { useAdminStore } from '@/data/adminStore';
 import { Modal } from './Modal';
-import { RoleBadge } from './StatusBadge';
 
 type NavItem = {
   href: string;
@@ -74,15 +73,16 @@ const THEME_STORAGE_KEY = 'nu-admin-theme';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, currentAdmin, syncMode, syncing, refreshState, switchAdmin, verifyMfaCode, setMfaLocked } =
+  const { state, currentAdmin, authenticated, syncMode, syncing, refreshState, switchAdmin, loginAdmin, logoutAdmin } =
     useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
-  const [totpCode, setTotpCode] = useState('');
-  const [totpError, setTotpError] = useState('');
   const [darkMode, setDarkMode] = useState(false);
+  const [loginEmail, setLoginEmail] = useState(currentAdmin.email);
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
 
   useEffect(() => {
     try {
@@ -155,15 +155,95 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = ROUTE_TITLES[pathname] ?? 'Portal';
 
-  const handleMfaSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (verifyMfaCode(totpCode)) {
-      setTotpCode('');
-      setTotpError('');
+    const res = loginAdmin(loginEmail, loginPassword);
+    if (res.ok) {
+      setLoginPassword('');
+      setLoginError('');
     } else {
-      setTotpError('Enter a valid 6-digit TOTP authenticator code (e.g. 123456).');
+      setLoginError(res.error ?? 'Unable to sign in.');
     }
   };
+
+  if (!authenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10 text-ink">
+        <div className="w-full max-w-md rounded-[24px] border border-line bg-surface p-7 shadow-float sm:p-8">
+          <div className="flex flex-col items-center text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-sm">
+              <Compass className="h-6 w-6" />
+            </span>
+            <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-ink">
+              Nu Engobgn Admin
+            </h1>
+            <p className="mt-1 text-xs text-muted">
+              Sign in with your staff account to manage Ethiopia destinations and reservations.
+            </p>
+          </div>
+
+          <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-ink">Staff Email</label>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@nuengobgn.et"
+                className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-hint focus:border-brand-500 focus:bg-surface focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-ink">Password</label>
+              <input
+                type="password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter password"
+                className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-hint focus:border-brand-500 focus:bg-surface focus:outline-none"
+              />
+            </div>
+
+            {loginError && (
+              <p className="rounded-xl border border-danger-400/40 bg-danger-50 px-3 py-2 text-xs font-medium text-danger-700">
+                {loginError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full rounded-full bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <div className="mt-5 border-t border-line pt-4">
+            <div className="mb-2 text-[11px] font-medium text-hint">Quick staff demo accounts:</div>
+            <div className="flex flex-wrap gap-1.5">
+              {adminUsers.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setLoginEmail(u.email);
+                    setLoginPassword('admin1234');
+                    setLoginError('');
+                  }}
+                  className="rounded-full border border-line bg-subtle/70 px-3 py-1 text-[11px] font-medium text-ink transition hover:border-brand-300 hover:bg-subtle"
+                >
+                  {u.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const initials = currentAdmin.name
     .split(' ')
@@ -275,8 +355,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
 
-      {/* Bottom Profile Card */}
-      <div className="border-t border-line p-4">
+      {/* Bottom Profile Card & Logout */}
+      <div className="space-y-2 border-t border-line p-4">
         <div className="flex items-center gap-3 rounded-xl px-1.5 py-1">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">
             {initials}
@@ -295,19 +375,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               ))}
             </select>
             <div className="truncate text-[11px] text-hint">
-              {currentAdmin.role.replace('_', ' ')} • MFA Active
+              {currentAdmin.role.replace('_', ' ')}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={setMfaLocked}
-            title="Lock session (Test TOTP MFA gate R-6)"
-            className="rounded-lg p-1.5 text-hint transition hover:bg-subtle hover:text-ink"
-            aria-label="Lock session"
-          >
-            <Lock className="h-3.5 w-3.5" />
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarOpen(false);
+            setLoginEmail(currentAdmin.email);
+            setLoginPassword('');
+            setLoginError('');
+            logoutAdmin();
+          }}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition hover:bg-danger-50 hover:text-danger-700"
+        >
+          <LogOut className="h-4 w-4" />
+          Log out
+        </button>
       </div>
     </div>
   );
@@ -487,51 +573,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             ))
           )}
         </div>
-      </Modal>
-
-      {/* Admin TOTP MFA Gate (Rule R-6) */}
-      <Modal
-        open={!state.mfaVerified}
-        title="Admin MFA Verification"
-        subtitle={`Verify TOTP code for ${currentAdmin.email}`}
-        onClose={() => {}}
-      >
-        <form onSubmit={handleMfaSubmit} className="space-y-4">
-          <div className="flex flex-col items-center gap-2 py-2">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-sm">
-              <Compass className="h-7 w-7" />
-            </span>
-            <div className="text-center">
-              <div className="font-display text-lg font-semibold text-ink">Nu Engobgn</div>
-              <div className="mt-0.5 flex items-center justify-center gap-2">
-                <RoleBadge role={currentAdmin.role} />
-              </div>
-            </div>
-          </div>
-          <div className="rounded-xl border border-line bg-subtle/70 p-3.5 text-xs text-muted">
-            Admin portal sessions require 6-digit TOTP verification. Enter any 6-digit code (e.g.{' '}
-            <span className="font-mono font-bold text-ink">123456</span>) to unlock this session.
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-ink">Authenticator Code</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              value={totpCode}
-              onChange={(e) => setTotpCode(e.target.value)}
-              placeholder="123456"
-              className="mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-base tracking-widest text-ink focus:border-brand-500 focus:outline-none"
-            />
-            {totpError && <p className="mt-1.5 text-xs font-medium text-danger-700">{totpError}</p>}
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-full bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
-          >
-            Verify &amp; Unlock Portal
-          </button>
-        </form>
       </Modal>
     </div>
   );

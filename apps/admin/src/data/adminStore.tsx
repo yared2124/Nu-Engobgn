@@ -18,11 +18,13 @@ import {
 import { buildAdminSeed } from './seed';
 
 const STORAGE_KEY = 'nu.admin.store.v1';
+const AUTH_STORAGE_KEY = 'nu.admin.auth.v1';
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/+$/, '');
 
 interface AdminContextValue {
   state: AdminStoreState;
   currentAdmin: AdminUser;
+  authenticated: boolean;
   hydrated: boolean;
   syncMode: 'live' | 'local';
   syncing: boolean;
@@ -30,6 +32,8 @@ interface AdminContextValue {
   refreshState: () => Promise<void>;
   uploadImage: (file: File) => Promise<{ url: string; filename: string }>;
   switchAdmin: (userId: string) => void;
+  loginAdmin: (email: string, password: string) => { ok: boolean; error?: string };
+  logoutAdmin: () => void;
   verifyMfaCode: (code: string) => boolean;
   setMfaLocked: () => void;
   saveDestination: (input: AdminDestination) => void;
@@ -77,11 +81,21 @@ function makeAudit(
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AdminStoreState>(() => buildAdminSeed());
+  const [authenticated, setAuthenticated] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [syncMode, setSyncMode] = useState<'live' | 'local'>('local');
   const [syncing, setSyncing] = useState(false);
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  useEffect(() => {
+    try {
+      const savedAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      if (savedAuth === 'logged_out') setAuthenticated(false);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const currentAdmin = useMemo(() => {
     return (
@@ -222,6 +236,61 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     },
     [syncMutation],
   );
+
+  const loginAdmin = useCallback(
+    (email: string, password: string): { ok: boolean; error?: string } => {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanEmail) return { ok: false, error: 'Enter your staff email address.' };
+      if (password.trim().length < 4) {
+        return { ok: false, error: 'Password must be at least 4 characters.' };
+      }
+      const match = stateRef.current.users.find(
+        (u) => u.email.toLowerCase() === cleanEmail && u.role !== 'TOURIST',
+      );
+      if (!match) {
+        return { ok: false, error: 'No active staff account found for that email.' };
+      }
+      if (match.status === 'SUSPENDED' || match.status === 'DELETED') {
+        return { ok: false, error: 'This staff account is suspended.' };
+      }
+      setState((prev) => ({
+        ...prev,
+        currentAdminId: match.id,
+        auditLogs: [
+          makeAudit(match, 'ADMIN_LOGIN', 'Session', match.id, { email: match.email }),
+          ...prev.auditLogs,
+        ],
+      }));
+      setAuthenticated(true);
+      try {
+        window.localStorage.setItem(AUTH_STORAGE_KEY, 'logged_in');
+      } catch {
+        // ignore
+      }
+      syncMutation('POST', '/admin/switch-admin', { userId: match.id });
+      return { ok: true };
+    },
+    [syncMutation],
+  );
+
+  const logoutAdmin = useCallback(() => {
+    setState((prev) => {
+      const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
+      return {
+        ...prev,
+        auditLogs: [
+          makeAudit(actor, 'ADMIN_LOGOUT', 'Session', actor.id, { email: actor.email }),
+          ...prev.auditLogs,
+        ],
+      };
+    });
+    setAuthenticated(false);
+    try {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, 'logged_out');
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const verifyMfaCode = useCallback(
     (code: string) => {
@@ -639,6 +708,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     () => ({
       state,
       currentAdmin,
+      authenticated,
       hydrated,
       syncMode,
       syncing,
@@ -646,6 +716,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       refreshState,
       uploadImage,
       switchAdmin,
+      loginAdmin,
+      logoutAdmin,
       verifyMfaCode,
       setMfaLocked,
       saveDestination,
@@ -666,12 +738,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [
       state,
       currentAdmin,
+      authenticated,
       hydrated,
       syncMode,
       syncing,
       refreshState,
       uploadImage,
       switchAdmin,
+      loginAdmin,
+      logoutAdmin,
       verifyMfaCode,
       setMfaLocked,
       saveDestination,
