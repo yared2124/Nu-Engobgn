@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, FlatList, Pressable, ScrollView, View } from 'react-native';
 import {
   Banner,
   Chip,
@@ -27,6 +27,112 @@ function categoryIcon(slug: string): IconName {
   if (s.includes('cultur') || s.includes('food') || s.includes('coffee')) return 'cafe-outline';
   if (s.includes('wild') || s.includes('safari')) return 'paw-outline';
   return 'compass-outline';
+}
+
+function MovingTripHeadline() {
+  const t = useTheme();
+  const translateX = useRef(new Animated.Value(0)).current;
+  const [itemWidth, setItemWidth] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (active) setReduceMotion(enabled);
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion || itemWidth <= 0) {
+      translateX.setValue(0);
+      return;
+    }
+    translateX.setValue(0);
+    const anim = Animated.loop(
+      Animated.timing(translateX, {
+        toValue: -itemWidth,
+        duration: Math.max(6000, Math.round(itemWidth * 24)),
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [itemWidth, reduceMotion, translateX]);
+
+  const item = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 36 }}>
+      <Text
+        variant="display"
+        numberOfLines={1}
+        style={{ fontSize: 27, lineHeight: 34, letterSpacing: -0.5 }}
+      >
+        Let&apos;s Prepare Your Trip
+      </Text>
+      <View
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 17,
+          backgroundColor: t.colors.primarySoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name="airplane" size={18} color="primary" />
+      </View>
+    </View>
+  );
+
+  if (reduceMotion) {
+    return (
+      <View accessibilityRole="header" accessibilityLabel="Let's Prepare Your Trip">
+        {item}
+      </View>
+    );
+  }
+
+  return (
+    <View
+      accessibilityRole="header"
+      accessibilityLabel="Let's Prepare Your Trip"
+      style={{ overflow: 'hidden', width: '100%' }}
+    >
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        showsHorizontalScrollIndicator={false}
+        pointerEvents="none"
+      >
+        <Animated.View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            transform: [{ translateX }],
+          }}
+        >
+          <View
+            onLayout={(e) => {
+              const w = Math.ceil(e.nativeEvent.layout.width);
+              if (w > 0 && w !== itemWidth) setItemWidth(w);
+            }}
+          >
+            {item}
+          </View>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {item}
+          </View>
+        </Animated.View>
+      </ScrollView>
+    </View>
+  );
 }
 
 export default function Home() {
@@ -163,27 +269,7 @@ export default function Home() {
     >
       {/* Hero Headline + Pill Search Bar + Filter Button */}
       <View style={{ gap: t.spacing.md + 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text
-            variant="display"
-            accessibilityRole="header"
-            style={{ fontSize: 27, lineHeight: 34, letterSpacing: -0.5, flexShrink: 1 }}
-          >
-            Let&apos;s Prepare Your Trip
-          </Text>
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              backgroundColor: t.colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon name="airplane" size={18} color="primary" />
-          </View>
-        </View>
+        <MovingTripHeadline />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm + 2 }}>
           <Pressable
