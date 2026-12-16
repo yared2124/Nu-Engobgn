@@ -1,56 +1,48 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, RefreshCw, ShieldCheck } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { LIMITS } from '@nu/shared';
-import { Pill } from '@/components/StatusBadge';
+import { RoleBadge } from '@/components/StatusBadge';
 import { useAdminStore } from '@/data/adminStore';
 
 export default function SettingsPage() {
-  const { currentAdmin, setMfaLocked, resetDemoData } = useAdminStore();
+  const { currentAdmin, resetDemoData } = useAdminStore();
   const [resetDone, setResetDone] = useState(false);
 
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted">
-        Admin security policies, SLA thresholds from @nu/shared, and workspace controls.
+        Active admin session details, operational SLA limits from @nu/shared, and workspace controls.
       </p>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* MFA Card */}
+        {/* Active Account Card */}
         <div className="rounded-[20px] border border-line bg-surface p-6 shadow-card">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-ink">Admin MFA Enforcement (R-6)</h2>
+              <h2 className="text-sm font-bold text-ink">Active Admin Session</h2>
               <p className="mt-1 text-xs text-muted">
-                All staff accounts require TOTP two-factor authentication before accessing admin mutations.
+                Currently acting staff account for catalog edits, booking decisions, and audit attribution.
               </p>
             </div>
-            <Pill variant="green">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Active
-            </Pill>
+            <RoleBadge role={currentAdmin.role} />
           </div>
 
-          <div className="mt-4 rounded-lg border border-line bg-canvas p-3 text-xs">
+          <div className="mt-4 rounded-xl border border-line bg-canvas p-3.5 text-xs space-y-1.5">
             <div>
               <span className="text-muted">Signed in as:</span>{' '}
-              <span className="font-semibold text-ink">{currentAdmin.name}</span> ({currentAdmin.email})
+              <span className="font-semibold text-ink">{currentAdmin.name}</span>
             </div>
-            <div className="mt-1">
+            <div>
+              <span className="text-muted">Email:</span>{' '}
+              <span className="font-mono text-ink">{currentAdmin.email}</span>
+            </div>
+            <div>
               <span className="text-muted">Role:</span>{' '}
               <span className="font-semibold text-ink">{currentAdmin.role}</span>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={setMfaLocked}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            Test TOTP MFA Lock Screen
-          </button>
         </div>
 
         {/* Operational Limits Card */}
@@ -61,25 +53,25 @@ export default function SettingsPage() {
           </p>
 
           <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg border border-line bg-canvas p-3">
+            <div className="rounded-xl border border-line bg-canvas p-3">
               <dt className="text-muted">Admin SLA Alert</dt>
               <dd className="mt-0.5 text-base font-bold text-ink">
                 {LIMITS.BOOKING_ADMIN_ALERT_HOURS} hours
               </dd>
             </div>
-            <div className="rounded-lg border border-line bg-canvas p-3">
+            <div className="rounded-xl border border-line bg-canvas p-3">
               <dt className="text-muted">Pending Auto-Expiry</dt>
               <dd className="mt-0.5 text-base font-bold text-ink">
                 {LIMITS.BOOKING_PENDING_EXPIRY_DAYS} days
               </dd>
             </div>
-            <div className="rounded-lg border border-line bg-canvas p-3">
+            <div className="rounded-xl border border-line bg-canvas p-3">
               <dt className="text-muted">Min Rejection Reason</dt>
               <dd className="mt-0.5 text-base font-bold text-ink">
                 {LIMITS.REJECTION_REASON_MIN} chars
               </dd>
             </div>
-            <div className="rounded-lg border border-line bg-canvas p-3">
+            <div className="rounded-xl border border-line bg-canvas p-3">
               <dt className="text-muted">Max Booking Lead</dt>
               <dd className="mt-0.5 text-base font-bold text-ink">
                 {LIMITS.BOOKING_LEAD_MONTHS_MAX} months
@@ -89,7 +81,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Reset Mock Store */}
-        <div className="rounded-xl border border-line bg-surface p-5 shadow-card lg:col-span-2">
+        <div className="rounded-[20px] border border-line bg-surface p-6 shadow-card lg:col-span-2">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <img
@@ -106,7 +98,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center gap-3">
               {resetDone && (
-                <span className="text-xs font-semibold text-brand-600">Demo dataset restored.</span>
+                <span className="text-xs font-semibold text-mint-700">Demo dataset restored.</span>
               )}
               <button
                 type="button"
@@ -115,9 +107,9 @@ export default function SettingsPage() {
                   setResetDone(true);
                   setTimeout(() => setResetDone(false), 3000);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
               >
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className="h-3.5 w-3.5" />
                 Reset Demo Data
               </button>
             </div>
@@ -127,4 +119,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
