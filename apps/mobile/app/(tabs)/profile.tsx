@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import appLogo from '../../assets/splash-icon.png';
 import { Banner, Button, Card, Icon, RemoteImage, Screen, Text, type IconName } from '../../src/components';
 import { USE_MOCK } from '../../src/config';
 import { useDownloads } from '../../src/features/offline/hooks';
@@ -160,9 +161,17 @@ export default function Profile() {
             t.mode === 'light' ? t.elevation.floating : null,
           ]}
         >
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.colors.heroSurface, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="compass" size={26} color="highlight" />
-          </View>
+          <Image
+            source={appLogo}
+            accessibilityLabel="Nu Engobgn app logo"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 15,
+              borderWidth: 1,
+              borderColor: t.colors.glassDarkBorder,
+            }}
+          />
           <View style={{ gap: 4 }}>
             <Text variant="title" style={{ color: t.colors.heroText }}>Join Nu Engobgn</Text>
             <Text style={{ color: t.colors.heroTextMuted }}>Create an account to save places, plan itineraries, and request bookings with verified local partners.</Text>
