@@ -25,17 +25,13 @@ interface AdminContextValue {
   state: AdminStoreState;
   currentAdmin: AdminUser;
   authenticated: boolean;
-  hydrated: boolean;
   syncMode: 'live' | 'local';
   syncing: boolean;
-  apiUrl: string;
   refreshState: () => Promise<void>;
   uploadImage: (file: File) => Promise<{ url: string; filename: string }>;
   switchAdmin: (userId: string) => void;
   loginAdmin: (email: string, password: string) => { ok: boolean; error?: string };
   logoutAdmin: () => void;
-  verifyMfaCode: (code: string) => boolean;
-  setMfaLocked: () => void;
   saveDestination: (input: AdminDestination) => void;
   setDestinationStatus: (id: string, status: ContentStatus) => void;
   verifyDestinationToday: (id: string) => void;
@@ -51,7 +47,6 @@ interface AdminContextValue {
   dismissReviewReports: (id: string) => void;
   updateUserRole: (id: string, role: Role) => void;
   updateUserStatus: (id: string, status: UserStatus) => void;
-  toggleUserMfa: (id: string) => void;
   inviteUser: (input: { name: string; email: string; role: Role }) => void;
   resetDemoData: () => void;
 }
@@ -291,32 +286,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
   }, []);
-
-  const verifyMfaCode = useCallback(
-    (code: string) => {
-      const clean = code.trim();
-      if (!/^\d{6}$/.test(clean)) return false;
-      setState((prev) => {
-        const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
-        return {
-          ...prev,
-          mfaVerified: true,
-          auditLogs: [
-            makeAudit(actor, 'ADMIN_MFA_VERIFIED', 'Session', actor.id, { method: 'TOTP' }),
-            ...prev.auditLogs,
-          ],
-        };
-      });
-      syncMutation('POST', '/admin/mfa/verify', { code: clean });
-      return true;
-    },
-    [syncMutation],
-  );
-
-  const setMfaLocked = useCallback(() => {
-    setState((prev) => ({ ...prev, mfaVerified: false }));
-    syncMutation('POST', '/admin/mfa/lock');
-  }, [syncMutation]);
 
   const saveDestination = useCallback(
     (input: AdminDestination) => {
@@ -632,29 +601,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [syncMutation],
   );
 
-  const toggleUserMfa = useCallback(
-    (id: string) => {
-      setState((prev) => {
-        const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
-        const target = prev.users.find((u) => u.id === id);
-        if (!target) return prev;
-        const next = !target.mfaEnabled;
-        return {
-          ...prev,
-          users: prev.users.map((u) => (u.id === id ? { ...u, mfaEnabled: next } : u)),
-          auditLogs: [
-            makeAudit(actor, next ? 'USER_MFA_ENABLED' : 'USER_MFA_RESET', 'User', target.email, {
-              mfaEnabled: next,
-            }),
-            ...prev.auditLogs,
-          ],
-        };
-      });
-      syncMutation('POST', `/admin/users/${id}/toggle-mfa`);
-    },
-    [syncMutation],
-  );
-
   const inviteUser = useCallback(
     (input: { name: string; email: string; role: Role }) => {
       const email = input.email.trim().toLowerCase();
@@ -709,17 +655,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       state,
       currentAdmin,
       authenticated,
-      hydrated,
       syncMode,
       syncing,
-      apiUrl: API_URL,
       refreshState,
       uploadImage,
       switchAdmin,
       loginAdmin,
       logoutAdmin,
-      verifyMfaCode,
-      setMfaLocked,
       saveDestination,
       setDestinationStatus,
       verifyDestinationToday,
@@ -731,7 +673,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
-      toggleUserMfa,
       inviteUser,
       resetDemoData,
     }),
@@ -739,7 +680,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       state,
       currentAdmin,
       authenticated,
-      hydrated,
       syncMode,
       syncing,
       refreshState,
@@ -747,8 +687,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       switchAdmin,
       loginAdmin,
       logoutAdmin,
-      verifyMfaCode,
-      setMfaLocked,
       saveDestination,
       setDestinationStatus,
       verifyDestinationToday,
@@ -760,7 +698,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
-      toggleUserMfa,
       inviteUser,
       resetDemoData,
     ],
