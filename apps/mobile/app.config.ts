@@ -9,6 +9,7 @@ const config: ExpoConfig = {
   scheme: 'nuengobgn',
   version: '0.1.0',
   orientation: 'portrait',
+  icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: `et.nuengobgn.app${suffix}`,
@@ -17,13 +18,29 @@ const config: ExpoConfig = {
   },
   android: {
     package: `et.nuengobgn.app${suffix}`,
+    adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
+      backgroundColor: '#0B120E',
+    },
     config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY } },
+  },
+  web: {
+    favicon: './assets/favicon.png',
   },
   plugins: [
     'expo-router',
     'expo-secure-store',
     'expo-font',
     'expo-web-browser',
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 180,
+        resizeMode: 'contain',
+        backgroundColor: '#0B120E',
+      },
+    ],
     ['expo-image-picker', { photosPermission: 'Nu Engobgn uses your photo library so you can set a profile picture.' }],
     ['expo-location', { locationWhenInUsePermission: 'Nu Engobgn uses your location to show places near you. It is optional.' }],
     'expo-notifications',
