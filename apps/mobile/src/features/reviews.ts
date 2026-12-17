@@ -42,3 +42,10 @@ export const useReportReview = () =>
   useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => api.reviews.report(id, reason),
   });
+export function useToggleReviewHelpful(destinationId: string) {
+  const done = useInvalidateReviews(destinationId);
+  return useMutation({
+    mutationFn: (id: string) => api.reviews.toggleHelpful(id),
+    onSuccess: done,
+  });
+}

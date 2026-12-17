@@ -95,6 +95,10 @@ export interface ReviewDto {
   authorName: string;
   rating: number;
   comment: string | null;
+  photos: string[];
+  helpfulCount: number;
+  viewerFoundHelpful: boolean;
+  verifiedStay: boolean;
   status: ReviewStatus;
   isMine: boolean;
   createdAt: string;

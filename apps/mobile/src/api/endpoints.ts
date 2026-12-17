@@ -214,6 +214,12 @@ export const api = {
         body: { reason },
         auth: 'required',
       }),
+    toggleHelpful: (id: string) =>
+      request<{ helpfulCount: number; viewerFoundHelpful: boolean }>(
+        'POST',
+        `/reviews/${id}/helpful`,
+        { auth: 'required' },
+      ),
   },
   trips: {
     list: () => request<Page<TripDto>>('GET', '/trips', { query: { limit: 50 }, auth: 'required' }),

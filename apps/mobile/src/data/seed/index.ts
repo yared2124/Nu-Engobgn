@@ -74,6 +74,7 @@ export function buildSeed(now: Date = new Date()): Db {
     rating: number,
     comment: string,
     status: ReviewRow['status'] = 'PUBLISHED',
+    extra: Partial<Pick<ReviewRow, 'photos' | 'helpfulUserIds'>> = {},
   ): ReviewRow => ({
     id: mkId('a3', n),
     userId: mkId('a1', userN),
@@ -81,15 +82,33 @@ export function buildSeed(now: Date = new Date()): Db {
     rating,
     comment,
     status,
+    photos: [],
+    helpfulUserIds: [],
     createdAt: iso(now, 24 * (20 - n)),
     updatedAt: iso(now, 24 * (20 - n)),
+    ...extra,
   });
   const reviews: ReviewRow[] = [
-    rev(1, 3, 1, 5, 'Unforgettable. Go early in the morning and take a guide.'),
-    rev(2, 4, 1, 5, 'The most impressive place I have visited in Ethiopia.'),
+    rev(1, 3, 1, 5, 'Unforgettable. Go early in the morning and take a guide.', 'PUBLISHED', {
+      photos: [
+        'https://picsum.photos/seed/rev-lalibela-1/800/600',
+        'https://picsum.photos/seed/rev-lalibela-2/800/600',
+      ],
+      helpfulUserIds: [mkId('a1', 4), mkId('a1', 5)],
+    }),
+    rev(2, 4, 1, 5, 'The most impressive place I have visited in Ethiopia.', 'PUBLISHED', {
+      photos: ['https://picsum.photos/seed/rev-lalibela-3/800/600'],
+      helpfulUserIds: [mkId('a1', 3)],
+    }),
     rev(3, 5, 1, 4, 'Amazing but crowded around holidays. Wear shoes that are easy to remove.'),
     rev(4, 3, 2, 4, 'Interesting castles and good value. Combine with the church nearby.'),
-    rev(5, 4, 3, 5, 'Hard trekking but the views and gelada monkeys are worth it.'),
+    rev(5, 4, 3, 5, 'Hard trekking but the views and gelada monkeys are worth it.', 'PUBLISHED', {
+      photos: [
+        'https://picsum.photos/seed/rev-simien-1/800/600',
+        'https://picsum.photos/seed/rev-simien-2/800/600',
+      ],
+      helpfulUserIds: [mkId('a1', 3), mkId('a1', 5)],
+    }),
     rev(6, 5, 3, 5, 'Great with a good guide. Bring warm clothes.'),
     rev(7, 3, 4, 4, 'Peaceful boat trip. The falls depend a lot on the season.'),
     rev(8, 4, 5, 4, 'Great history. Plan a full day.'),

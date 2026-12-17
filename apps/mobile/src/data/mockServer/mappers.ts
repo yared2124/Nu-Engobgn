@@ -107,12 +107,20 @@ export function toDetail(db: Db, d: DestinationRow, userId: string | null): Dest
 
 export function toReview(db: Db, r: ReviewRow, userId: string | null): ReviewDto {
   const author = db.users.find((u) => u.id === r.userId);
+  const helpfulIds = r.helpfulUserIds ?? [];
+  const verifiedStay = db.bookings.some(
+    (b) => b.userId === r.userId && (b.status === 'COMPLETED' || b.status === 'CONFIRMED'),
+  );
   return {
     id: r.id,
     destinationId: r.destinationId,
     authorName: author && author.status !== 'DELETED' ? author.name : 'Former traveler',
     rating: r.rating,
     comment: r.comment,
+    photos: r.photos ?? [],
+    helpfulCount: helpfulIds.length,
+    viewerFoundHelpful: !!userId && helpfulIds.includes(userId),
+    verifiedStay,
     status: r.status,
     isMine: r.userId === userId,
     createdAt: r.createdAt,

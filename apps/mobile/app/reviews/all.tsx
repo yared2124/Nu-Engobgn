@@ -1,19 +1,18 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '../../src/api/client';
 import {
-  Button,
-  Card,
+  Chip,
   OfflineBanner,
   QueryBoundary,
   RatingStars,
+  ReviewCard,
   StateView,
   Text,
 } from '../../src/components';
-import { useReportReview, useReviews } from '../../src/features/reviews';
-import { timeAgo } from '../../src/lib/dates';
+import { useReportReview, useReviews, useToggleReviewHelpful } from '../../src/features/reviews';
 import { first } from '../../src/lib/params';
 import { useRequireAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -24,9 +23,28 @@ export default function AllReviews() {
   const id = first(p.destinationId)!;
   const q = useReviews(id);
   const report = useReportReview();
+  const toggleHelpful = useToggleReviewHelpful(id);
   const requireAuth = useRequireAuth();
-  const items = q.data?.pages.flatMap((x) => x.items) ?? [];
+  const [sortBy, setSortBy] = useState<'helpful' | 'newest'>('helpful');
+  const [photosOnly, setPhotosOnly] = useState(false);
+
+  const rawItems = q.data?.pages.flatMap((x) => x.items) ?? [];
+  const items = useMemo(() => {
+    const filtered = photosOnly ? rawItems.filter((r) => r.photos.length > 0) : rawItems;
+    return [...filtered].sort((a, b) =>
+      sortBy === 'helpful'
+        ? b.helpfulCount - a.helpfulCount || b.createdAt.localeCompare(a.createdAt)
+        : b.createdAt.localeCompare(a.createdAt),
+    );
+  }, [rawItems, sortBy, photosOnly]);
   const head = q.data?.pages[0];
+
+  function handleHelpful(reviewId: string) {
+    if (!requireAuth()) return;
+    toggleHelpful.mutate(reviewId, {
+      onError: (e) => Alert.alert('Could not update vote', errorMessage(e)),
+    });
+  }
 
   function reportReview(reviewId: string) {
     if (!requireAuth()) return;
@@ -61,14 +79,41 @@ export default function AllReviews() {
         onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && void q.fetchNextPage()}
         ListHeaderComponent={
           head ? (
-            <View style={{ alignItems: 'center', gap: 4, paddingBottom: t.spacing.md }}>
-              <Text variant="display">
-                {head.avgRating > 0 ? head.avgRating.toFixed(1) : 'New'}
-              </Text>
-              <RatingStars value={head.avgRating} size={20} />
-              <Text color="textMuted">
-                {head.reviewCount} {head.reviewCount === 1 ? 'review' : 'reviews'}
-              </Text>
+            <View style={{ gap: t.spacing.md, paddingBottom: t.spacing.sm }}>
+              <View style={{ alignItems: 'center', gap: 4 }}>
+                <Text variant="display">
+                  {head.avgRating > 0 ? head.avgRating.toFixed(1) : 'New'}
+                </Text>
+                <RatingStars value={head.avgRating} size={20} />
+                <Text color="textMuted">
+                  {head.reviewCount} {head.reviewCount === 1 ? 'review' : 'reviews'}
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  gap: t.spacing.sm,
+                }}
+              >
+                <Chip
+                  label="Most helpful"
+                  selected={sortBy === 'helpful'}
+                  onPress={() => setSortBy('helpful')}
+                />
+                <Chip
+                  label="Newest"
+                  selected={sortBy === 'newest'}
+                  onPress={() => setSortBy('newest')}
+                />
+                <Chip
+                  label="With photos"
+                  icon="camera-outline"
+                  selected={photosOnly}
+                  onPress={() => setPhotosOnly((v) => !v)}
+                />
+              </View>
             </View>
           ) : undefined
         }
@@ -76,37 +121,19 @@ export default function AllReviews() {
           <QueryBoundary
             query={q}
             isEmpty
-            emptyTitle="No reviews yet"
-            emptyBody="Be the first to share your visit."
+            emptyTitle={photosOnly ? 'No photo reviews yet' : 'No reviews yet'}
+            emptyBody={
+              photosOnly
+                ? 'Show all reviews or attach photos to your own visit.'
+                : 'Be the first to share your visit.'
+            }
           >
             <View />
           </QueryBoundary>
         }
         ListFooterComponent={q.isFetchingNextPage ? <StateView kind="loading" /> : undefined}
         renderItem={({ item: r }) => (
-          <Card style={{ gap: 4 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text variant="label">{r.isMine ? 'You' : r.authorName}</Text>
-              <Text variant="caption" color="textMuted">
-                {timeAgo(r.createdAt)}
-              </Text>
-            </View>
-            <RatingStars value={r.rating} size={14} />
-            {r.comment ? <Text>{r.comment}</Text> : null}
-            {r.status !== 'PUBLISHED' ? (
-              <Text variant="caption" color="accentText">
-                {r.status === 'PENDING' ? 'Waiting for moderation' : 'Hidden'}
-              </Text>
-            ) : null}
-            {!r.isMine ? (
-              <Button
-                label="Report"
-                variant="ghost"
-                fullWidth={false}
-                onPress={() => reportReview(r.id)}
-              />
-            ) : null}
-          </Card>
+          <ReviewCard review={r} onToggleHelpful={handleHelpful} onReport={reportReview} />
         )}
       />
     </SafeAreaView>

@@ -12,6 +12,7 @@ export * from './OfflineBanner';
 export * from './Screen';
 export * from './QueryBoundary';
 export * from './RatingStars';
+export * from './ReviewCard';
 export * from './FavoriteButton';
 export * from './DestinationCard';
 export * from './ServiceCard';

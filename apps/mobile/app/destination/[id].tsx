@@ -14,8 +14,8 @@ import {
   InfoRow,
   PhotoScrim,
   QueryBoundary,
-  RatingStars,
   RemoteImage,
+  ReviewCard,
   Screen,
   SectionHeader,
   Segmented,
@@ -30,7 +30,7 @@ import {
 } from '../../src/features/destinationTips';
 import { useDownloads } from '../../src/features/offline/hooks';
 import { StorageFullError, saveGuide } from '../../src/features/offline/offlineStore';
-import { useDeleteReview, useReviews } from '../../src/features/reviews';
+import { useDeleteReview, useReviews, useToggleReviewHelpful } from '../../src/features/reviews';
 import { useDistanceFromMe } from '../../src/features/useDistanceFromMe';
 import { confirm } from '../../src/lib/alert';
 import { formatDate, formatDateTime, timeAgo } from '../../src/lib/dates';
@@ -236,6 +236,7 @@ export default function DestinationScreen() {
   const nearby = useNearby(id);
   const reviews = useReviews(id);
   const deleteReview = useDeleteReview(id);
+  const toggleHelpful = useToggleReviewHelpful(id);
   const toggleFavorite = useToggleFavorite();
   const requireAuth = useRequireAuth();
   const online = useIsOnline();
@@ -904,71 +905,34 @@ export default function DestinationScreen() {
                       }
                     />
                     {mine ? (
-                      <Card
-                        style={{
-                          gap: 8,
-                          borderColor: t.colors.primary,
-                          borderWidth: 1.5,
-                          backgroundColor: t.colors.background,
-                        }}
-                      >
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <Text variant="label" color="primary">
-                            Your review
-                          </Text>
-                          <Text variant="caption" color="textMuted">
-                            {mine.status === 'PENDING'
-                              ? 'Waiting for moderation'
-                              : mine.status === 'HIDDEN'
-                                ? 'Hidden'
-                                : 'Published'}
-                          </Text>
-                        </View>
-                        <RatingStars value={mine.rating} />
-                        {mine.comment ? <Text>{mine.comment}</Text> : null}
-                        <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
-                          <Button
-                            label="Edit"
-                            variant="secondary"
-                            fullWidth={false}
-                            onPress={() =>
-                              router.push({
-                                pathname: '/reviews/new',
-                                params: {
-                                  destinationId: id,
-                                  name: d.name,
-                                  reviewId: mine.id,
-                                  rating: String(mine.rating),
-                                  comment: mine.comment ?? '',
-                                },
-                              })
-                            }
-                          />
-                          <Button
-                            label="Delete"
-                            variant="ghost"
-                            fullWidth={false}
-                            onPress={() =>
-                              confirm({
-                                title: 'Delete your review?',
-                                confirmLabel: 'Delete',
-                                destructive: true,
-                                onConfirm: () =>
-                                  deleteReview.mutate(mine.id, {
-                                    onError: (e) =>
-                                      Alert.alert('Could not delete', errorMessage(e)),
-                                  }),
-                              })
-                            }
-                          />
-                        </View>
-                      </Card>
+                      <ReviewCard
+                        review={mine}
+                        backgroundColor={t.colors.background}
+                        onEdit={() =>
+                          router.push({
+                            pathname: '/reviews/new',
+                            params: {
+                              destinationId: id,
+                              name: d.name,
+                              reviewId: mine.id,
+                              rating: String(mine.rating),
+                              comment: mine.comment ?? '',
+                              photos: JSON.stringify(mine.photos),
+                            },
+                          })
+                        }
+                        onDelete={() =>
+                          confirm({
+                            title: 'Delete your review?',
+                            confirmLabel: 'Delete',
+                            destructive: true,
+                            onConfirm: () =>
+                              deleteReview.mutate(mine.id, {
+                                onError: (e) => Alert.alert('Could not delete', errorMessage(e)),
+                              }),
+                          })
+                        }
+                      />
                     ) : (
                       <Button
                         label="Write a review"
@@ -989,34 +953,17 @@ export default function DestinationScreen() {
                       </Text>
                     ) : null}
                     {publicReviews.map((r) => (
-                      <Card key={r.id} style={{ gap: 8, backgroundColor: t.colors.background }}>
-                        <View
-                          style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}
-                        >
-                          <View
-                            style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: 18,
-                              backgroundColor: t.colors.primarySoft,
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <Text variant="label" color="primaryOnSoft">
-                              {r.authorName.trim().charAt(0).toUpperCase()}
-                            </Text>
-                          </View>
-                          <View style={{ flex: 1 }}>
-                            <Text variant="label">{r.authorName}</Text>
-                            <Text variant="caption" color="textMuted">
-                              {timeAgo(r.createdAt)}
-                            </Text>
-                          </View>
-                          <RatingStars value={r.rating} size={14} />
-                        </View>
-                        {r.comment ? <Text>{r.comment}</Text> : null}
-                      </Card>
+                      <ReviewCard
+                        key={r.id}
+                        review={r}
+                        backgroundColor={t.colors.background}
+                        onToggleHelpful={(rid) => {
+                          if (!requireAuth({ returnTo: `/destination/${id}` })) return;
+                          toggleHelpful.mutate(rid, {
+                            onError: (e) => Alert.alert('Could not update vote', errorMessage(e)),
+                          });
+                        }}
+                      />
                     ))}
                   </View>
                 </View>

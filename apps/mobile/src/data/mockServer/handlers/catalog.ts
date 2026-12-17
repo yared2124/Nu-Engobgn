@@ -218,6 +218,8 @@ export function catalogRoutes(r: Router) {
       destinationId: d.id,
       rating: b.rating,
       comment: b.comment || null,
+      photos: b.photos ?? [],
+      helpfulUserIds: [],
       status: 'PENDING' as const,
       createdAt: now,
       updatedAt: now,
@@ -245,6 +247,7 @@ export function catalogRoutes(r: Router) {
     );
     if (b.rating !== undefined) rv.rating = b.rating;
     if (b.comment !== undefined) rv.comment = b.comment || null;
+    if (b.photos !== undefined) rv.photos = b.photos;
     if (rv.status === 'PUBLISHED') rv.status = 'PENDING'; // an edit returns to moderation (FR-REV-03)
     rv.updatedAt = ctx.now.toISOString();
     return ok(toReview(ctx.db, rv, ctx.userId()));
@@ -270,6 +273,23 @@ export function catalogRoutes(r: Router) {
       });
     }
     return created({ reported: true });
+  });
+  r.post('/reviews/:id/helpful', (ctx) => {
+    const uid = ctx.userId();
+    const rv = ctx.db.reviews.find((x) => x.id === ctx.params.id && x.status === 'PUBLISHED');
+    if (!rv) throw notFound('We could not find that review.');
+    if (rv.userId === uid) throw forbidden('You cannot mark your own review as helpful.');
+    const votes = (rv.helpfulUserIds ??= []);
+    const idx = votes.indexOf(uid);
+    let viewerFoundHelpful: boolean;
+    if (idx >= 0) {
+      votes.splice(idx, 1);
+      viewerFoundHelpful = false;
+    } else {
+      votes.push(uid);
+      viewerFoundHelpful = true;
+    }
+    return ok({ helpfulCount: votes.length, viewerFoundHelpful });
   });
   void haversineKm;
 }
