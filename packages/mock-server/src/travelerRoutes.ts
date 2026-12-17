@@ -137,12 +137,20 @@ function toDetail(db: SharedDb, d: DestinationRow, userId: string | null) {
 
 function toReview(db: SharedDb, r: ReviewRow, userId: string | null) {
   const author = db.users.find((u) => u.id === r.userId);
+  const helpfulIds = r.helpfulUserIds ?? [];
+  const verifiedStay = db.bookings.some(
+    (b) => b.userId === r.userId && (b.status === 'COMPLETED' || b.status === 'CONFIRMED'),
+  );
   return {
     id: r.id,
     destinationId: r.destinationId,
     authorName: author && author.status !== 'DELETED' ? author.name : 'Former traveler',
     rating: r.rating,
     comment: r.comment,
+    photos: r.photos ?? [],
+    helpfulCount: helpfulIds.length,
+    viewerFoundHelpful: !!userId && helpfulIds.includes(userId),
+    verifiedStay,
     status: r.status,
     isMine: r.userId === userId,
     createdAt: r.createdAt,
@@ -787,6 +795,8 @@ export function registerTravelerRoutes(r: Router) {
       destinationId: d.id,
       rating: b.rating,
       comment: b.comment || null,
+      photos: b.photos ?? [],
+      helpfulUserIds: [],
       status: 'PENDING',
       moderationReason: null,
       createdAt: now,
@@ -814,6 +824,7 @@ export function registerTravelerRoutes(r: Router) {
     );
     if (b.rating !== undefined) rv.rating = b.rating;
     if (b.comment !== undefined) rv.comment = b.comment || null;
+    if (b.photos !== undefined) rv.photos = b.photos;
     if (rv.status === 'PUBLISHED') rv.status = 'PENDING';
     rv.updatedAt = ctx.now.toISOString();
     return ok(toReview(ctx.db, rv, ctx.userId()));
@@ -840,6 +851,23 @@ export function registerTravelerRoutes(r: Router) {
       });
     }
     return created({ reported: true });
+  });
+  r.post('/reviews/:id/helpful', (ctx) => {
+    const uid = ctx.userId();
+    const rv = ctx.db.reviews.find((x) => x.id === ctx.params.id && x.status === 'PUBLISHED');
+    if (!rv) throw notFound('We could not find that review.');
+    if (rv.userId === uid) throw forbidden('You cannot mark your own review as helpful.');
+    const votes = (rv.helpfulUserIds ??= []);
+    const idx = votes.indexOf(uid);
+    let viewerFoundHelpful: boolean;
+    if (idx >= 0) {
+      votes.splice(idx, 1);
+      viewerFoundHelpful = false;
+    } else {
+      votes.push(uid);
+      viewerFoundHelpful = true;
+    }
+    return ok({ helpfulCount: votes.length, viewerFoundHelpful });
   });
 
   // ── Trips ──

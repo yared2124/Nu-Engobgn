@@ -166,6 +166,9 @@ export function buildAdminState(db: SharedDb) {
           createdAt: rep.createdAt,
         };
       });
+    const verifiedStay = db.bookings.some(
+      (b) => b.userId === r.userId && (b.status === 'COMPLETED' || b.status === 'CONFIRMED'),
+    );
     return {
       id: r.id,
       destinationId: r.destinationId,
@@ -176,6 +179,9 @@ export function buildAdminState(db: SharedDb) {
       authorEmail: author?.email ?? '',
       rating: r.rating,
       comment: r.comment,
+      photos: r.photos ?? [],
+      helpfulCount: (r.helpfulUserIds ?? []).length,
+      verifiedStay,
       status: r.status,
       moderationReason: r.moderationReason,
       reports,

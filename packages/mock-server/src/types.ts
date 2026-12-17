@@ -96,6 +96,8 @@ export interface ReviewRow {
   destinationId: string;
   rating: number;
   comment: string | null;
+  photos?: string[];
+  helpfulUserIds?: string[];
   status: ReviewStatus;
   moderationReason: string | null;
   createdAt: string;
