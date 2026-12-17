@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, EyeOff, Flag, Search, Trash2 } from 'lucide-react';
+import { BadgeCheck, Check, EyeOff, Flag, Search, ThumbsUp, Trash2 } from 'lucide-react';
 import type { ReviewStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { StarRating } from '@/components/StarRating';
@@ -140,7 +140,18 @@ export default function ReviewsPage() {
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 align-middle">
-                        <div className="font-semibold text-ink">{r.authorName}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-ink">{r.authorName}</span>
+                          {r.verifiedStay && (
+                            <span
+                              title="Verified traveler (confirmed/completed booking)"
+                              className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700"
+                            >
+                              <BadgeCheck className="h-3 w-3" />
+                              Verified
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-0.5 text-[11px] text-muted">{r.authorEmail}</div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-center align-middle">
@@ -150,6 +161,31 @@ export default function ReviewsPage() {
                       </td>
                       <td className="max-w-xs px-4 py-3.5 align-middle leading-relaxed text-ink">
                         <p>{r.comment ?? <span className="italic text-muted">No comment</span>}</p>
+                        {(r.photos?.length ?? 0) > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {r.photos!.map((photoUrl, idx) => (
+                              <a
+                                key={`${photoUrl}-${idx}`}
+                                href={photoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="View full review photo"
+                              >
+                                <img
+                                  src={photoUrl}
+                                  alt={`${r.authorName} photo ${idx + 1}`}
+                                  className="h-10 w-14 rounded-lg border border-line object-cover transition hover:opacity-80"
+                                />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                        {(r.helpfulCount ?? 0) > 0 && (
+                          <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted">
+                            <ThumbsUp className="h-3 w-3 text-brand-500" />
+                            <span className="tabular-nums">{r.helpfulCount} helpful</span>
+                          </div>
+                        )}
                         {r.moderationReason && (
                           <div className="mt-1 text-[11px] text-accent-700">
                             Moderation note: {r.moderationReason}

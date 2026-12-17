@@ -877,6 +877,12 @@ export function buildAdminSeed(): AdminStoreState {
       rating: 5,
       comment:
         'Unforgettable architecture. Arrive before 07:00 for peaceful light and hire an official guide.',
+      photos: [
+        'https://picsum.photos/seed/rev-lalibela-1/800/600',
+        'https://picsum.photos/seed/rev-lalibela-2/800/600',
+      ],
+      helpfulCount: 4,
+      verifiedStay: true,
       status: 'PUBLISHED',
       moderationReason: null,
       reports: [],
@@ -894,6 +900,9 @@ export function buildAdminSeed(): AdminStoreState {
       rating: 5,
       comment:
         'Steep climbs around Imet Gogo, but seeing geladas up close made the whole trek worthwhile.',
+      photos: ['https://picsum.photos/seed/rev-simien-1/800/600'],
+      helpfulCount: 2,
+      verifiedStay: true,
       status: 'PUBLISHED',
       moderationReason: null,
       reports: [],
@@ -909,6 +918,8 @@ export function buildAdminSeed(): AdminStoreState {
       authorName: 'Sara Kebede',
       authorEmail: 'sara.k@example.et',
       rating: 4,
+      verifiedStay: true,
+      helpfulCount: 1,
       comment:
         'Great history across the compound. Signage inside the smaller pavilions could be clearer.',
       status: 'PENDING',

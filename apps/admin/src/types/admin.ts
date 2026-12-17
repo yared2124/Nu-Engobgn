@@ -140,6 +140,9 @@ export interface AdminReview {
   authorEmail: string;
   rating: number;
   comment: string | null;
+  photos?: string[];
+  helpfulCount?: number;
+  verifiedStay?: boolean;
   status: ReviewStatus;
   moderationReason: string | null;
   reports: AdminReviewReport[];
