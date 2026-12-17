@@ -175,6 +175,10 @@ model Destination {
   openingHoursNote String?
   accessibilityNote String?
   advisoryNote     String?
+  elevationMeters     Int?
+  climateNote         String?
+  etiquetteNote       String?
+  recommendedDuration String?
   lastVerifiedAt   DateTime?
   avgRating        Decimal       @default(0) @db.Decimal(3, 2)
   reviewCount      Int           @default(0)
