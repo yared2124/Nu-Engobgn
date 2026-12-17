@@ -68,6 +68,7 @@ export const createTripItemSchema = z
 export const createReviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   comment: z.string().trim().max(LIMITS.REVIEW_COMMENT_MAX).optional(),
+  photos: z.array(z.string().trim().min(1).max(2048)).max(LIMITS.REVIEW_PHOTOS_MAX).optional(),
 });
 
 export const createBookingSchema = z

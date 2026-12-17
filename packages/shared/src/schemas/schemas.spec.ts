@@ -13,6 +13,18 @@ describe('validation schemas', () => {
   it('rejects ratings outside 1-5', () => {
     expect(createReviewSchema.safeParse({ rating: 6 }).success).toBe(false);
     expect(createReviewSchema.safeParse({ rating: 5 }).success).toBe(true);
+    expect(
+      createReviewSchema.safeParse({
+        rating: 5,
+        photos: ['https://a.com/1.jpg', 'https://a.com/2.jpg', 'https://a.com/3.jpg'],
+      }).success,
+    ).toBe(true);
+    expect(
+      createReviewSchema.safeParse({
+        rating: 5,
+        photos: ['1', '2', '3', '4'],
+      }).success,
+    ).toBe(false);
   });
   it('requires a positive guest count and an Ethiopian phone number', () => {
     const base = {

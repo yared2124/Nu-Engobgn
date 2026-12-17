@@ -138,6 +138,7 @@ export const LIMITS = {
   TRIPS_PER_USER: 50,
   ITEMS_PER_TRIP: 100,
   REVIEW_COMMENT_MAX: 1000,
+  REVIEW_PHOTOS_MAX: 3,
   BOOKING_NOTE_MAX: 500,
   BOOKING_LEAD_MONTHS_MAX: 18,
   BOOKING_PENDING_EXPIRY_DAYS: 7,
@@ -256,6 +257,7 @@ export const createTripItemSchema = z
 export const createReviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   comment: z.string().trim().max(LIMITS.REVIEW_COMMENT_MAX).optional(),
+  photos: z.array(z.string().trim().min(1).max(2048)).max(LIMITS.REVIEW_PHOTOS_MAX).optional(),
 });
 
 export const createBookingSchema = z
