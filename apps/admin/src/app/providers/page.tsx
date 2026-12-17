@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { BadgeCheck, Building2, Plus, Search, ShieldAlert } from 'lucide-react';
+import { BadgeCheck, Building2, Check, Plus, Search, ShieldAlert, X } from 'lucide-react';
 import type { ServiceType } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { ContentStatusBadge, Pill } from '@/components/StatusBadge';
@@ -277,6 +277,73 @@ export default function ProvidersPage() {
                       </div>
                     )}
                   </div>
+
+                  {/* What's Included / Service Details */}
+                  {svc.details.kind === 'TOUR_PACKAGE' && (
+                    <div className="mt-3 grid grid-cols-1 gap-3 border-t border-line pt-3 sm:grid-cols-2">
+                      <div>
+                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                          Included
+                        </div>
+                        <ul className="space-y-1">
+                          {svc.details.inclusions.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5 text-ink">
+                              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                          Not Included
+                        </div>
+                        <ul className="space-y-1">
+                          {svc.details.exclusions.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5 text-muted">
+                              <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger-700" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                  {svc.details.kind === 'HOTEL' && svc.details.amenities.length > 0 && (
+                    <div className="mt-3 border-t border-line pt-3">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                        Included Amenities
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {svc.details.amenities.map((amenity) => (
+                          <span
+                            key={amenity}
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink"
+                          >
+                            <Check className="h-3 w-3 text-brand-500" />
+                            {amenity}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {svc.details.kind === 'TOUR_GUIDE' &&
+                    (svc.details.languages.length > 0 || svc.details.specialties.length > 0) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[11px]">
+                        {svc.details.languages.length > 0 && (
+                          <div>
+                            <span className="font-semibold text-muted">Languages: </span>
+                            <span className="text-ink">{svc.details.languages.join(', ')}</span>
+                          </div>
+                        )}
+                        {svc.details.specialties.length > 0 && (
+                          <div>
+                            <span className="font-semibold text-muted">Specialties: </span>
+                            <span className="text-ink">{svc.details.specialties.join(', ')}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                 </div>
               ))
             )}
@@ -345,6 +412,15 @@ export default function ProvidersPage() {
                   className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
+            </div>
+            <div>
+              <label className="font-semibold text-ink">Address</label>
+              <input
+                value={editing.address ?? ''}
+                onChange={(e) => setEditing({ ...editing, address: e.target.value || null })}
+                placeholder="Street, town, or pickup landmark"
+                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+              />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
