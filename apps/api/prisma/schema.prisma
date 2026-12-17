@@ -103,8 +103,9 @@ model User {
   bookings       Booking[]
   notifications  Notification[]
   deviceTokens   DeviceToken[]
-  auditLogs      AuditLog[]       @relation("AuditActor")
-  authTokens     AuthToken[]
+  auditLogs          AuditLog[]          @relation("AuditActor")
+  authTokens         AuthToken[]
+  reviewHelpfulVotes ReviewHelpfulVote[]
 
   @@index([role, status])
 }
@@ -269,12 +270,14 @@ model Review {
   comment          String?
   status           ReviewStatus @default(PENDING)
   moderationReason String?
+  photos           String[]     @default([])
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  destination Destination    @relation(fields: [destinationId], references: [id], onDelete: Cascade)
-  reports     ReviewReport[]
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination  Destination         @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  reports      ReviewReport[]
+  helpfulVotes ReviewHelpfulVote[]
 
   @@unique([userId, destinationId])
   @@index([destinationId, status])
@@ -294,6 +297,18 @@ model ReviewReport {
 
   @@unique([reviewId, reporterId])
   @@index([status])
+}
+
+model ReviewHelpfulVote {
+  reviewId  String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+  @@index([userId])
 }
 
 model Trip {
