@@ -127,6 +127,10 @@ function toDetail(db: SharedDb, d: DestinationRow, userId: string | null) {
     openingHoursNote: d.openingHoursNote,
     accessibilityNote: d.accessibilityNote,
     advisoryNote: d.advisoryNote,
+    elevationMeters: d.elevationMeters,
+    climateNote: d.climateNote,
+    etiquetteNote: d.etiquetteNote,
+    recommendedDuration: d.recommendedDuration,
     lastVerifiedAt: d.lastVerifiedAt,
   };
 }
