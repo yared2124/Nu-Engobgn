@@ -13,7 +13,14 @@ export interface Filters {
 export const DEFAULT_FILTERS: Filters = { sort: 'rating' };
 
 /** Filter and sort sheet (FR-SRCH-02). Distance sorting is only offered once the user shared their location. */
-export function FilterSheet({ visible, value, hasLocation, onApply, onClose, onRequestLocation }: {
+export function FilterSheet({
+  visible,
+  value,
+  hasLocation,
+  onApply,
+  onClose,
+  onRequestLocation,
+}: {
   visible: boolean;
   value: Filters;
   hasLocation: boolean;
@@ -26,7 +33,10 @@ export function FilterSheet({ visible, value, hasLocation, onApply, onClose, onR
   const [draft, setDraft] = useState<Filters>(value);
   React.useEffect(() => setDraft(value), [value, visible]);
   const sorts: { k: SortKey; label: string }[] = [
-    { k: 'rating', label: 'Top rated' }, { k: 'name', label: 'Name A-Z' }, { k: 'newest', label: 'Newest' }, { k: 'relevance', label: 'Best match' },
+    { k: 'rating', label: 'Top rated' },
+    { k: 'name', label: 'Name A-Z' },
+    { k: 'newest', label: 'Newest' },
+    { k: 'relevance', label: 'Best match' },
   ];
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -45,39 +55,104 @@ export function FilterSheet({ visible, value, hasLocation, onApply, onClose, onR
             t.mode === 'light' ? t.elevation.sheet : null,
           ]}
         >
-          <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: t.colors.border, alignSelf: 'center' }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text variant="heading" accessibilityRole="header">Filters and sort</Text>
+          <View
+            style={{
+              width: 40,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: t.colors.border,
+              alignSelf: 'center',
+            }}
+          />
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Text variant="heading" accessibilityRole="header">
+              Filters and sort
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close filters"
               onPress={onClose}
-              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' }}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: t.colors.surfaceRaised,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
               <Icon name="close" size={20} color="text" />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={{ gap: t.spacing.xl, paddingBottom: t.spacing.sm }}>
             <View style={{ gap: t.spacing.sm }}>
-              <Text variant="overline" color="textMuted">Region</Text>
+              <Text variant="overline" color="textMuted">
+                Region
+              </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
-                <Chip label="All" selected={!draft.region} onPress={() => setDraft({ ...draft, region: undefined })} />
-                {(regions.data ?? []).map((r) => <Chip key={r} label={r} selected={draft.region === r} onPress={() => setDraft({ ...draft, region: r })} />)}
+                <Chip
+                  label="All"
+                  selected={!draft.region}
+                  onPress={() => setDraft({ ...draft, region: undefined })}
+                />
+                {(regions.data ?? []).map((r) => (
+                  <Chip
+                    key={r}
+                    label={r}
+                    selected={draft.region === r}
+                    onPress={() => setDraft({ ...draft, region: r })}
+                  />
+                ))}
               </View>
             </View>
             <View style={{ gap: t.spacing.sm }}>
-              <Text variant="overline" color="textMuted">Minimum rating</Text>
+              <Text variant="overline" color="textMuted">
+                Minimum rating
+              </Text>
               <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
-                {[undefined, 3, 4].map((m) => <Chip key={String(m)} label={m ? `${m}+ stars` : 'Any'} icon={m ? 'star' : undefined} selected={draft.minRating === m} onPress={() => setDraft({ ...draft, minRating: m })} />)}
+                {[undefined, 3, 4].map((m) => (
+                  <Chip
+                    key={String(m)}
+                    label={m ? `${m}+ stars` : 'Any'}
+                    icon={m ? 'star' : undefined}
+                    selected={draft.minRating === m}
+                    onPress={() => setDraft({ ...draft, minRating: m })}
+                  />
+                ))}
               </View>
             </View>
             <View style={{ gap: t.spacing.sm }}>
-              <Text variant="overline" color="textMuted">Sort by</Text>
+              <Text variant="overline" color="textMuted">
+                Sort by
+              </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
-                {sorts.map((s) => <Chip key={s.k} label={s.label} selected={draft.sort === s.k} onPress={() => setDraft({ ...draft, sort: s.k })} />)}
-                {hasLocation
-                  ? <Chip label="Nearest" icon="navigate" selected={draft.sort === 'distance'} onPress={() => setDraft({ ...draft, sort: 'distance' })} />
-                  : <Chip label="Nearest (use my location)" icon="navigate-outline" onPress={() => { onClose(); onRequestLocation(); }} />}
+                {sorts.map((s) => (
+                  <Chip
+                    key={s.k}
+                    label={s.label}
+                    selected={draft.sort === s.k}
+                    onPress={() => setDraft({ ...draft, sort: s.k })}
+                  />
+                ))}
+                {hasLocation ? (
+                  <Chip
+                    label="Nearest"
+                    icon="navigate"
+                    selected={draft.sort === 'distance'}
+                    onPress={() => setDraft({ ...draft, sort: 'distance' })}
+                  />
+                ) : (
+                  <Chip
+                    label="Nearest (use my location)"
+                    icon="navigate-outline"
+                    onPress={() => {
+                      onClose();
+                      onRequestLocation();
+                    }}
+                  />
+                )}
               </View>
             </View>
           </ScrollView>

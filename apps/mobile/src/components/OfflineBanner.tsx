@@ -11,9 +11,21 @@ export function OfflineBanner() {
   const t = useTheme();
   if (online) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: t.spacing.sm, paddingHorizontal: t.spacing.lg, backgroundColor: t.colors.status.CANCELLED.bg }}>
+    <View
+      accessibilityLiveRegion="polite"
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        padding: t.spacing.sm,
+        paddingHorizontal: t.spacing.lg,
+        backgroundColor: t.colors.status.CANCELLED.bg,
+      }}
+    >
       <Icon name="cloud-offline" size={18} color="textMuted" />
-      <Text variant="caption" color="textMuted" style={{ flex: 1 }}>You are offline. Saved guides still work. Booking and reviews need a connection.</Text>
+      <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
+        You are offline. Saved guides still work. Booking and reviews need a connection.
+      </Text>
     </View>
   );
 }

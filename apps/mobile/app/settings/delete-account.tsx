@@ -12,11 +12,19 @@ export default function DeleteAccount() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (status !== 'authed') return <Screen><Banner kind="warning" message="Log in to manage your account." /></Screen>;
+  if (status !== 'authed')
+    return (
+      <Screen>
+        <Banner kind="warning" message="Log in to manage your account." />
+      </Screen>
+    );
 
   function ask() {
     confirm({
-      title: 'Delete your account?', message: 'This cannot be undone.', confirmLabel: 'Delete account', destructive: true,
+      title: 'Delete your account?',
+      message: 'This cannot be undone.',
+      confirmLabel: 'Delete account',
+      destructive: true,
       onConfirm: async () => {
         setBusy(true);
         setError(null);
@@ -25,7 +33,11 @@ export default function DeleteAccount() {
           Alert.alert('Account deleted', 'Your personal data will be removed within 30 days.');
           router.replace('/(tabs)');
         } catch (e) {
-          setError(e instanceof ApiError && e.fieldErrors().password ? e.fieldErrors().password! : errorMessage(e));
+          setError(
+            e instanceof ApiError && e.fieldErrors().password
+              ? e.fieldErrors().password!
+              : errorMessage(e),
+          );
         } finally {
           setBusy(false);
         }
@@ -34,11 +46,28 @@ export default function DeleteAccount() {
   }
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">Delete account</Text>
-      <Banner kind="danger" title="This permanently removes your data" message="Your profile, saved places, trips, notifications and reviews are deleted. Booking requests are kept in anonymised form so records stay accurate. Pending requests are not cancelled with the provider." />
+      <Text variant="title" accessibilityRole="header">
+        Delete account
+      </Text>
+      <Banner
+        kind="danger"
+        title="This permanently removes your data"
+        message="Your profile, saved places, trips, notifications and reviews are deleted. Booking requests are kept in anonymised form so records stay accurate. Pending requests are not cancelled with the provider."
+      />
       {error ? <Banner kind="danger" message={error} /> : null}
-      <TextField label="Enter your password to confirm" value={password} onChangeText={setPassword} passwordToggle />
-      <Button label="Delete my account" variant="danger" loading={busy} disabled={!password} onPress={ask} />
+      <TextField
+        label="Enter your password to confirm"
+        value={password}
+        onChangeText={setPassword}
+        passwordToggle
+      />
+      <Button
+        label="Delete my account"
+        variant="danger"
+        loading={busy}
+        disabled={!password}
+        onPress={ask}
+      />
       <Button label="Keep my account" variant="ghost" onPress={() => router.back()} />
     </Screen>
   );

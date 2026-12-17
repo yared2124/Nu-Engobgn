@@ -2,7 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useNetwork } from '../../state/NetworkProvider';
 import { useSettings } from '../../state/SettingsProvider';
-import { readAll, refreshAll, removeAllGuides, removeGuide, saveGuide, sizeBytes, subscribeOffline, type SavedGuide } from './offlineStore';
+import {
+  readAll,
+  refreshAll,
+  removeAllGuides,
+  removeGuide,
+  saveGuide,
+  sizeBytes,
+  subscribeOffline,
+  type SavedGuide,
+} from './offlineStore';
 
 export function useDownloads() {
   const [guides, setGuides] = useState<Record<string, SavedGuide>>({});

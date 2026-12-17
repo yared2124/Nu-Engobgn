@@ -7,8 +7,12 @@ export default function AuthLayout() {
   return (
     <Stack
       screenOptions={{
-        title: '', headerStyle: { backgroundColor: t.colors.background }, headerTintColor: t.colors.primary, headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: fontFamily.semibold }, contentStyle: { backgroundColor: t.colors.background },
+        title: '',
+        headerStyle: { backgroundColor: t.colors.background },
+        headerTintColor: t.colors.primary,
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: fontFamily.semibold },
+        contentStyle: { backgroundColor: t.colors.background },
       }}
     />
   );

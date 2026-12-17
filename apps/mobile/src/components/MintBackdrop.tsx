@@ -29,7 +29,13 @@ export function MintBackdrop({ height = 240 }: { height?: number }) {
 /**
  * Vertical dark scrim gradient used over destination photography so white overlay text stays legible.
  */
-export function PhotoScrim({ height = 160, intensity = 0.72 }: { height?: number; intensity?: number }) {
+export function PhotoScrim({
+  height = 160,
+  intensity = 0.72,
+}: {
+  height?: number;
+  intensity?: number;
+}) {
   const t = useTheme();
   return (
     <View pointerEvents="none" style={[styles.bottomScrim, { height }]}>

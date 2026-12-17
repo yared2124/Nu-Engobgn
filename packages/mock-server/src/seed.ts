@@ -63,13 +63,21 @@ function buildDestinations(now: Date): DestinationRow[] {
 
   const dest = (
     n: number,
-    d: Omit<DestinationRow, 'id' | 'status' | 'lastVerifiedAt' | 'publishedAt' | 'updatedAt' | 'images'> & {
+    d: Omit<
+      DestinationRow,
+      'id' | 'status' | 'lastVerifiedAt' | 'publishedAt' | 'updatedAt' | 'images'
+    > & {
       gallery: string[];
       status?: DestinationRow['status'];
       lastVerifiedAt?: string | null;
     },
   ): DestinationRow => {
-    const { gallery, status = 'PUBLISHED', lastVerifiedAt = status === 'PUBLISHED' ? verifiedDate : null, ...rest } = d;
+    const {
+      gallery,
+      status = 'PUBLISHED',
+      lastVerifiedAt = status === 'PUBLISHED' ? verifiedDate : null,
+      ...rest
+    } = d;
     return {
       id: mkId('d1', n),
       status,
@@ -85,7 +93,8 @@ function buildDestinations(now: Date): DestinationRow[] {
     dest(1, {
       slug: 'lalibela-rock-hewn-churches',
       name: 'Rock-Hewn Churches of Lalibela',
-      summary: 'Medieval monolithic churches carved down into volcanic rock, still used for worship.',
+      summary:
+        'Medieval monolithic churches carved down into volcanic rock, still used for worship.',
       description:
         'Lalibela is known for its group of eleven churches carved from solid rock, connected by trenches and tunnels. Pilgrims arrive throughout the year, with the busiest celebrations around Ethiopian Christmas (Genna) and Timkat. Plan for uneven steps and shoe removal inside the churches. Hiring a local guide helps with history and etiquette.',
       region: 'Amhara',
@@ -93,22 +102,35 @@ function buildDestinations(now: Date): DestinationRow[] {
       latitude: 12.0317,
       longitude: 39.0473,
       categoryIds: [CAT.historical, CAT.religious, CAT.cultural],
-      gallery: ['Church of Saint George from above', 'Northern group of churches', 'Pilgrims at dawn'],
+      gallery: [
+        'Church of Saint George from above',
+        'Northern group of churches',
+        'Pilgrims at dawn',
+      ],
       attractions: [
-        attr('Church of Saint George (Bete Giyorgis)', 'Cross-shaped church carved into a pit.', 12.0306, 39.0474),
+        attr(
+          'Church of Saint George (Bete Giyorgis)',
+          'Cross-shaped church carved into a pit.',
+          12.0306,
+          39.0474,
+        ),
         attr('Bete Medhane Alem', 'One of the largest monolithic churches.', 12.0319, 39.0463),
         attr('Bete Maryam', 'Known for its painted interior.', 12.0322, 39.0468),
       ],
       bestSeason: 'October to March (dry season)',
-      entryFeeNote: 'A combined ticket is usually required. Check the current price before travelling.',
-      openingHoursNote: 'Generally open daily from early morning to late afternoon; hours vary on holy days.',
+      entryFeeNote:
+        'A combined ticket is usually required. Check the current price before travelling.',
+      openingHoursNote:
+        'Generally open daily from early morning to late afternoon; hours vary on holy days.',
       accessibilityNote: 'Steps, slopes and uneven stone paths. Limited step-free access.',
-      advisoryNote: 'Dress modestly and remove shoes inside the churches. Check regional travel conditions before you go.',
+      advisoryNote:
+        'Dress modestly and remove shoes inside the churches. Check regional travel conditions before you go.',
     }),
     dest(2, {
       slug: 'fasil-ghebbi-gondar',
       name: 'Fasil Ghebbi, Gondar',
-      summary: 'A walled royal enclosure of castles from the 17th century, often called the Camelot of Africa.',
+      summary:
+        'A walled royal enclosure of castles from the 17th century, often called the Camelot of Africa.',
       description:
         'Fasil Ghebbi is the former residence of Ethiopian emperors in the city of Gondar. The compound contains several castles, a chancellery and stables. Combine it with Fasilides Bath and the Debre Berhan Selassie Church, which is known for its painted ceiling.',
       region: 'Amhara',
@@ -118,9 +140,19 @@ function buildDestinations(now: Date): DestinationRow[] {
       categoryIds: [CAT.historical, CAT.cultural],
       gallery: ['Main castle', 'Royal enclosure walls', 'Courtyard'],
       attractions: [
-        attr("Fasilides' Castle", 'The oldest and largest castle in the compound.', 12.6078, 37.4688),
+        attr(
+          "Fasilides' Castle",
+          'The oldest and largest castle in the compound.',
+          12.6078,
+          37.4688,
+        ),
         attr("Fasilides' Bath", 'Ceremonial bathing pool, used during Timkat.', 12.6155, 37.4757),
-        attr('Debre Berhan Selassie Church', 'Church known for its painted ceiling of angels.', 12.6104, 37.4558),
+        attr(
+          'Debre Berhan Selassie Church',
+          'Church known for its painted ceiling of angels.',
+          12.6104,
+          37.4558,
+        ),
       ],
       bestSeason: 'October to April',
       entryFeeNote: 'Entrance fee applies; ticket covers the royal enclosure.',
@@ -164,8 +196,18 @@ function buildDestinations(now: Date): DestinationRow[] {
       categoryIds: [CAT.lakes, CAT.nature, CAT.religious],
       gallery: ['Lake Tana at sunset', 'Island monastery', 'Blue Nile Falls'],
       attractions: [
-        attr('Ura Kidane Mehret Monastery', 'Painted island monastery on the Zege peninsula.', 11.7167, 37.3333),
-        attr('Blue Nile Falls (Tis Abay)', 'Waterfall about 30 km from Bahir Dar.', 11.4896, 37.5871),
+        attr(
+          'Ura Kidane Mehret Monastery',
+          'Painted island monastery on the Zege peninsula.',
+          11.7167,
+          37.3333,
+        ),
+        attr(
+          'Blue Nile Falls (Tis Abay)',
+          'Waterfall about 30 km from Bahir Dar.',
+          11.4896,
+          37.5871,
+        ),
         attr('Bahir Dar lakeside promenade', 'Palm-lined walk along the lake.', 11.6, 37.3885),
       ],
       bestSeason: 'September to November for the falls; dry season for boat trips',
@@ -188,8 +230,18 @@ function buildDestinations(now: Date): DestinationRow[] {
       gallery: ['Great Stele', 'Stelae field', 'Archaeological museum'],
       attractions: [
         attr('Northern Stelae Park', 'The main field of carved stelae.', 14.1313, 38.7195),
-        attr('Church of Our Lady Mary of Zion', 'Important pilgrimage church complex.', 14.1297, 38.7181),
-        attr('Queen of Sheba’s Bath (Mai Shum)', 'Large reservoir on the edge of town.', 14.1232, 38.7203),
+        attr(
+          'Church of Our Lady Mary of Zion',
+          'Important pilgrimage church complex.',
+          14.1297,
+          38.7181,
+        ),
+        attr(
+          'Queen of Sheba’s Bath (Mai Shum)',
+          'Large reservoir on the edge of town.',
+          14.1232,
+          38.7203,
+        ),
       ],
       bestSeason: 'October to March',
       entryFeeNote: 'A combined ticket covers several sites.',
@@ -200,7 +252,8 @@ function buildDestinations(now: Date): DestinationRow[] {
     dest(6, {
       slug: 'danakil-depression',
       name: 'Danakil Depression',
-      summary: 'One of the hottest places on Earth: salt flats, colourful sulphur springs and volcanoes.',
+      summary:
+        'One of the hottest places on Earth: salt flats, colourful sulphur springs and volcanoes.',
       description:
         'The Danakil Depression is a remote, extremely hot region with salt plains, acid pools at Dallol and the lava lake of Erta Ale. Trips are normally organised through a specialist operator with security arrangements, water and camping.',
       region: 'Afar',
@@ -218,7 +271,8 @@ function buildDestinations(now: Date): DestinationRow[] {
       entryFeeNote: 'Permits and escorts are arranged by the tour operator.',
       openingHoursNote: 'Access depends on conditions and security; confirm before travel.',
       accessibilityNote: 'Extreme heat and rough terrain; not suitable for limited mobility.',
-      advisoryNote: 'Travel only with an experienced operator and check the latest security and health advice.',
+      advisoryNote:
+        'Travel only with an experienced operator and check the latest security and health advice.',
     }),
     dest(7, {
       slug: 'harar-jugol',
@@ -246,7 +300,8 @@ function buildDestinations(now: Date): DestinationRow[] {
     dest(8, {
       slug: 'bale-mountains-national-park',
       name: 'Bale Mountains National Park',
-      summary: 'High Afroalpine plateau, the Harenna forest and endemic wildlife such as the Ethiopian wolf.',
+      summary:
+        'High Afroalpine plateau, the Harenna forest and endemic wildlife such as the Ethiopian wolf.',
       description:
         'Bale Mountains National Park combines the high Sanetti Plateau with the Harenna Forest. It is a good place to look for the Ethiopian wolf and many endemic birds. Roads and trails are suited to day hikes, horse treks and longer expeditions.',
       region: 'Oromia',
@@ -269,7 +324,8 @@ function buildDestinations(now: Date): DestinationRow[] {
     dest(9, {
       slug: 'national-museum-addis-ababa',
       name: 'National Museum of Ethiopia',
-      summary: 'Home of the Lucy fossil and collections spanning prehistory, art and imperial history.',
+      summary:
+        'Home of the Lucy fossil and collections spanning prehistory, art and imperial history.',
       description:
         'The National Museum in Addis Ababa presents Ethiopia’s long human history, including hominid fossils, ancient artefacts, art and royal objects. It is an easy introduction to the country before heading to other regions.',
       region: 'Addis Ababa',
@@ -300,7 +356,14 @@ function buildDestinations(now: Date): DestinationRow[] {
       longitude: 38.75,
       categoryIds: [CAT.lakes, CAT.nature],
       gallery: ['Lakeshore', 'Sunset over the water', 'Birdlife'],
-      attractions: [attr('Abijatta-Shalla Lakes National Park', 'Nearby park known for birdlife.', 7.5833, 38.6)],
+      attractions: [
+        attr(
+          'Abijatta-Shalla Lakes National Park',
+          'Nearby park known for birdlife.',
+          7.5833,
+          38.6,
+        ),
+      ],
       bestSeason: 'November to March',
       entryFeeNote: 'Lodge day-use fees vary; park fees apply separately.',
       openingHoursNote: 'Shoreline access depends on the lodge.',
@@ -312,7 +375,8 @@ function buildDestinations(now: Date): DestinationRow[] {
       slug: 'sof-omar-caves',
       name: 'Sof Omar Caves',
       summary: 'A dramatic limestone cave network carved by the Weyib River in Bale.',
-      description: 'Draft content awaiting images, fee note, opening hours, and travel advisory before publishing.',
+      description:
+        'Draft content awaiting images, fee note, opening hours, and travel advisory before publishing.',
       region: 'Oromia',
       city: 'Goba',
       latitude: 6.9,
@@ -463,11 +527,19 @@ function buildProviders(now: Date): { providers: ProviderRow[]; services: Servic
       priceToEtb: 5200,
       maxGuests: 4,
       status: 'PUBLISHED',
-      images: [img('lodge-lalibela', 1, 'Terrace view', true), img('lodge-lalibela', 2, 'Standard room')],
+      images: [
+        img('lodge-lalibela', 1, 'Terrace view', true),
+        img('lodge-lalibela', 2, 'Standard room'),
+      ],
       details: {
         kind: 'HOTEL',
         starRating: 3,
-        amenities: ['Breakfast included', 'Wi-Fi in lobby', 'Hot water', 'Airport transfer on request'],
+        amenities: [
+          'Breakfast included',
+          'Wi-Fi in lobby',
+          'Hot water',
+          'Airport transfer on request',
+        ],
         checkInTime: '13:00',
         checkOutTime: '11:00',
       },
@@ -485,7 +557,10 @@ function buildProviders(now: Date): { providers: ProviderRow[]; services: Servic
       priceToEtb: 8500,
       maxGuests: 3,
       status: 'PUBLISHED',
-      images: [img('hotel-tana', 1, 'Lakeside garden', true), img('hotel-tana', 2, 'Room with lake view')],
+      images: [
+        img('hotel-tana', 1, 'Lakeside garden', true),
+        img('hotel-tana', 2, 'Room with lake view'),
+      ],
       details: {
         kind: 'HOTEL',
         starRating: 4,
@@ -501,7 +576,8 @@ function buildProviders(now: Date): { providers: ProviderRow[]; services: Servic
       type: 'HOTEL',
       name: 'Meskel Square Suites, Addis Ababa',
       summary: 'Central serviced rooms for stopovers in the capital.',
-      description: 'Modern serviced rooms close to the city centre, with kitchenette and 24-hour reception.',
+      description:
+        'Modern serviced rooms close to the city centre, with kitchenette and 24-hour reception.',
       priceFromEtb: 6000,
       priceToEtb: 12000,
       maxGuests: 4,
@@ -528,7 +604,10 @@ function buildProviders(now: Date): { providers: ProviderRow[]; services: Servic
       priceToEtb: 3500,
       maxGuests: 8,
       status: 'PUBLISHED',
-      images: [img('guide-simien', 1, 'Trek leader', true), img('guide-simien', 2, 'Group on the escarpment')],
+      images: [
+        img('guide-simien', 1, 'Trek leader', true),
+        img('guide-simien', 2, 'Group on the escarpment'),
+      ],
       details: {
         kind: 'TOUR_GUIDE',
         languages: ['English', 'Amharic'],
@@ -601,7 +680,10 @@ function buildProviders(now: Date): { providers: ProviderRow[]; services: Servic
       priceToEtb: 46000,
       maxGuests: 6,
       status: 'PUBLISHED',
-      images: [img('pkg-danakil', 1, 'Salt flats', true), img('pkg-danakil', 2, 'Camp under the stars')],
+      images: [
+        img('pkg-danakil', 1, 'Salt flats', true),
+        img('pkg-danakil', 2, 'Camp under the stars'),
+      ],
       details: {
         kind: 'TOUR_PACKAGE',
         durationDays: 4,
@@ -729,8 +811,22 @@ export function buildUnifiedSeed(now: Date = new Date()): SharedDb {
     rev(10, 3, 8, 4, 'Wild landscape and great birdlife.'),
     rev(11, 4, 9, 3, 'Worth a short visit, some signs could be clearer.'),
     // Pending reviews awaiting moderation in Admin
-    rev(12, 5, 6, 5, 'Surreal sulphur springs at Dallol—bring plenty of water and sun protection.', 'PENDING'),
-    rev(13, 3, 10, 4, 'Relaxing weekend escape from Addis with friendly lakeside lodges.', 'PENDING'),
+    rev(
+      12,
+      5,
+      6,
+      5,
+      'Surreal sulphur springs at Dallol—bring plenty of water and sun protection.',
+      'PENDING',
+    ),
+    rev(
+      13,
+      3,
+      10,
+      4,
+      'Relaxing weekend escape from Addis with friendly lakeside lodges.',
+      'PENDING',
+    ),
   ];
 
   const reviewReports: ReviewReportRow[] = [
@@ -758,7 +854,13 @@ export function buildUnifiedSeed(now: Date = new Date()): SharedDb {
       updatedAt: hoursAgo(72),
     },
   ];
-  const item = (n: number, destN: number, dayOffset: number, order: number, notes: string | null): TripItemRow => ({
+  const item = (
+    n: number,
+    destN: number,
+    dayOffset: number,
+    order: number,
+    notes: string | null,
+  ): TripItemRow => ({
     id: mkId('f1', 100 + n),
     tripId,
     destinationId: mkId('d1', destN),
@@ -914,7 +1016,8 @@ export function buildUnifiedSeed(now: Date = new Date()): SharedDb {
         },
       ],
       {
-        adminNote: 'Guide confirmed. Meet at Debark at 8:00. Payment is arranged directly with the guide.',
+        adminNote:
+          'Guide confirmed. Meet at Debark at 8:00. Payment is arranged directly with the guide.',
         adminNoteVisibleToUser: true,
       },
     ),

@@ -2,5 +2,9 @@
   "name": "@nu/config",
   "version": "0.1.0",
   "private": true,
-  "files": ["tsconfig.node.json", "tsconfig.react-native.json", "eslint.base.cjs"]
+  "files": [
+    "tsconfig.node.json",
+    "tsconfig.react-native.json",
+    "eslint.base.cjs"
+  ]
 }

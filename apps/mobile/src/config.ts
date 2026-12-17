@@ -17,11 +17,16 @@ function extractHost(uri?: string | null): string | null {
 }
 
 function resolveApiUrl(): string {
-  const configured = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/+$/, '');
+  const configured = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(
+    /\/+$/,
+    '',
+  );
   // On a physical phone in Expo Go, `localhost` points to the phone itself.
   // Automatically swap localhost/127.0.0.1 with the dev machine's LAN IP reported by Expo Metro.
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(configured)) {
-    const manifest2Host = (Constants.manifest2 as { extra?: { expoClient?: { hostUri?: string } } } | null)?.extra?.expoClient?.hostUri;
+    const manifest2Host = (
+      Constants.manifest2 as { extra?: { expoClient?: { hostUri?: string } } } | null
+    )?.extra?.expoClient?.hostUri;
     const lanHost =
       extractHost(Constants.expoConfig?.hostUri) ??
       extractHost(Constants.expoGoConfig?.debuggerHost) ??
@@ -35,7 +40,8 @@ function resolveApiUrl(): string {
 }
 
 export const API_URL = resolveApiUrl();
-export const IS_LOCAL_API = /^http:\/\/(localhost|127\.0\.0\.1|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/i.test(API_URL);
+export const IS_LOCAL_API =
+  /^http:\/\/(localhost|127\.0\.0\.1|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/i.test(API_URL);
 export const APP_VERSION = '0.1.0';
 export const MOCK_LATENCY_MS = 350;
 export { MOCK_VERIFICATION_CODE } from './data/mockServer/constants';
@@ -47,5 +53,7 @@ export const GOOGLE_AUTH_CONFIG = {
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || '',
 };
 export const HAS_GOOGLE_CLIENT_ID = Boolean(
-  GOOGLE_AUTH_CONFIG.webClientId || GOOGLE_AUTH_CONFIG.androidClientId || GOOGLE_AUTH_CONFIG.iosClientId,
+  GOOGLE_AUTH_CONFIG.webClientId ||
+  GOOGLE_AUTH_CONFIG.androidClientId ||
+  GOOGLE_AUTH_CONFIG.iosClientId,
 );

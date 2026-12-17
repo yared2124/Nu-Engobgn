@@ -53,8 +53,13 @@ import type {
   UserRow,
 } from './types';
 
-export function ratingStats(db: SharedDb, destinationId: string): { avgRating: number; reviewCount: number } {
-  const rs = db.reviews.filter((r) => r.destinationId === destinationId && r.status === 'PUBLISHED');
+export function ratingStats(
+  db: SharedDb,
+  destinationId: string,
+): { avgRating: number; reviewCount: number } {
+  const rs = db.reviews.filter(
+    (r) => r.destinationId === destinationId && r.status === 'PUBLISHED',
+  );
   if (rs.length === 0) return { avgRating: 0, reviewCount: 0 };
   return {
     avgRating: Math.round((rs.reduce((s, r) => s + r.rating, 0) / rs.length) * 10) / 10,
@@ -77,7 +82,12 @@ function toUser(u: UserRow) {
   };
 }
 
-function toSummary(db: SharedDb, d: DestinationRow, userId: string | null, from?: { lat: number; lng: number }) {
+function toSummary(
+  db: SharedDb,
+  d: DestinationRow,
+  userId: string | null,
+  from?: { lat: number; lng: number },
+) {
   const stats = ratingStats(db, d.id);
   const cats = d.categoryIds
     .map((id) => db.categories.find((c) => c.id === id)?.name)
@@ -95,9 +105,13 @@ function toSummary(db: SharedDb, d: DestinationRow, userId: string | null, from?
     categories: cats,
     latitude: d.latitude,
     longitude: d.longitude,
-    isFavorite: !!userId && db.favorites.some((f) => f.userId === userId && f.destinationId === d.id),
+    isFavorite:
+      !!userId && db.favorites.some((f) => f.userId === userId && f.destinationId === d.id),
     ...(from && d.latitude != null && d.longitude != null
-      ? { distanceKm: Math.round(haversineKm(from.lat, from.lng, d.latitude, d.longitude) * 10) / 10 }
+      ? {
+          distanceKm:
+            Math.round(haversineKm(from.lat, from.lng, d.latitude, d.longitude) * 10) / 10,
+        }
       : {}),
   };
 }
@@ -284,7 +298,9 @@ export function registerTravelerRoutes(r: Router) {
 
   r.post('/auth/login', (ctx) => {
     const body = parse(loginSchema, ctx.body);
-    const user = ctx.db.users.find((u) => u.email.toLowerCase() === body.email && u.status !== 'DELETED');
+    const user = ctx.db.users.find(
+      (u) => u.email.toLowerCase() === body.email && u.status !== 'DELETED',
+    );
     if (user?.lockedUntil && user.lockedUntil > ctx.now.getTime()) {
       throw new HttpError(
         429,
@@ -312,9 +328,12 @@ export function registerTravelerRoutes(r: Router) {
     const body = parse(googleAuthSchema, ctx.body);
     rateLimit(ctx.db, ctx.now, 'google-auth', 30, 3600_000);
     const email = body.email.toLowerCase();
-    const existing = ctx.db.users.find((u) => u.email.toLowerCase() === email && u.status !== 'DELETED');
+    const existing = ctx.db.users.find(
+      (u) => u.email.toLowerCase() === email && u.status !== 'DELETED',
+    );
     if (existing) {
-      if (existing.status === 'SUSPENDED') throw forbidden('This account is suspended. Contact support.');
+      if (existing.status === 'SUSPENDED')
+        throw forbidden('This account is suspended. Contact support.');
       if (!existing.emailVerifiedAt) {
         existing.emailVerifiedAt = ctx.now.toISOString();
         existing.status = 'ACTIVE';
@@ -353,7 +372,11 @@ export function registerTravelerRoutes(r: Router) {
   r.post('/auth/refresh', (ctx) => {
     const { refreshToken } = parse(z.object({ refreshToken: z.string().min(1) }), ctx.body);
     const out = rotate(ctx.db, refreshToken, ctx.now);
-    return ok({ user: toUser(out.user), accessToken: out.accessToken, refreshToken: out.refreshToken });
+    return ok({
+      user: toUser(out.user),
+      accessToken: out.accessToken,
+      refreshToken: out.refreshToken,
+    });
   });
 
   r.post('/auth/logout', (ctx) => {
@@ -400,7 +423,9 @@ export function registerTravelerRoutes(r: Router) {
   r.post('/auth/forgot-password', (ctx) => {
     const { email } = parse(z.object({ email: z.string().trim().toLowerCase().email() }), ctx.body);
     rateLimit(ctx.db, ctx.now, 'forgot', 10, 3600_000);
-    const user = ctx.db.users.find((u) => u.email.toLowerCase() === email && u.status !== 'DELETED');
+    const user = ctx.db.users.find(
+      (u) => u.email.toLowerCase() === email && u.status !== 'DELETED',
+    );
     if (user) user.resetCode = MOCK_VERIFICATION_CODE;
     return ok({ ok: true });
   });
@@ -414,11 +439,16 @@ export function registerTravelerRoutes(r: Router) {
       }),
       ctx.body,
     );
-    const user = ctx.db.users.find((u) => u.email.toLowerCase() === b.email && u.status !== 'DELETED');
+    const user = ctx.db.users.find(
+      (u) => u.email.toLowerCase() === b.email && u.status !== 'DELETED',
+    );
     if (!user || !user.resetCode || user.resetCode !== b.code) {
-      throw new HttpError(400, ErrorCode.VALIDATION_FAILED, 'That code is not correct or has expired.', [
-        { field: 'code', issue: 'Incorrect or expired code' },
-      ]);
+      throw new HttpError(
+        400,
+        ErrorCode.VALIDATION_FAILED,
+        'That code is not correct or has expired.',
+        [{ field: 'code', issue: 'Incorrect or expired code' }],
+      );
     }
     user.passwordHash = mockHash(b.newPassword);
     user.resetCode = null;
@@ -444,12 +474,16 @@ export function registerTravelerRoutes(r: Router) {
     );
     if (b.name !== undefined) user.name = b.name;
     if (b.phone !== undefined) user.phone = b.phone;
-    if (b.imageUrl !== undefined) user.imageUrl = b.imageUrl ? normalizeUploadUrl(b.imageUrl) : null;
+    if (b.imageUrl !== undefined)
+      user.imageUrl = b.imageUrl ? normalizeUploadUrl(b.imageUrl) : null;
     return ok(toUser(user));
   });
   r.post('/users/me/email', (ctx) => {
     const user = me(ctx);
-    const b = parse(z.object({ newEmail: z.string().trim().toLowerCase().email(), password: z.string().min(1) }), ctx.body);
+    const b = parse(
+      z.object({ newEmail: z.string().trim().toLowerCase().email(), password: z.string().min(1) }),
+      ctx.body,
+    );
     if (user.passwordHash !== mockHash(b.password)) {
       throw new HttpError(401, ErrorCode.INVALID_CREDENTIALS, 'Password is incorrect.');
     }
@@ -467,7 +501,9 @@ export function registerTravelerRoutes(r: Router) {
     user.verifyCode = MOCK_VERIFICATION_CODE;
     return ok(toUser(user));
   });
-  r.get('/users/me/preferences', (ctx) => ok({ bookingUpdates: true, promotions: me(ctx).promotions }));
+  r.get('/users/me/preferences', (ctx) =>
+    ok({ bookingUpdates: true, promotions: me(ctx).promotions }),
+  );
   r.put('/users/me/preferences', (ctx) => {
     const user = me(ctx);
     const b = parse(z.object({ promotions: z.boolean() }), ctx.body);
@@ -476,7 +512,10 @@ export function registerTravelerRoutes(r: Router) {
   });
   r.post('/users/me/device-tokens', (ctx) => {
     const uid = ctx.userId();
-    const b = parse(z.object({ token: z.string().min(1), platform: z.enum(['ANDROID', 'IOS']) }), ctx.body);
+    const b = parse(
+      z.object({ token: z.string().min(1), platform: z.enum(['ANDROID', 'IOS']) }),
+      ctx.body,
+    );
     ctx.db.deviceTokens = ctx.db.deviceTokens.filter((t) => t.token !== b.token);
     ctx.db.deviceTokens.push({ userId: uid, ...b });
     return noContent();
@@ -484,7 +523,9 @@ export function registerTravelerRoutes(r: Router) {
   r.delete('/users/me/device-tokens', (ctx) => {
     const uid = ctx.userId();
     const b = parse(z.object({ token: z.string().min(1) }), ctx.body);
-    ctx.db.deviceTokens = ctx.db.deviceTokens.filter((t) => !(t.token === b.token && t.userId === uid));
+    ctx.db.deviceTokens = ctx.db.deviceTokens.filter(
+      (t) => !(t.token === b.token && t.userId === uid),
+    );
     return noContent();
   });
   r.get('/users/me/export', (ctx) => {
@@ -493,9 +534,13 @@ export function registerTravelerRoutes(r: Router) {
       exportedAt: ctx.now.toISOString(),
       user: toUser(user),
       favorites: ctx.db.favorites.filter((f) => f.userId === user.id).map((f) => f.destinationId),
-      trips: ctx.db.trips.filter((t) => t.userId === user.id).map((t) => toTripDetail(ctx.db, t, user.id)),
+      trips: ctx.db.trips
+        .filter((t) => t.userId === user.id)
+        .map((t) => toTripDetail(ctx.db, t, user.id)),
       bookings: ctx.db.bookings.filter((b) => b.userId === user.id).map(toBooking),
-      reviews: ctx.db.reviews.filter((x) => x.userId === user.id).map((x) => toReview(ctx.db, x, user.id)),
+      reviews: ctx.db.reviews
+        .filter((x) => x.userId === user.id)
+        .map((x) => toReview(ctx.db, x, user.id)),
     });
   });
   r.delete('/users/me', (ctx) => {
@@ -512,7 +557,8 @@ export function registerTravelerRoutes(r: Router) {
     db.notifications = db.notifications.filter((n) => n.userId !== user.id);
     db.deviceTokens = db.deviceTokens.filter((t) => t.userId !== user.id);
     for (const bk of db.bookings) {
-      if (bk.userId === user.id) Object.assign(bk, { contactName: 'Deleted user', contactPhone: '', userNote: null });
+      if (bk.userId === user.id)
+        Object.assign(bk, { contactName: 'Deleted user', contactPhone: '', userNote: null });
     }
     for (const s of db.sessions) if (s.userId === user.id) s.revokedAt ??= ctx.now.getTime();
     Object.assign(user, {
@@ -535,9 +581,13 @@ export function registerTravelerRoutes(r: Router) {
     return d;
   };
 
-  r.get('/categories', (ctx) => ok(ctx.db.categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))));
+  r.get('/categories', (ctx) =>
+    ok(ctx.db.categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))),
+  );
   r.get('/regions', (ctx) => {
-    const set = new Set(ctx.db.destinations.filter((d) => d.status === 'PUBLISHED').map((d) => d.region));
+    const set = new Set(
+      ctx.db.destinations.filter((d) => d.status === 'PUBLISHED').map((d) => d.region),
+    );
     return ok([...set].sort());
   });
   r.get('/destinations', (ctx) => {
@@ -545,19 +595,28 @@ export function registerTravelerRoutes(r: Router) {
     const q = ctx.query;
     const sort = q.sort ?? (q.q ? 'relevance' : 'rating');
     if (!SORTS.includes(sort as (typeof SORTS)[number])) {
-      throw invalid('Unknown sort option.', [{ field: 'sort', issue: `Use one of: ${SORTS.join(', ')}` }]);
+      throw invalid('Unknown sort option.', [
+        { field: 'sort', issue: `Use one of: ${SORTS.join(', ')}` },
+      ]);
     }
     const lat = q.lat !== undefined ? Number(q.lat) : undefined;
     const lng = q.lng !== undefined ? Number(q.lng) : undefined;
-    if ((q.lat !== undefined || q.lng !== undefined) && (!Number.isFinite(lat) || !Number.isFinite(lng))) {
+    if (
+      (q.lat !== undefined || q.lng !== undefined) &&
+      (!Number.isFinite(lat) || !Number.isFinite(lng))
+    ) {
       throw invalid('lat and lng must both be numbers.');
     }
     if (sort === 'distance' && (lat === undefined || lng === undefined)) {
-      throw invalid('Sorting by distance needs your location.', [{ field: 'lat', issue: 'Required for distance' }]);
+      throw invalid('Sorting by distance needs your location.', [
+        { field: 'lat', issue: 'Required for distance' },
+      ]);
     }
     const minRating = q.minRating ? Number(q.minRating) : 0;
     if (!Number.isFinite(minRating) || minRating < 0 || minRating > 5) {
-      throw invalid('minRating must be between 0 and 5.', [{ field: 'minRating', issue: 'Invalid' }]);
+      throw invalid('minRating must be between 0 and 5.', [
+        { field: 'minRating', issue: 'Invalid' },
+      ]);
     }
     const from = lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 
@@ -601,7 +660,10 @@ export function registerTravelerRoutes(r: Router) {
         case 'distance':
           return (a.dto.distanceKm ?? 1e9) - (b.dto.distanceKm ?? 1e9);
         case 'relevance':
-          return (scores.get(b.row.id) ?? 0) - (scores.get(a.row.id) ?? 0) || a.dto.name.localeCompare(b.dto.name);
+          return (
+            (scores.get(b.row.id) ?? 0) - (scores.get(a.row.id) ?? 0) ||
+            a.dto.name.localeCompare(b.dto.name)
+          );
         default:
           return (
             b.dto.avgRating - a.dto.avgRating ||
@@ -610,23 +672,37 @@ export function registerTravelerRoutes(r: Router) {
           );
       }
     });
-    return ok(pageOf(summaries.map((s) => s.dto), q));
+    return ok(
+      pageOf(
+        summaries.map((s) => s.dto),
+        q,
+      ),
+    );
   });
 
   r.get('/destinations/slug/:slug', (ctx) => {
-    const d = ctx.db.destinations.find((x) => x.slug === ctx.params.slug && x.status === 'PUBLISHED');
+    const d = ctx.db.destinations.find(
+      (x) => x.slug === ctx.params.slug && x.status === 'PUBLISHED',
+    );
     if (!d) throw notFound('That destination is not available.');
     return ok(toDetail(ctx.db, d, ctx.optionalUserId()));
   });
-  r.get('/destinations/:id', (ctx) => ok(toDetail(ctx.db, publishedDest(ctx, ctx.params.id!), ctx.optionalUserId())));
-  r.get('/destinations/:id/attractions', (ctx) => ok(publishedDest(ctx, ctx.params.id!).attractions));
+  r.get('/destinations/:id', (ctx) =>
+    ok(toDetail(ctx.db, publishedDest(ctx, ctx.params.id!), ctx.optionalUserId())),
+  );
+  r.get('/destinations/:id/attractions', (ctx) =>
+    ok(publishedDest(ctx, ctx.params.id!).attractions),
+  );
   r.get('/destinations/:id/nearby', (ctx) => {
     const d = publishedDest(ctx, ctx.params.id!);
     if (d.latitude == null || d.longitude == null) return ok([]);
     const uid = ctx.optionalUserId();
     const here = { lat: d.latitude, lng: d.longitude };
     const items = ctx.db.destinations
-      .filter((x) => x.status === 'PUBLISHED' && x.id !== d.id && x.latitude != null && x.longitude != null)
+      .filter(
+        (x) =>
+          x.status === 'PUBLISHED' && x.id !== d.id && x.latitude != null && x.longitude != null,
+      )
       .map((x) => toSummary(ctx.db, x, uid, here))
       .sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0))
       .slice(0, 5);
@@ -639,7 +715,9 @@ export function registerTravelerRoutes(r: Router) {
     const items = ctx.db.favorites
       .filter((f) => f.userId === uid)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((f) => ctx.db.destinations.find((d) => d.id === f.destinationId && d.status === 'PUBLISHED'))
+      .map((f) =>
+        ctx.db.destinations.find((d) => d.id === f.destinationId && d.status === 'PUBLISHED'),
+      )
       .filter((d): d is DestinationRow => !!d)
       .map((d) => toSummary(ctx.db, d, uid));
     return ok(pageOf(items, ctx.query));
@@ -668,7 +746,8 @@ export function registerTravelerRoutes(r: Router) {
       .filter(
         (x) =>
           x.destinationId === d.id &&
-          (x.status === 'PUBLISHED' || (x.userId === uid && (x.status === 'PENDING' || x.status === 'HIDDEN'))),
+          (x.status === 'PUBLISHED' ||
+            (x.userId === uid && (x.status === 'PENDING' || x.status === 'HIDDEN'))),
       )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .map((x) => toReview(ctx.db, x, uid));
@@ -678,11 +757,19 @@ export function registerTravelerRoutes(r: Router) {
     const uid = ctx.userId();
     const user = ctx.db.users.find((u) => u.id === uid)!;
     if (!user.emailVerifiedAt) {
-      throw new HttpError(403, ErrorCode.EMAIL_NOT_VERIFIED, 'Verify your email to write a review.');
+      throw new HttpError(
+        403,
+        ErrorCode.EMAIL_NOT_VERIFIED,
+        'Verify your email to write a review.',
+      );
     }
     const d = publishedDest(ctx, ctx.params.id!);
     const b = parse(createReviewSchema, ctx.body);
-    if (ctx.db.reviews.some((x) => x.userId === uid && x.destinationId === d.id && x.status !== 'REMOVED')) {
+    if (
+      ctx.db.reviews.some(
+        (x) => x.userId === uid && x.destinationId === d.id && x.status !== 'REMOVED',
+      )
+    ) {
       throw conflict(
         ErrorCode.REVIEW_ALREADY_EXISTS,
         'You already reviewed this place. You can edit your review instead.',
@@ -706,7 +793,9 @@ export function registerTravelerRoutes(r: Router) {
   });
   const ownReview = (ctx: Ctx) => {
     const uid = ctx.userId();
-    const rv = ctx.db.reviews.find((x) => x.id === ctx.params.id && x.userId === uid && x.status !== 'REMOVED');
+    const rv = ctx.db.reviews.find(
+      (x) => x.id === ctx.params.id && x.userId === uid && x.status !== 'REMOVED',
+    );
     if (!rv) throw notFound('We could not find that review.');
     return rv;
   };
@@ -758,8 +847,15 @@ export function registerTravelerRoutes(r: Router) {
   };
   r.get('/trips', (ctx) => {
     const uid = ctx.userId();
-    const rows = ctx.db.trips.filter((t) => t.userId === uid).sort((a, b) => a.startDate.localeCompare(b.startDate));
-    return ok(pageOf(rows.map((t) => toTrip(ctx.db, t)), ctx.query));
+    const rows = ctx.db.trips
+      .filter((t) => t.userId === uid)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    return ok(
+      pageOf(
+        rows.map((t) => toTrip(ctx.db, t)),
+        ctx.query,
+      ),
+    );
   });
   r.post('/trips', (ctx) => {
     const uid = ctx.userId();
@@ -827,14 +923,19 @@ export function registerTravelerRoutes(r: Router) {
     const b = parse(createTripItemSchema, ctx.body);
     const items = ctx.db.tripItems.filter((i) => i.tripId === t.id);
     if (items.length >= LIMITS.ITEMS_PER_TRIP) {
-      throw unprocessable(ErrorCode.TRIP_LIMIT_REACHED, `A trip can hold up to ${LIMITS.ITEMS_PER_TRIP} places.`);
+      throw unprocessable(
+        ErrorCode.TRIP_LIMIT_REACHED,
+        `A trip can hold up to ${LIMITS.ITEMS_PER_TRIP} places.`,
+      );
     }
     const d = ctx.db.destinations.find((x) => x.id === b.destinationId && x.status === 'PUBLISHED');
     if (!d) throw notFound('That destination is not available.');
     if (b.visitDate && (b.visitDate < t.startDate || b.visitDate > t.endDate)) {
-      throw unprocessable(ErrorCode.TRIP_ITEM_OUT_OF_RANGE, 'The visit date must fall within your trip dates.', [
-        { field: 'visitDate', issue: 'Outside trip dates' },
-      ]);
+      throw unprocessable(
+        ErrorCode.TRIP_ITEM_OUT_OF_RANGE,
+        'The visit date must fall within your trip dates.',
+        [{ field: 'visitDate', issue: 'Outside trip dates' }],
+      );
     }
     const row: TripItemRow = {
       id: uuid(),
@@ -893,11 +994,18 @@ export function registerTravelerRoutes(r: Router) {
       ]);
     }
     if (b.visitDate && (b.visitDate < t.startDate || b.visitDate > t.endDate)) {
-      throw unprocessable(ErrorCode.TRIP_ITEM_OUT_OF_RANGE, 'The visit date must fall within your trip dates.', [
-        { field: 'visitDate', issue: 'Outside trip dates' },
-      ]);
+      throw unprocessable(
+        ErrorCode.TRIP_ITEM_OUT_OF_RANGE,
+        'The visit date must fall within your trip dates.',
+        [{ field: 'visitDate', issue: 'Outside trip dates' }],
+      );
     }
-    Object.assign(item, { visitDate, startTime, endTime, ...(b.notes !== undefined && { notes: b.notes || null }) });
+    Object.assign(item, {
+      visitDate,
+      startTime,
+      endTime,
+      ...(b.notes !== undefined && { notes: b.notes || null }),
+    });
     return ok(toTripItem(ctx.db, item, t, ctx.userId()));
   });
   r.delete('/trips/:id/items/:itemId', (ctx) => {
@@ -931,7 +1039,9 @@ export function registerTravelerRoutes(r: Router) {
     if (q.type) rows = rows.filter((s) => s.type === q.type);
     if (q.region) {
       rows = rows.filter(
-        (s) => ctx.db.providers.find((p) => p.id === s.providerId)!.region.toLowerCase() === q.region!.toLowerCase(),
+        (s) =>
+          ctx.db.providers.find((p) => p.id === s.providerId)!.region.toLowerCase() ===
+          q.region!.toLowerCase(),
       );
     }
     if (q.priceBand) rows = rows.filter((s) => priceBandOf(s.priceFromEtb) === q.priceBand);
@@ -949,20 +1059,36 @@ export function registerTravelerRoutes(r: Router) {
       );
     }
     rows.sort((a, b) => a.name.localeCompare(b.name));
-    return ok(pageOf(rows.map((s) => toServiceSummary(ctx.db, s)), q));
+    return ok(
+      pageOf(
+        rows.map((s) => toServiceSummary(ctx.db, s)),
+        q,
+      ),
+    );
   });
-  r.get('/services/:id', (ctx) => ok(toServiceDetail(ctx.db, publishedService(ctx, ctx.params.id!))));
+  r.get('/services/:id', (ctx) =>
+    ok(toServiceDetail(ctx.db, publishedService(ctx, ctx.params.id!))),
+  );
 
   r.post('/bookings', (ctx) => {
     const uid = ctx.userId();
     const key = ctx.header('idempotency-key');
-    if (!key) throw new HttpError(400, ErrorCode.IDEMPOTENCY_KEY_REQUIRED, 'Missing Idempotency-Key header.');
+    if (!key)
+      throw new HttpError(
+        400,
+        ErrorCode.IDEMPOTENCY_KEY_REQUIRED,
+        'Missing Idempotency-Key header.',
+      );
     const replay = ctx.db.bookings.find((b) => b.userId === uid && b.idempotencyKey === key);
     if (replay) return ok(toBooking(replay));
 
     const user = ctx.db.users.find((u) => u.id === uid)!;
     if (!user.emailVerifiedAt) {
-      throw new HttpError(403, ErrorCode.EMAIL_NOT_VERIFIED, 'Verify your email to send a booking request.');
+      throw new HttpError(
+        403,
+        ErrorCode.EMAIL_NOT_VERIFIED,
+        'Verify your email to send a booking request.',
+      );
     }
     const b = parse(createBookingSchema, ctx.body);
     const svc = publishedService(ctx, b.serviceId);
@@ -973,12 +1099,16 @@ export function registerTravelerRoutes(r: Router) {
       unprocessable(ErrorCode.VALIDATION_FAILED, issue, [{ field, issue }]);
     if (b.startDate < today) throw fieldErr('startDate', 'Start date cannot be in the past.');
     if (b.startDate > addMonths(today, LIMITS.BOOKING_LEAD_MONTHS_MAX)) {
-      throw fieldErr('startDate', `Requests can be made up to ${LIMITS.BOOKING_LEAD_MONTHS_MAX} months ahead.`);
+      throw fieldErr(
+        'startDate',
+        `Requests can be made up to ${LIMITS.BOOKING_LEAD_MONTHS_MAX} months ahead.`,
+      );
     }
     if (svc.type === 'HOTEL' && (!b.endDate || b.endDate <= b.startDate)) {
       throw fieldErr('endDate', 'Choose a check-out date after check-in.');
     }
-    if (b.guestCount > svc.maxGuests) throw fieldErr('guestCount', `This service takes up to ${svc.maxGuests} guests.`);
+    if (b.guestCount > svc.maxGuests)
+      throw fieldErr('guestCount', `This service takes up to ${svc.maxGuests} guests.`);
     if (b.tripId && !ctx.db.trips.some((t) => t.id === b.tripId && t.userId === uid)) {
       throw notFound('We could not find that trip.');
     }
@@ -1028,7 +1158,9 @@ export function registerTravelerRoutes(r: Router) {
       status: 'PENDING',
       idempotencyKey: key,
       version: 1,
-      expiresAt: new Date(ctx.now.getTime() + LIMITS.BOOKING_PENDING_EXPIRY_DAYS * 86_400_000).toISOString(),
+      expiresAt: new Date(
+        ctx.now.getTime() + LIMITS.BOOKING_PENDING_EXPIRY_DAYS * 86_400_000,
+      ).toISOString(),
       createdAt: nowIso,
       decidedAt: null,
       history: [
@@ -1093,11 +1225,14 @@ export function registerTravelerRoutes(r: Router) {
     return ok(pageOf(rows.map(toNotification), ctx.query));
   });
   r.get('/notifications/unread-count', (ctx) =>
-    ok({ count: ctx.db.notifications.filter((n) => n.userId === ctx.userId() && !n.readAt).length }),
+    ok({
+      count: ctx.db.notifications.filter((n) => n.userId === ctx.userId() && !n.readAt).length,
+    }),
   );
   r.post('/notifications/read-all', (ctx) => {
     const uid = ctx.userId();
-    for (const n of ctx.db.notifications) if (n.userId === uid && !n.readAt) n.readAt = ctx.now.toISOString();
+    for (const n of ctx.db.notifications)
+      if (n.userId === uid && !n.readAt) n.readAt = ctx.now.toISOString();
     return noContent();
   });
   r.patch('/notifications/:id/read', (ctx) => {

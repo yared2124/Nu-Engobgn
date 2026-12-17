@@ -154,7 +154,10 @@ export function applyAdminBookingDecision(
 }
 
 /** Escapes and serializes rows to RFC-4180 CSV. */
-export function toCsv(headers: string[], rows: (string | number | boolean | null | undefined)[][]): string {
+export function toCsv(
+  headers: string[],
+  rows: (string | number | boolean | null | undefined)[][],
+): string {
   const escape = (val: string | number | boolean | null | undefined) => {
     const str = val === null || val === undefined ? '' : String(val);
     if (/[",\n\r]/.test(str)) {
@@ -169,4 +172,3 @@ export function formatEtb(value: number | null): string {
   if (value === null) return 'On request';
   return `ETB ${value.toLocaleString('en-US')}`;
 }
-

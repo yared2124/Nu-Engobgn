@@ -35,7 +35,11 @@ describe('design system components', () => {
   it('shows distinct offline and empty states (SRS 12.3)', async () => {
     const { rerender } = await wrap(<StateView kind="offline" />);
     expect(screen.getByText('You are offline')).toBeTruthy();
-    await rerender(<ThemeProvider><StateView kind="empty" /></ThemeProvider>);
+    await rerender(
+      <ThemeProvider>
+        <StateView kind="empty" />
+      </ThemeProvider>,
+    );
     expect(screen.getByText('Nothing here yet')).toBeTruthy();
     expect(screen.queryByText('You are offline')).toBeNull();
   });

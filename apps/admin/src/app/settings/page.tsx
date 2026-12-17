@@ -1,7 +1,18 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Bell, Check, Eye, EyeOff, KeyRound, RefreshCw, RotateCcw, Save, Sliders, User } from 'lucide-react';
+import {
+  Bell,
+  Check,
+  Eye,
+  EyeOff,
+  KeyRound,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Sliders,
+  User,
+} from 'lucide-react';
 import { RoleBadge } from '@/components/StatusBadge';
 import { useAdminStore } from '@/data/adminStore';
 
@@ -76,8 +87,12 @@ export default function SettingsPage() {
 
   // 3. Editable Operational SLA state
   const [slaAlertHours, setSlaAlertHours] = useState(String(operationalSettings.slaAlertHours));
-  const [pendingExpiryDays, setPendingExpiryDays] = useState(String(operationalSettings.pendingExpiryDays));
-  const [rejectionReasonMin, setRejectionReasonMin] = useState(String(operationalSettings.rejectionReasonMin));
+  const [pendingExpiryDays, setPendingExpiryDays] = useState(
+    String(operationalSettings.pendingExpiryDays),
+  );
+  const [rejectionReasonMin, setRejectionReasonMin] = useState(
+    String(operationalSettings.rejectionReasonMin),
+  );
   const [bookingLeadMonthsMax, setBookingLeadMonthsMax] = useState(
     String(operationalSettings.bookingLeadMonthsMax),
   );
@@ -510,7 +525,8 @@ export default function SettingsPage() {
               <div>
                 <h2 className="text-sm font-bold text-ink">Nu Engobgn Workspace</h2>
                 <p className="mt-0.5 text-xs text-muted">
-                  Restore initial Ethiopian destinations, providers, bookings, reviews, and audit logs.
+                  Restore initial Ethiopian destinations, providers, bookings, reviews, and audit
+                  logs.
                 </p>
               </div>
             </div>

@@ -4,7 +4,8 @@ import { recomputeDestinationRatings } from './adminLogic';
 const now = new Date('2026-12-01T10:00:00.000Z');
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000).toISOString();
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
-const daysFromNow = (d: number) => new Date(now.getTime() + d * 86_400_000).toISOString().slice(0, 10);
+const daysFromNow = (d: number) =>
+  new Date(now.getTime() + d * 86_400_000).toISOString().slice(0, 10);
 
 const img = (seed: string, n: number, caption: string, isCover = false) => ({
   id: `img-${seed}-${n}`,
@@ -19,7 +20,8 @@ export function buildAdminSeed(): AdminStoreState {
       id: 'd1000000-0000-4000-8000-000000000001',
       slug: 'lalibela-rock-hewn-churches',
       name: 'Rock-Hewn Churches of Lalibela',
-      summary: 'Medieval monolithic churches carved down into volcanic rock, still used for worship.',
+      summary:
+        'Medieval monolithic churches carved down into volcanic rock, still used for worship.',
       description:
         'Lalibela is known for its group of eleven churches carved from solid rock, connected by trenches and tunnels. Pilgrims arrive year-round, with major celebrations around Genna and Timkat.',
       region: 'Amhara',
@@ -48,7 +50,8 @@ export function buildAdminSeed(): AdminStoreState {
       id: 'd1000000-0000-4000-8000-000000000002',
       slug: 'fasil-ghebbi-gondar',
       name: 'Fasil Ghebbi, Gondar',
-      summary: 'A walled royal enclosure of 17th-century castles often called the Camelot of Africa.',
+      summary:
+        'A walled royal enclosure of 17th-century castles often called the Camelot of Africa.',
       description:
         'Former residence of Ethiopian emperors in Gondar, featuring Fasilides Castle, a chancellery, stables, and nearby Debre Berhan Selassie Church.',
       region: 'Amhara',
@@ -113,10 +116,7 @@ export function buildAdminSeed(): AdminStoreState {
       longitude: 37.3907,
       status: 'PUBLISHED',
       categories: ['Lakes', 'Nature', 'Religious'],
-      images: [
-        img('tana', 1, 'Blue Nile Falls', true),
-        img('tana', 2, 'Zege Peninsula monastery'),
-      ],
+      images: [img('tana', 1, 'Blue Nile Falls', true), img('tana', 2, 'Zege Peninsula monastery')],
       bestSeason: 'September to November for falls; dry season for boats',
       entryFeeNote: 'Boat charter and monastery fees paid separately.',
       openingHoursNote: 'Monasteries open 08:00–17:00.',
@@ -141,10 +141,7 @@ export function buildAdminSeed(): AdminStoreState {
       longitude: 38.7192,
       status: 'PUBLISHED',
       categories: ['Historical', 'Cultural', 'Religious'],
-      images: [
-        img('axum', 1, 'Northern Stelae Park', true),
-        img('axum', 2, 'King Ezana stele'),
-      ],
+      images: [img('axum', 1, 'Northern Stelae Park', true), img('axum', 2, 'King Ezana stele')],
       bestSeason: 'October to March',
       entryFeeNote: 'Combined archaeological ticket available at main gate.',
       openingHoursNote: 'Daily 08:00–17:00 (museum closes 12:30–13:30).',
@@ -197,10 +194,7 @@ export function buildAdminSeed(): AdminStoreState {
       longitude: 39.7867,
       status: 'PUBLISHED',
       categories: ['Nature', 'National parks'],
-      images: [
-        img('bale', 1, 'Sanetti Plateau', true),
-        img('bale', 2, 'Harenna Forest canopy'),
-      ],
+      images: [img('bale', 1, 'Sanetti Plateau', true), img('bale', 2, 'Harenna Forest canopy')],
       bestSeason: 'November to March',
       entryFeeNote: 'Park entrance and vehicle fees paid at Dinsho HQ.',
       openingHoursNote: 'Daily 07:00–18:00.',
@@ -287,7 +281,8 @@ export function buildAdminSeed(): AdminStoreState {
           providerId: 'b1000000-0000-4000-8000-000000000001',
           type: 'HOTEL',
           name: 'Rock Church Lodge, Lalibela',
-          description: 'Terrace rooms with breakfast included, 10 minutes on foot from Bete Giyorgis.',
+          description:
+            'Terrace rooms with breakfast included, 10 minutes on foot from Bete Giyorgis.',
           priceFromEtb: 3200,
           priceToEtb: 5200,
           maxGuests: 4,
@@ -655,7 +650,8 @@ export function buildAdminSeed(): AdminStoreState {
       contactName: 'Dawit Bekele',
       contactPhone: '+251911234567',
       userNote: null,
-      adminNote: 'Guide confirmed. Meet at Debark office at 08:00; payment arranged directly with guide.',
+      adminNote:
+        'Guide confirmed. Meet at Debark office at 08:00; payment arranged directly with guide.',
       adminNoteVisibleToUser: true,
       status: 'CONFIRMED',
       expiresAt: daysFromNow(3),
@@ -842,7 +838,8 @@ export function buildAdminSeed(): AdminStoreState {
       authorName: 'Hanna Tesfaye',
       authorEmail: 'hanna.t@example.et',
       rating: 5,
-      comment: 'Unforgettable architecture. Arrive before 07:00 for peaceful light and hire an official guide.',
+      comment:
+        'Unforgettable architecture. Arrive before 07:00 for peaceful light and hire an official guide.',
       status: 'PUBLISHED',
       moderationReason: null,
       reports: [],
@@ -858,7 +855,8 @@ export function buildAdminSeed(): AdminStoreState {
       authorName: 'Daniel Mekonnen',
       authorEmail: 'daniel.m@example.et',
       rating: 5,
-      comment: 'Steep climbs around Imet Gogo, but seeing geladas up close made the whole trek worthwhile.',
+      comment:
+        'Steep climbs around Imet Gogo, but seeing geladas up close made the whole trek worthwhile.',
       status: 'PUBLISHED',
       moderationReason: null,
       reports: [],
@@ -874,7 +872,8 @@ export function buildAdminSeed(): AdminStoreState {
       authorName: 'Sara Kebede',
       authorEmail: 'sara.k@example.et',
       rating: 4,
-      comment: 'Great history across the compound. Signage inside the smaller pavilions could be clearer.',
+      comment:
+        'Great history across the compound. Signage inside the smaller pavilions could be clearer.',
       status: 'PENDING',
       moderationReason: null,
       reports: [],
@@ -890,7 +889,8 @@ export function buildAdminSeed(): AdminStoreState {
       authorName: 'Dawit Bekele',
       authorEmail: 'dawit.b@example.et',
       rating: 5,
-      comment: 'Peaceful morning boat crossing to Ura Kidane Mehret. Confirm boat fees at the pier.',
+      comment:
+        'Peaceful morning boat crossing to Ura Kidane Mehret. Confirm boat fees at the pier.',
       status: 'PENDING',
       moderationReason: null,
       reports: [],
@@ -1109,4 +1109,3 @@ export function buildAdminSeed(): AdminStoreState {
     auditLogs,
   };
 }
-

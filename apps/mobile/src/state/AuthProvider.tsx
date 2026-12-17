@@ -58,7 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [toGuest]);
 
   const finishAuth = useCallback((u: UserDto) => {
-    queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'categories' && q.queryKey[0] !== 'regions' && q.queryKey[0] !== 'services' });
+    queryClient.removeQueries({
+      predicate: (q) =>
+        q.queryKey[0] !== 'categories' &&
+        q.queryKey[0] !== 'regions' &&
+        q.queryKey[0] !== 'services',
+    });
     setUserState(u);
     setStatus('authed');
     return u;

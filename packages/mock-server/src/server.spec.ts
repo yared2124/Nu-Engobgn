@@ -34,8 +34,17 @@ describe('shared mock server (live web ↔ mobile sync + file uploads)', () => {
     expect(readUploadedImage(app.uploadsDir, uploaded.filename)?.contentType).toBe('image/png');
 
     // Find draft Sof Omar Caves in Admin state
-    const state1 = app.handle({ method: 'GET', path: '/api/v1/admin/state', origin: 'http://localhost:3000' })
-      .body as { destinations: Array<{ id: string; slug: string; images: Array<{ id: string; url: string; caption: string; isCover: boolean }> }> };
+    const state1 = app.handle({
+      method: 'GET',
+      path: '/api/v1/admin/state',
+      origin: 'http://localhost:3000',
+    }).body as {
+      destinations: Array<{
+        id: string;
+        slug: string;
+        images: Array<{ id: string; url: string; caption: string; isCover: boolean }>;
+      }>;
+    };
     const sof = state1.destinations.find((d) => d.slug === 'sof-omar-caves')!;
     expect(sof).toBeTruthy();
 
@@ -74,7 +83,8 @@ describe('shared mock server (live web ↔ mobile sync + file uploads)', () => {
       origin: 'http://192.168.1.50:3000',
     });
     expect(mobileList.status).toBe(200);
-    const items = (mobileList.body as { items: Array<{ slug: string; coverImageUrl: string }> }).items;
+    const items = (mobileList.body as { items: Array<{ slug: string; coverImageUrl: string }> })
+      .items;
     const mobileSof = items.find((d) => d.slug === 'sof-omar-caves');
     expect(mobileSof).toBeTruthy();
     expect(mobileSof!.coverImageUrl).toBe(`http://192.168.1.50:3000/uploads/${uploaded.filename}`);
@@ -115,7 +125,11 @@ describe('shared mock server (live web ↔ mobile sync + file uploads)', () => {
     const decide = app.handle({
       method: 'POST',
       path: `/api/v1/admin/bookings/${bookingId}/decide`,
-      body: { toStatus: 'CONFIRMED', adminNote: 'Room reserved at lakeside wing.', shareWithUser: true },
+      body: {
+        toStatus: 'CONFIRMED',
+        adminNote: 'Room reserved at lakeside wing.',
+        shareWithUser: true,
+      },
     });
     expect(decide.status).toBe(200);
 
@@ -127,7 +141,9 @@ describe('shared mock server (live web ↔ mobile sync + file uploads)', () => {
     });
     expect(mobileBooking.status).toBe(200);
     expect((mobileBooking.body as { status: string; adminNote: string }).status).toBe('CONFIRMED');
-    expect((mobileBooking.body as { adminNote: string }).adminNote).toBe('Room reserved at lakeside wing.');
+    expect((mobileBooking.body as { adminNote: string }).adminNote).toBe(
+      'Room reserved at lakeside wing.',
+    );
 
     // Mobile writes a review on destination 10 (Lake Langano)
     const createReview = app.handle({

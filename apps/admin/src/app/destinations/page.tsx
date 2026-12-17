@@ -30,14 +30,13 @@ const STATUS_OPTIONS: ('ALL' | ContentStatus)[] = [
 ];
 
 export default function DestinationsPage() {
-  const { state, saveDestination, setDestinationStatus, verifyDestinationToday, uploadImage } = useAdminStore();
+  const { state, saveDestination, setDestinationStatus, verifyDestinationToday, uploadImage } =
+    useAdminStore();
   const [regionFilter, setRegionFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | ContentStatus>('ALL');
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(
-    state.destinations[0]?.id ?? null,
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(state.destinations[0]?.id ?? null);
   const [editing, setEditing] = useState<AdminDestination | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -299,7 +298,9 @@ export default function DestinationsPage() {
                         <td className="px-4 py-3.5 align-middle">
                           <div className="flex items-center gap-3">
                             <img
-                              src={d.images[0]?.url ?? 'https://picsum.photos/seed/placeholder/120/90'}
+                              src={
+                                d.images[0]?.url ?? 'https://picsum.photos/seed/placeholder/120/90'
+                              }
                               alt={d.name}
                               className="h-10 w-14 shrink-0 rounded-lg border border-line object-cover"
                             />
@@ -324,7 +325,9 @@ export default function DestinationsPage() {
                           {d.lastVerifiedAt ? (
                             d.lastVerifiedAt
                           ) : (
-                            <span className="font-sans font-medium text-accent-700">Unverified</span>
+                            <span className="font-sans font-medium text-accent-700">
+                              Unverified
+                            </span>
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
@@ -546,7 +549,9 @@ export default function DestinationsPage() {
               <label className="font-semibold text-ink">Opening Hours Note</label>
               <input
                 value={editing.openingHoursNote ?? ''}
-                onChange={(e) => setEditing({ ...editing, openingHoursNote: e.target.value || null })}
+                onChange={(e) =>
+                  setEditing({ ...editing, openingHoursNote: e.target.value || null })
+                }
                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
               />
             </div>
@@ -628,7 +633,10 @@ export default function DestinationsPage() {
                           onClick={() =>
                             setEditing({
                               ...editing,
-                              images: editing.images.map((x) => ({ ...x, isCover: x.id === im.id })),
+                              images: editing.images.map((x) => ({
+                                ...x,
+                                isCover: x.id === im.id,
+                              })),
                             })
                           }
                           className={`inline-flex items-center gap-1 text-[10px] font-semibold ${
@@ -679,4 +687,3 @@ export default function DestinationsPage() {
     </div>
   );
 }
-

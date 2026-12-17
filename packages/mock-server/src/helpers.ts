@@ -7,7 +7,14 @@ import {
   type BookingStatus,
 } from '@nu/shared';
 import type { z } from 'zod';
-import type { AuditLogRow, BookingRow, NotificationRow, SessionRow, SharedDb, UserRow } from './types';
+import type {
+  AuditLogRow,
+  BookingRow,
+  NotificationRow,
+  SessionRow,
+  SharedDb,
+  UserRow,
+} from './types';
 
 export const MOCK_VERIFICATION_CODE = '123456';
 export const ACCESS_TTL_MS = 15 * 60 * 1000;
@@ -71,7 +78,10 @@ export function normalizeText(s: string): string {
 
 function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
-  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [
+    i,
+    ...Array<number>(b.length).fill(0),
+  ]);
   for (let j = 1; j <= b.length; j++) dp[0]![j] = j;
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
@@ -82,7 +92,10 @@ function levenshtein(a: string, b: string): number {
   return dp[a.length]![b.length]!;
 }
 
-export function searchScore(haystackParts: { text: string; weight: number }[], query: string): number {
+export function searchScore(
+  haystackParts: { text: string; weight: number }[],
+  query: string,
+): number {
   const tokens = normalizeText(query).split(' ').filter(Boolean);
   if (tokens.length === 0) return 1;
   let total = 0;
@@ -97,7 +110,10 @@ export function searchScore(haystackParts: { text: string; weight: number }[], q
       const maxDist = token.length > 6 ? 2 : token.length > 3 ? 1 : 0;
       if (maxDist === 0) continue;
       for (const word of text.split(' ')) {
-        if (Math.abs(word.length - token.length) <= maxDist && levenshtein(word, token) <= maxDist) {
+        if (
+          Math.abs(word.length - token.length) <= maxDist &&
+          levenshtein(word, token) <= maxDist
+        ) {
           best = Math.max(best, part.weight * 2);
         }
       }
@@ -119,7 +135,8 @@ export class HttpError extends Error {
   }
 }
 
-export const notFound = (message = 'We could not find that.') => new HttpError(404, ErrorCode.NOT_FOUND, message);
+export const notFound = (message = 'We could not find that.') =>
+  new HttpError(404, ErrorCode.NOT_FOUND, message);
 export const forbidden = (message = 'You do not have permission to do that.') =>
   new HttpError(403, ErrorCode.FORBIDDEN, message);
 export const unauthenticated = (message = 'Please log in to continue.') =>
@@ -127,8 +144,11 @@ export const unauthenticated = (message = 'Please log in to continue.') =>
 export const conflict = (code: ErrorCode, message: string) => new HttpError(409, code, message);
 export const invalid = (message: string, details?: { field?: string; issue: string }[]) =>
   new HttpError(400, ErrorCode.VALIDATION_FAILED, message, details);
-export const unprocessable = (code: ErrorCode, message: string, details?: { field?: string; issue: string }[]) =>
-  new HttpError(422, code, message, details);
+export const unprocessable = (
+  code: ErrorCode,
+  message: string,
+  details?: { field?: string; issue: string }[],
+) => new HttpError(422, code, message, details);
 
 export function parse<T extends z.ZodTypeAny>(schema: T, data: unknown): z.infer<T> {
   const r = schema.safeParse(data ?? {});
@@ -198,11 +218,21 @@ export function currentAdminOf(db: SharedDb, headerAdminId?: string): UserRow {
   );
 }
 
-export function rateLimit(db: SharedDb, now: Date, key: string, limit: number, windowMs: number): void {
+export function rateLimit(
+  db: SharedDb,
+  now: Date,
+  key: string,
+  limit: number,
+  windowMs: number,
+): void {
   const t = now.getTime();
   const hits = (db.rateHits[key] ?? []).filter((x) => t - x < windowMs);
   if (hits.length >= limit) {
-    throw new HttpError(429, ErrorCode.RATE_LIMITED, 'Too many attempts. Please wait a moment and try again.');
+    throw new HttpError(
+      429,
+      ErrorCode.RATE_LIMITED,
+      'Too many attempts. Please wait a moment and try again.',
+    );
   }
   hits.push(t);
   db.rateHits[key] = hits;
@@ -239,14 +269,18 @@ export function issueSession(
   };
   db.sessions.push(session);
   user.lastLoginAt = now.toISOString();
-  return { accessToken: accessTokenFor(user.id, now), refreshToken: `mock_rt.${session.id}.${session.nonce}` };
+  return {
+    accessToken: accessTokenFor(user.id, now),
+    refreshToken: `mock_rt.${session.id}.${session.nonce}`,
+  };
 }
 
 export function verifyAccess(db: SharedDb, token: string | undefined, now: Date): string {
   if (!token) throw unauthenticated();
   const parts = token.split('.');
   if (parts.length !== 3 || parts[0] !== 'mock_at') throw unauthenticated();
-  if (Number(parts[2]) < now.getTime()) throw new HttpError(401, ErrorCode.TOKEN_EXPIRED, 'Your session expired.');
+  if (Number(parts[2]) < now.getTime())
+    throw new HttpError(401, ErrorCode.TOKEN_EXPIRED, 'Your session expired.');
   const user = db.users.find((u) => u.id === parts[1]);
   if (!user || user.status === 'DELETED' || user.status === 'SUSPENDED') throw unauthenticated();
   return user.id;
@@ -272,7 +306,11 @@ export function rotate(
   const user = db.users.find((u) => u.id === session.userId);
   if (!user || user.status === 'DELETED' || user.status === 'SUSPENDED') throw unauthenticated();
   session.nonce = randomToken();
-  return { user, accessToken: accessTokenFor(user.id, now), refreshToken: `mock_rt.${session.id}.${session.nonce}` };
+  return {
+    user,
+    accessToken: accessTokenFor(user.id, now),
+    refreshToken: `mock_rt.${session.id}.${session.nonce}`,
+  };
 }
 
 const BOOKING_COPY: Record<BookingStatus, (name: string) => [string, string]> = {
@@ -303,7 +341,10 @@ export function applyBookingTransition(
   opts: { reason?: string | null; adminNote?: string | null; noteVisible?: boolean } = {},
 ): void {
   if (!canTransition(booking.status, to, actor)) {
-    throw conflict(ErrorCode.BOOKING_INVALID_TRANSITION, 'This request can no longer be changed that way.');
+    throw conflict(
+      ErrorCode.BOOKING_INVALID_TRANSITION,
+      'This request can no longer be changed that way.',
+    );
   }
   const from = booking.status;
   booking.status = to;

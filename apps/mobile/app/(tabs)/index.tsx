@@ -1,7 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, FlatList, Pressable, ScrollView, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  FlatList,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import {
   Banner,
   Chip,
@@ -21,9 +29,17 @@ import { useTheme, useThemePreference, type ColorTokens } from '../../src/theme'
 
 function categoryIcon(slug: string): IconName {
   const s = slug.toLowerCase();
-  if (s.includes('nature') || s.includes('mountain') || s.includes('park') || s.includes('trek')) return 'leaf-outline';
-  if (s.includes('water') || s.includes('lake') || s.includes('beach') || s.includes('fall')) return 'water-outline';
-  if (s.includes('histor') || s.includes('heritage') || s.includes('church') || s.includes('castle')) return 'business-outline';
+  if (s.includes('nature') || s.includes('mountain') || s.includes('park') || s.includes('trek'))
+    return 'leaf-outline';
+  if (s.includes('water') || s.includes('lake') || s.includes('beach') || s.includes('fall'))
+    return 'water-outline';
+  if (
+    s.includes('histor') ||
+    s.includes('heritage') ||
+    s.includes('church') ||
+    s.includes('castle')
+  )
+    return 'business-outline';
   if (s.includes('cultur') || s.includes('food') || s.includes('coffee')) return 'cafe-outline';
   if (s.includes('wild') || s.includes('safari')) return 'paw-outline';
   return 'compass-outline';
@@ -145,7 +161,11 @@ export default function Home() {
 
   const categories = useCategories();
   const featured = useDestinations({ sort: 'rating', limit: 6 });
-  const nearby = useDestinations({ sort: 'newest', category: activeCategory ?? undefined, limit: 6 });
+  const nearby = useDestinations({
+    sort: 'newest',
+    category: activeCategory ?? undefined,
+    limit: 6,
+  });
   const refreshing = featured.isRefetching || nearby.isRefetching;
 
   const firstName = status === 'authed' && user ? user.name.trim().split(/\s+/)[0] : null;
@@ -177,8 +197,22 @@ export default function Home() {
     tintBg: string;
     iconColor: keyof ColorTokens;
   }[] = [
-    { type: 'HOTEL', label: 'Hotels', caption: 'Curated stays', icon: 'bed-outline', tintBg: t.colors.primarySoft, iconColor: 'primary' },
-    { type: 'TOUR_GUIDE', label: 'Guides', caption: 'Local experts', icon: 'person-outline', tintBg: t.colors.accentSoft, iconColor: 'accentText' },
+    {
+      type: 'HOTEL',
+      label: 'Hotels',
+      caption: 'Curated stays',
+      icon: 'bed-outline',
+      tintBg: t.colors.primarySoft,
+      iconColor: 'primary',
+    },
+    {
+      type: 'TOUR_GUIDE',
+      label: 'Guides',
+      caption: 'Local experts',
+      icon: 'person-outline',
+      tintBg: t.colors.accentSoft,
+      iconColor: 'accentText',
+    },
     {
       type: 'TOUR_PACKAGE',
       label: 'Tours',
@@ -198,7 +232,9 @@ export default function Home() {
       refreshing={refreshing}
       contentStyle={{ gap: t.spacing.xl - 4 }}
       header={
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open profile"
@@ -209,7 +245,13 @@ export default function Home() {
               <RemoteImage
                 uri={user.imageUrl}
                 alt={user.name}
-                style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: t.colors.surface }}
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 23,
+                  borderWidth: 2,
+                  borderColor: t.colors.surface,
+                }}
               />
             ) : (
               <View
@@ -244,7 +286,9 @@ export default function Home() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              accessibilityLabel={
+                t.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+              }
               onPress={toggleMode}
               style={({ pressed }) => [
                 {
@@ -260,7 +304,11 @@ export default function Home() {
                 t.mode === 'light' ? t.elevation.subtle : null,
               ]}
             >
-              <Icon name={t.mode === 'dark' ? 'sunny-outline' : 'moon-outline'} size={20} color="text" />
+              <Icon
+                name={t.mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+                size={20}
+                color="text"
+              />
             </Pressable>
             <HeaderBell />
           </View>

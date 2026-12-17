@@ -58,13 +58,22 @@ export function createMockServer(opts: MockServerOptions) {
 
   const errorResponse = (e: HttpError): MockResponse => ({
     status: e.status,
-    body: { error: { code: e.code, message: e.message, ...(e.details && { details: e.details }), requestId: `mock-${Math.random().toString(36).slice(2, 10)}` } },
+    body: {
+      error: {
+        code: e.code,
+        message: e.message,
+        ...(e.details && { details: e.details }),
+        requestId: `mock-${Math.random().toString(36).slice(2, 10)}`,
+      },
+    },
   });
 
   async function handle(req: MockRequest): Promise<MockResponse> {
     const database = await ensure();
     const now = clock();
-    const headers = Object.fromEntries(Object.entries(req.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+    const headers = Object.fromEntries(
+      Object.entries(req.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]),
+    );
     let response: MockResponse;
     try {
       sweep(database, now); // simulates the scheduled jobs
@@ -72,9 +81,15 @@ export function createMockServer(opts: MockServerOptions) {
       if (!matched) throw notFound('That endpoint does not exist.');
       const token = bearer(headers.authorization);
       const query: Record<string, string> = {};
-      for (const [k, v] of Object.entries(req.query ?? {})) if (v !== undefined && v !== null && v !== '') query[k] = String(v);
+      for (const [k, v] of Object.entries(req.query ?? {}))
+        if (v !== undefined && v !== null && v !== '') query[k] = String(v);
       const ctx: Ctx = {
-        req, params: matched.params, query, body: req.body, db: database, now,
+        req,
+        params: matched.params,
+        query,
+        body: req.body,
+        db: database,
+        now,
         userId: () => verifyAccess(database, token, now),
         optionalUserId: () => (token ? verifyAccess(database, token, now) : null),
         header: (name) => headers[name.toLowerCase()],
@@ -85,7 +100,9 @@ export function createMockServer(opts: MockServerOptions) {
       if (e instanceof HttpError) response = errorResponse(e);
       else {
         console.error('[mock-server] unexpected error', e);
-        response = errorResponse(new HttpError(500, ErrorCode.INTERNAL_ERROR, 'Something went wrong. Please try again.'));
+        response = errorResponse(
+          new HttpError(500, ErrorCode.INTERNAL_ERROR, 'Something went wrong. Please try again.'),
+        );
       }
     }
     await opts.storage.save(JSON.stringify(database));

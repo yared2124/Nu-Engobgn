@@ -1,6 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { Alert, FlatList, Linking, Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  Linking,
+  Platform,
+  Pressable,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorMessage } from '../../src/api/client';
 import {
@@ -73,7 +81,9 @@ function HeroGallery({
           data={images}
           keyExtractor={(i) => i.url}
           onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-          renderItem={({ item }) => <RemoteImage uri={item.url} alt={item.alt} style={{ width, height: 396 }} />}
+          renderItem={({ item }) => (
+            <RemoteImage uri={item.url} alt={item.alt} style={{ width, height: 396 }} />
+          )}
         />
       )}
 
@@ -108,7 +118,11 @@ function HeroGallery({
                   backgroundColor: t.colors.heroBg,
                 }}
               >
-                <RemoteImage uri={img.url} alt={img.alt} style={{ width: '100%', height: '100%' }} />
+                <RemoteImage
+                  uri={img.url}
+                  alt={img.alt}
+                  style={{ width: '100%', height: '100%' }}
+                />
               </Pressable>
             );
           })}
@@ -157,13 +171,21 @@ function HeroGallery({
         {locationText ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="location-outline" size={15} color="heroText" />
-            <Text variant="caption" numberOfLines={1} style={{ color: t.colors.onMedia, opacity: 0.92 }}>
+            <Text
+              variant="caption"
+              numberOfLines={1}
+              style={{ color: t.colors.onMedia, opacity: 0.92 }}
+            >
               {locationText}
             </Text>
           </View>
         ) : null}
         {highlightNote ? (
-          <Text variant="subheading" numberOfLines={1} style={{ color: t.colors.onMedia, marginTop: 2 }}>
+          <Text
+            variant="subheading"
+            numberOfLines={1}
+            style={{ color: t.colors.onMedia, marginTop: 2 }}
+          >
             {highlightNote}
           </Text>
         ) : null}
@@ -192,7 +214,12 @@ function MetricTile({ icon, value, label }: { icon: IconName; value: string; lab
         <Text variant="label" numberOfLines={1} style={{ fontSize: 13, lineHeight: 17 }}>
           {value}
         </Text>
-        <Text variant="caption" color="textMuted" numberOfLines={1} style={{ fontSize: 11, lineHeight: 15 }}>
+        <Text
+          variant="caption"
+          color="textMuted"
+          numberOfLines={1}
+          style={{ fontSize: 11, lineHeight: 15 }}
+        >
           {label}
         </Text>
       </View>
@@ -232,12 +259,16 @@ export default function DestinationScreen() {
         onConfirm: () => void downloads.remove(id),
       });
     }
-    if (!online) return Alert.alert('You are offline', 'Connect to the internet to download this guide.');
+    if (!online)
+      return Alert.alert('You are offline', 'Connect to the internet to download this guide.');
     setBusy(true);
     try {
       await downloads.download(id);
     } catch (e) {
-      Alert.alert(e instanceof StorageFullError ? 'Storage is full' : 'Could not download', errorMessage(e, (e as Error).message));
+      Alert.alert(
+        e instanceof StorageFullError ? 'Storage is full' : 'Could not download',
+        errorMessage(e, (e as Error).message),
+      );
     } finally {
       setBusy(false);
     }
@@ -323,7 +354,11 @@ export default function DestinationScreen() {
                 transform: [{ scale: pressed ? 0.94 : 1 }],
               })}
             >
-              <Icon name={saved ? 'cloud-done-outline' : 'cloud-download-outline'} size={20} color="heroText" />
+              <Icon
+                name={saved ? 'cloud-done-outline' : 'cloud-download-outline'}
+                size={20}
+                color="heroText"
+              />
             </Pressable>
           ) : null}
         </View>
@@ -409,7 +444,14 @@ export default function DestinationScreen() {
               ) : null}
 
               {/* Sheet Header + Floating Save Pill */}
-              <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: t.spacing.md }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: t.spacing.md,
+                }}
+              >
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text variant="heading" style={{ fontSize: 19, lineHeight: 25 }}>
                     {d.name}
@@ -442,8 +484,18 @@ export default function DestinationScreen() {
                     t.mode === 'light' ? t.elevation.subtle : null,
                   ]}
                 >
-                  <Icon name={d.isFavorite ? 'heart' : 'heart-outline'} size={17} color={d.isFavorite ? 'accent' : 'textMuted'} />
-                  <Text variant="label" style={{ fontSize: 12, color: d.isFavorite ? t.colors.accentText : t.colors.text }}>
+                  <Icon
+                    name={d.isFavorite ? 'heart' : 'heart-outline'}
+                    size={17}
+                    color={d.isFavorite ? 'accent' : 'textMuted'}
+                  />
+                  <Text
+                    variant="label"
+                    style={{
+                      fontSize: 12,
+                      color: d.isFavorite ? t.colors.accentText : t.colors.text,
+                    }}
+                  >
                     {d.isFavorite ? 'Saved' : 'Save'}
                   </Text>
                 </Pressable>
@@ -453,7 +505,12 @@ export default function DestinationScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="See reviews"
-                onPress={() => router.push({ pathname: '/reviews/all', params: { destinationId: id, name: d.name } })}
+                onPress={() =>
+                  router.push({
+                    pathname: '/reviews/all',
+                    params: { destinationId: id, name: d.name },
+                  })
+                }
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -465,7 +522,12 @@ export default function DestinationScreen() {
                         height: 28,
                         borderRadius: 14,
                         marginLeft: idx === 0 ? 0 : -8,
-                        backgroundColor: idx === 0 ? t.colors.primary : idx === 1 ? t.colors.heroBg : t.colors.primarySoft,
+                        backgroundColor:
+                          idx === 0
+                            ? t.colors.primary
+                            : idx === 1
+                              ? t.colors.heroBg
+                              : t.colors.primarySoft,
                         borderWidth: 2,
                         borderColor: t.colors.surface,
                         alignItems: 'center',
@@ -491,7 +553,12 @@ export default function DestinationScreen() {
                   <Text variant="label" style={{ fontSize: 13 }}>
                     {d.avgRating > 0 ? d.avgRating.toFixed(1) : 'New'}
                   </Text>
-                  <Text variant="caption" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  <Text
+                    variant="caption"
+                    color="textMuted"
+                    numberOfLines={1}
+                    style={{ flexShrink: 1 }}
+                  >
                     | Trusted by {d.reviewCount > 0 ? `${d.reviewCount} Explorers` : 'Nu Engobgn'}
                   </Text>
                 </View>
@@ -526,7 +593,11 @@ export default function DestinationScreen() {
                     />
                     <MetricTile
                       icon="time-outline"
-                      value={d.openingHoursNote ? d.openingHoursNote.split(/[,.(]/)[0]!.trim() : 'Open Daily'}
+                      value={
+                        d.openingHoursNote
+                          ? d.openingHoursNote.split(/[,.(]/)[0]!.trim()
+                          : 'Open Daily'
+                      }
                       label="Hours"
                     />
                   </View>
@@ -576,7 +647,10 @@ export default function DestinationScreen() {
 
                   {(nearby.data ?? []).length > 0 ? (
                     <View style={{ gap: t.spacing.md }}>
-                      <SectionHeader title="Nearby places" subtitle="More destinations in the area" />
+                      <SectionHeader
+                        title="Nearby places"
+                        subtitle="More destinations in the area"
+                      />
                       {nearby.data!.slice(0, 3).map((n) => (
                         <DestinationCard key={n.id} d={n} />
                       ))}
@@ -594,10 +668,19 @@ export default function DestinationScreen() {
                     <InfoRow icon="sunny-outline" label="Best season" value={d.bestSeason} />
                     <InfoRow icon="ticket-outline" label="Entry fee" value={d.entryFeeNote} />
                     <InfoRow icon="time-outline" label="Opening hours" value={d.openingHoursNote} />
-                    <InfoRow icon="accessibility-outline" label="Accessibility" value={d.accessibilityNote} />
-                    <InfoRow icon="alert-circle-outline" label="Good to know" value={d.advisoryNote} />
+                    <InfoRow
+                      icon="accessibility-outline"
+                      label="Accessibility"
+                      value={d.accessibilityNote}
+                    />
+                    <InfoRow
+                      icon="alert-circle-outline"
+                      label="Good to know"
+                      value={d.advisoryNote}
+                    />
                     <Text variant="caption" color="textMuted">
-                      Last verified: {formatDate(d.lastVerifiedAt) || 'not yet verified'}. Hours, fees and conditions can change. Confirm locally before you travel.
+                      Last verified: {formatDate(d.lastVerifiedAt) || 'not yet verified'}. Hours,
+                      fees and conditions can change. Confirm locally before you travel.
                     </Text>
                   </Card>
 
@@ -629,7 +712,11 @@ export default function DestinationScreen() {
                 <View style={{ gap: t.spacing.lg }}>
                   {d.latitude != null && d.longitude != null ? (
                     <View style={{ gap: t.spacing.sm }}>
-                      <SectionHeader title="Location" actionLabel="Open in Maps" onAction={openInMaps} />
+                      <SectionHeader
+                        title="Location"
+                        actionLabel="Open in Maps"
+                        onAction={openInMaps}
+                      />
                       <View
                         style={{
                           borderRadius: t.radius.lg,
@@ -640,7 +727,14 @@ export default function DestinationScreen() {
                       >
                         <DestinationMap
                           single
-                          points={[{ id: d.id, title: d.name, latitude: d.latitude, longitude: d.longitude }]}
+                          points={[
+                            {
+                              id: d.id,
+                              title: d.name,
+                              latitude: d.latitude,
+                              longitude: d.longitude,
+                            },
+                          ]}
                           style={{ height: 196 }}
                         />
                       </View>
@@ -651,16 +745,38 @@ export default function DestinationScreen() {
                     <SectionHeader
                       title="Reviews"
                       actionLabel={d.reviewCount > 3 ? 'See all' : undefined}
-                      onAction={() => router.push({ pathname: '/reviews/all', params: { destinationId: id, name: d.name } })}
+                      onAction={() =>
+                        router.push({
+                          pathname: '/reviews/all',
+                          params: { destinationId: id, name: d.name },
+                        })
+                      }
                     />
                     {mine ? (
-                      <Card style={{ gap: 8, borderColor: t.colors.primary, borderWidth: 1.5, backgroundColor: t.colors.background }}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Card
+                        style={{
+                          gap: 8,
+                          borderColor: t.colors.primary,
+                          borderWidth: 1.5,
+                          backgroundColor: t.colors.background,
+                        }}
+                      >
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
+                        >
                           <Text variant="label" color="primary">
                             Your review
                           </Text>
                           <Text variant="caption" color="textMuted">
-                            {mine.status === 'PENDING' ? 'Waiting for moderation' : mine.status === 'HIDDEN' ? 'Hidden' : 'Published'}
+                            {mine.status === 'PENDING'
+                              ? 'Waiting for moderation'
+                              : mine.status === 'HIDDEN'
+                                ? 'Hidden'
+                                : 'Published'}
                           </Text>
                         </View>
                         <RatingStars value={mine.rating} />
@@ -673,7 +789,13 @@ export default function DestinationScreen() {
                             onPress={() =>
                               router.push({
                                 pathname: '/reviews/new',
-                                params: { destinationId: id, name: d.name, reviewId: mine.id, rating: String(mine.rating), comment: mine.comment ?? '' },
+                                params: {
+                                  destinationId: id,
+                                  name: d.name,
+                                  reviewId: mine.id,
+                                  rating: String(mine.rating),
+                                  comment: mine.comment ?? '',
+                                },
                               })
                             }
                           />
@@ -687,7 +809,10 @@ export default function DestinationScreen() {
                                 confirmLabel: 'Delete',
                                 destructive: true,
                                 onConfirm: () =>
-                                  deleteReview.mutate(mine.id, { onError: (e) => Alert.alert('Could not delete', errorMessage(e)) }),
+                                  deleteReview.mutate(mine.id, {
+                                    onError: (e) =>
+                                      Alert.alert('Could not delete', errorMessage(e)),
+                                  }),
                               })
                             }
                           />
@@ -699,17 +824,24 @@ export default function DestinationScreen() {
                         variant="secondary"
                         onPress={() =>
                           requireAuth({ verified: true, returnTo: `/destination/${id}` }) &&
-                          router.push({ pathname: '/reviews/new', params: { destinationId: id, name: d.name } })
+                          router.push({
+                            pathname: '/reviews/new',
+                            params: { destinationId: id, name: d.name },
+                          })
                         }
                         leading={<Icon name="create-outline" size={20} color="primary" />}
                       />
                     )}
                     {publicReviews.length === 0 && !mine ? (
-                      <Text color="textMuted">No reviews yet. Be the first to share your visit.</Text>
+                      <Text color="textMuted">
+                        No reviews yet. Be the first to share your visit.
+                      </Text>
                     ) : null}
                     {publicReviews.map((r) => (
                       <Card key={r.id} style={{ gap: 8, backgroundColor: t.colors.background }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+                        <View
+                          style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}
+                        >
                           <View
                             style={{
                               width: 36,

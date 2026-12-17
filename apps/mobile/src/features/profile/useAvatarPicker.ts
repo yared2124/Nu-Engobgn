@@ -6,9 +6,16 @@ import { api } from '../../api/endpoints';
 import { useAuth } from '../../state/AuthProvider';
 import { validateAvatarAsset } from './avatarValidation';
 
-export { inferImageMime, validateAvatarAsset, type AvatarValidationResult } from './avatarValidation';
+export {
+  inferImageMime,
+  validateAvatarAsset,
+  type AvatarValidationResult,
+} from './avatarValidation';
 
-async function resolveFileSize(uri: string, reportedSize?: number | null): Promise<number | undefined> {
+async function resolveFileSize(
+  uri: string,
+  reportedSize?: number | null,
+): Promise<number | undefined> {
   if (typeof reportedSize === 'number' && reportedSize > 0) return reportedSize;
   try {
     const res = await fetch(uri);

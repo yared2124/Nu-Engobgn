@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 import { api, type DestinationQuery } from '../api/endpoints';
 import { isOfflineError } from '../api/client';
 import { keys } from '../lib/keys';
@@ -6,20 +12,28 @@ import { useAuth } from '../state/AuthProvider';
 import type { DestinationDetail, DestinationSummary, Page } from '../types/api';
 import { getGuide } from './offline/offlineStore';
 
-export const useCategories = () => useQuery({ queryKey: keys.categories, queryFn: api.catalog.categories, staleTime: 24 * 3600_000 });
-export const useRegions = () => useQuery({ queryKey: keys.regions, queryFn: api.catalog.regions, staleTime: 24 * 3600_000 });
+export const useCategories = () =>
+  useQuery({
+    queryKey: keys.categories,
+    queryFn: api.catalog.categories,
+    staleTime: 24 * 3600_000,
+  });
+export const useRegions = () =>
+  useQuery({ queryKey: keys.regions, queryFn: api.catalog.regions, staleTime: 24 * 3600_000 });
 
 export function useDestinations(params: Omit<DestinationQuery, 'cursor'>, enabled = true) {
   const { uid } = useAuth();
   return useInfiniteQuery({
     queryKey: keys.destinations(uid, params),
-    queryFn: ({ pageParam }) => api.catalog.destinations({ ...params, limit: params.limit ?? 20, cursor: pageParam }),
+    queryFn: ({ pageParam }) =>
+      api.catalog.destinations({ ...params, limit: params.limit ?? 20, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled,
   });
 }
-export const flatten = <T,>(d: InfiniteData<Page<T>> | undefined): T[] => d?.pages.flatMap((p) => p.items) ?? [];
+export const flatten = <T>(d: InfiniteData<Page<T>> | undefined): T[] =>
+  d?.pages.flatMap((p) => p.items) ?? [];
 
 /** Destination detail. When the server is unreachable, falls back to a downloaded guide (FR-OFF-02). */
 export function useDestination(id: string) {
@@ -60,15 +74,18 @@ export function useToggleFavorite() {
   const qc = useQueryClient();
   const { uid } = useAuth();
   return useMutation({
-    mutationFn: ({ id, makeFavorite }: { id: string; makeFavorite: boolean }) => (makeFavorite ? api.favorites.add(id) : api.favorites.remove(id)),
+    mutationFn: ({ id, makeFavorite }: { id: string; makeFavorite: boolean }) =>
+      makeFavorite ? api.favorites.add(id) : api.favorites.remove(id),
     onMutate: async ({ id, makeFavorite }) => {
       const snapshots = qc.getQueriesData({ queryKey: ['destinations', uid] });
-      const patch = (d: DestinationSummary) => (d.id === id ? { ...d, isFavorite: makeFavorite } : d);
+      const patch = (d: DestinationSummary) =>
+        d.id === id ? { ...d, isFavorite: makeFavorite } : d;
       qc.setQueriesData({ queryKey: ['destinations', uid] }, (data: unknown) => {
         if (!data) return data;
         if (Array.isArray(data)) return (data as DestinationSummary[]).map(patch);
         const inf = data as InfiniteData<Page<DestinationSummary>>;
-        if (inf.pages) return { ...inf, pages: inf.pages.map((p) => ({ ...p, items: p.items.map(patch) })) };
+        if (inf.pages)
+          return { ...inf, pages: inf.pages.map((p) => ({ ...p, items: p.items.map(patch) })) };
         const one = data as DestinationDetail;
         return one.id === id ? { ...one, isFavorite: makeFavorite } : data;
       });

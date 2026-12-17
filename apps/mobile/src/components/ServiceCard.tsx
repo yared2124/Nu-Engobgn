@@ -31,7 +31,11 @@ export function ServiceCard({ s }: { s: ServiceSummary }) {
       accessibilityLabel={`${s.name}, ${SERVICE_TYPE_LABEL[s.type]}`}
       style={{ padding: t.spacing.sm + 2, flexDirection: 'row', gap: t.spacing.md }}
     >
-      <RemoteImage uri={s.coverImageUrl} alt={s.name} style={{ width: 100, height: 108, borderRadius: t.radius.sm + 2 }} />
+      <RemoteImage
+        uri={s.coverImageUrl}
+        alt={s.name}
+        style={{ width: 100, height: 108, borderRadius: t.radius.sm + 2 }}
+      />
       <View style={{ flex: 1, justifyContent: 'space-between', gap: 4 }}>
         <View style={{ gap: 4 }}>
           <View
@@ -46,18 +50,41 @@ export function ServiceCard({ s }: { s: ServiceSummary }) {
               borderRadius: t.radius.full,
             }}
           >
-            <Icon name={TYPE_ICON[s.type]} size={12} color={s.type === 'HOTEL' ? 'primaryOnSoft' : s.type === 'TOUR_GUIDE' ? 'accentText' : t.mode === 'dark' ? 'highlight' : 'highlightText'} />
-            <Text variant="overline" style={{ color: badge.fg, fontSize: 10, lineHeight: 14, letterSpacing: 0.6 }}>
+            <Icon
+              name={TYPE_ICON[s.type]}
+              size={12}
+              color={
+                s.type === 'HOTEL'
+                  ? 'primaryOnSoft'
+                  : s.type === 'TOUR_GUIDE'
+                    ? 'accentText'
+                    : t.mode === 'dark'
+                      ? 'highlight'
+                      : 'highlightText'
+              }
+            />
+            <Text
+              variant="overline"
+              style={{ color: badge.fg, fontSize: 10, lineHeight: 14, letterSpacing: 0.6 }}
+            >
               {SERVICE_TYPE_LABEL[s.type]}
             </Text>
           </View>
-          <Text variant="subheading" numberOfLines={2}>{s.name}</Text>
+          <Text variant="subheading" numberOfLines={2}>
+            {s.name}
+          </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text variant="caption" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>{s.provider.name}</Text>
-            {s.provider.isVerified ? <Icon name="checkmark-circle" size={14} color="primary" /> : null}
+            <Text variant="caption" color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {s.provider.name}
+            </Text>
+            {s.provider.isVerified ? (
+              <Icon name="checkmark-circle" size={14} color="primary" />
+            ) : null}
           </View>
         </View>
-        <Text variant="label" color="primary">{formatPriceRange(s.priceFromEtb, s.priceToEtb)}</Text>
+        <Text variant="label" color="primary">
+          {formatPriceRange(s.priceFromEtb, s.priceToEtb)}
+        </Text>
       </View>
     </Card>
   );

@@ -11,7 +11,10 @@ export function normalize(s: string): string {
 
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
-  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [
+    i,
+    ...Array<number>(b.length).fill(0),
+  ]);
   for (let j = 1; j <= b.length; j++) dp[0]![j] = j;
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
@@ -23,7 +26,10 @@ export function levenshtein(a: string, b: string): number {
 }
 
 /** Score 0 = no match. Higher is better. Every query token must match something. */
-export function searchScore(haystackParts: { text: string; weight: number }[], query: string): number {
+export function searchScore(
+  haystackParts: { text: string; weight: number }[],
+  query: string,
+): number {
   const tokens = normalize(query).split(' ').filter(Boolean);
   if (tokens.length === 0) return 1;
   let total = 0;
@@ -38,7 +44,10 @@ export function searchScore(haystackParts: { text: string; weight: number }[], q
       const maxDist = token.length > 6 ? 2 : token.length > 3 ? 1 : 0;
       if (maxDist === 0) continue;
       for (const word of text.split(' ')) {
-        if (Math.abs(word.length - token.length) <= maxDist && levenshtein(word, token) <= maxDist) {
+        if (
+          Math.abs(word.length - token.length) <= maxDist &&
+          levenshtein(word, token) <= maxDist
+        ) {
           best = Math.max(best, part.weight * 2);
         }
       }

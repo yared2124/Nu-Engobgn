@@ -17,7 +17,11 @@ export function Text({ variant = 'body', color = 'text', style, ...rest }: TextP
     <RNText
       allowFontScaling
       maxFontSizeMultiplier={2} // supports up to 200% system font size (UX-04)
-      style={[t.typography[variant], { color: typeof resolved === 'string' ? resolved : t.colors.text }, style]}
+      style={[
+        t.typography[variant],
+        { color: typeof resolved === 'string' ? resolved : t.colors.text },
+        style,
+      ]}
       {...rest}
     />
   );

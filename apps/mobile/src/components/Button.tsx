@@ -14,15 +14,48 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   leading?: React.ReactNode;
 }
 
-export function Button({ label, variant = 'primary', loading, disabled, fullWidth = true, leading, onPress, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  variant = 'primary',
+  loading,
+  disabled,
+  fullWidth = true,
+  leading,
+  onPress,
+  ...rest
+}: ButtonProps) {
   const t = useTheme();
   const inactive = disabled || loading; // loading also blocks double submit (UX-01)
 
   const colorsByVariant = {
-    primary: { bg: t.colors.primary, pressed: t.colors.primaryPressed, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
-    secondary: { bg: t.colors.surface, pressed: t.colors.primarySoft, fg: t.colors.primary, border: t.colors.border, elevated: false },
-    ghost: { bg: 'transparent', pressed: t.colors.primarySoft, fg: t.colors.primary, border: 'transparent', elevated: false },
-    danger: { bg: t.colors.danger, pressed: t.colors.dangerText, fg: t.colors.textOnPrimary, border: 'transparent', elevated: true },
+    primary: {
+      bg: t.colors.primary,
+      pressed: t.colors.primaryPressed,
+      fg: t.colors.textOnPrimary,
+      border: 'transparent',
+      elevated: true,
+    },
+    secondary: {
+      bg: t.colors.surface,
+      pressed: t.colors.primarySoft,
+      fg: t.colors.primary,
+      border: t.colors.border,
+      elevated: false,
+    },
+    ghost: {
+      bg: 'transparent',
+      pressed: t.colors.primarySoft,
+      fg: t.colors.primary,
+      border: 'transparent',
+      elevated: false,
+    },
+    danger: {
+      bg: t.colors.danger,
+      pressed: t.colors.dangerText,
+      fg: t.colors.textOnPrimary,
+      border: 'transparent',
+      elevated: true,
+    },
   }[variant];
 
   return (

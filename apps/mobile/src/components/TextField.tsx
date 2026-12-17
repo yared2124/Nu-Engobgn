@@ -13,7 +13,16 @@ export interface TextFieldProps extends TextInputProps {
 }
 
 /** Labelled input with field-level error (UX-01). The label is always visible; the placeholder is only an example. */
-export function TextField({ label, error, hint, style, passwordToggle, secureTextEntry, multiline, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  style,
+  passwordToggle,
+  secureTextEntry,
+  multiline,
+  ...rest
+}: TextFieldProps) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -53,7 +62,15 @@ export function TextField({ label, error, hint, style, passwordToggle, secureTex
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
             onPress={() => setHidden((h) => !h)}
-            style={{ position: 'absolute', right: 4, top: 2, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              position: 'absolute',
+              right: 4,
+              top: 2,
+              width: 48,
+              height: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <Icon name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color="textMuted" />
           </Pressable>

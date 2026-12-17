@@ -38,16 +38,50 @@ export default function VerifyEmail() {
       Alert.alert('Could not send the code', errorMessage(e));
     }
   }
-  if (status === 'guest') return <Screen><Banner kind="warning" message="Log in first to verify your email." actionLabel="Log in" onAction={() => router.replace('/(auth)/login')} /></Screen>;
+  if (status === 'guest')
+    return (
+      <Screen>
+        <Banner
+          kind="warning"
+          message="Log in first to verify your email."
+          actionLabel="Log in"
+          onAction={() => router.replace('/(auth)/login')}
+        />
+      </Screen>
+    );
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">Verify your email</Text>
-      <Text color="textMuted">Enter the 6-digit code we sent to {user?.pendingEmail ?? user?.email}. You need a verified email to write reviews and send booking requests.</Text>
-      {USE_MOCK ? <Banner kind="info" title="Mock mode" message={`No email is sent. Use the code ${MOCK_VERIFICATION_CODE}.`} /> : null}
+      <Text variant="title" accessibilityRole="header">
+        Verify your email
+      </Text>
+      <Text color="textMuted">
+        Enter the 6-digit code we sent to {user?.pendingEmail ?? user?.email}. You need a verified
+        email to write reviews and send booking requests.
+      </Text>
+      {USE_MOCK ? (
+        <Banner
+          kind="info"
+          title="Mock mode"
+          message={`No email is sent. Use the code ${MOCK_VERIFICATION_CODE}.`}
+        />
+      ) : null}
       {error ? <Banner kind="danger" message={error} /> : null}
-      <TextField label="Verification code" value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" placeholder="123456" />
-      <Button label="Verify email" loading={busy} disabled={code.length !== 6} onPress={() => void verify()} />
+      <TextField
+        label="Verification code"
+        value={code}
+        onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+        keyboardType="number-pad"
+        maxLength={6}
+        autoComplete="one-time-code"
+        placeholder="123456"
+      />
+      <Button
+        label="Verify email"
+        loading={busy}
+        disabled={code.length !== 6}
+        onPress={() => void verify()}
+      />
       <Button label="Send a new code" variant="secondary" onPress={() => void resend()} />
       <Button label="Skip for now" variant="ghost" onPress={done} />
     </Screen>

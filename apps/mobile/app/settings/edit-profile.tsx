@@ -4,7 +4,16 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 import { ApiError, errorMessage } from '../../src/api/client';
 import { api } from '../../src/api/endpoints';
-import { Banner, Button, Card, Icon, RemoteImage, Screen, Text, TextField } from '../../src/components';
+import {
+  Banner,
+  Button,
+  Card,
+  Icon,
+  RemoteImage,
+  Screen,
+  Text,
+  TextField,
+} from '../../src/components';
 import { useAvatarPicker } from '../../src/features/profile/useAvatarPicker';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -22,7 +31,12 @@ export default function EditProfile() {
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
-  if (!user) return <Screen><Banner kind="warning" message="Log in to edit your profile." /></Screen>;
+  if (!user)
+    return (
+      <Screen>
+        <Banner kind="warning" message="Log in to edit your profile." />
+      </Screen>
+    );
 
   const initial = user.name.trim().charAt(0).toUpperCase() || 'U';
 
@@ -31,7 +45,8 @@ export default function EditProfile() {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = 'Enter your name';
     if (name.length > LIMITS.NAME_MAX) e.name = 'Name is too long';
-    if (phone.trim() && !phoneE164.safeParse(phone.trim()).success) e.phone = 'Use an Ethiopian number like +251911234567';
+    if (phone.trim() && !phoneE164.safeParse(phone.trim()).success)
+      e.phone = 'Use an Ethiopian number like +251911234567';
     if (Object.keys(e).length) return setErrors(e);
     setErrors({});
     setBusy(true);
@@ -75,7 +90,13 @@ export default function EditProfile() {
               <RemoteImage
                 uri={user.imageUrl}
                 alt={user.name}
-                style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2, borderColor: t.colors.primary }}
+                style={{
+                  width: 76,
+                  height: 76,
+                  borderRadius: 38,
+                  borderWidth: 2,
+                  borderColor: t.colors.primary,
+                }}
               />
             ) : (
               <View
@@ -110,7 +131,11 @@ export default function EditProfile() {
                 justifyContent: 'center',
               }}
             >
-              {uploading ? <ActivityIndicator size="small" color={t.colors.textOnPrimary} /> : <Icon name="camera" size={14} color="textOnPrimary" />}
+              {uploading ? (
+                <ActivityIndicator size="small" color={t.colors.textOnPrimary} />
+              ) : (
+                <Icon name="camera" size={14} color="textOnPrimary" />
+              )}
             </View>
           </Pressable>
 
@@ -119,7 +144,9 @@ export default function EditProfile() {
             <Text variant="caption" color="textMuted">
               JPG, PNG, or WebP · Max {Math.round(LIMITS.IMAGE_MAX_BYTES / (1024 * 1024))} MB
             </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, marginTop: 4 }}>
+            <View
+              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm, marginTop: 4 }}
+            >
               <Button
                 label={user.imageUrl ? 'Change photo' : 'Upload photo'}
                 variant="secondary"
@@ -141,15 +168,49 @@ export default function EditProfile() {
         </View>
       </Card>
 
-      <TextField label="Full name" value={name} onChangeText={setName} error={errors.name} autoComplete="name" />
-      <TextField label="Phone (optional)" value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" placeholder="+251911234567" hint="Used to prefill booking requests." />
+      <TextField
+        label="Full name"
+        value={name}
+        onChangeText={setName}
+        error={errors.name}
+        autoComplete="name"
+      />
+      <TextField
+        label="Phone (optional)"
+        value={phone}
+        onChangeText={setPhone}
+        error={errors.phone}
+        keyboardType="phone-pad"
+        placeholder="+251911234567"
+        hint="Used to prefill booking requests."
+      />
       <Button label="Save profile" loading={busy} onPress={() => void save()} />
       <Card style={{ gap: 12 }}>
         <Text variant="heading">Change email</Text>
-        <Text color="textMuted">Current: {user.email}. We will send a code to the new address; it takes effect after you verify it.</Text>
-        <TextField label="New email" value={newEmail} onChangeText={setNewEmail} autoCapitalize="none" keyboardType="email-address" />
-        <TextField label="Your password" value={password} onChangeText={setPassword} passwordToggle />
-        <Button label="Send verification code" variant="secondary" loading={emailBusy} disabled={!newEmail || !password} onPress={() => void changeEmail()} />
+        <Text color="textMuted">
+          Current: {user.email}. We will send a code to the new address; it takes effect after you
+          verify it.
+        </Text>
+        <TextField
+          label="New email"
+          value={newEmail}
+          onChangeText={setNewEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TextField
+          label="Your password"
+          value={password}
+          onChangeText={setPassword}
+          passwordToggle
+        />
+        <Button
+          label="Send verification code"
+          variant="secondary"
+          loading={emailBusy}
+          disabled={!newEmail || !password}
+          onPress={() => void changeEmail()}
+        />
       </Card>
     </Screen>
   );

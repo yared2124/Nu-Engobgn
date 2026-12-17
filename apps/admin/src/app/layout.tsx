@@ -26,7 +26,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${playfair.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${playfair.variable}`}
+      suppressHydrationWarning
+    >
       <body className="font-sans">
         <AdminProvider>
           <AdminShell>{children}</AdminShell>

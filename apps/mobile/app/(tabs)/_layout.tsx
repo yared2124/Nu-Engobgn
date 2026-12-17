@@ -139,7 +139,9 @@ function FloatingGlassTabBar({ state, descriptors, emitter, navigateToTab, inset
                 width: 46,
                 height: 46,
                 borderRadius: 23,
-                backgroundColor: pressed ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.12)',
+                backgroundColor: pressed
+                  ? 'rgba(255, 255, 255, 0.22)'
+                  : 'rgba(255, 255, 255, 0.12)',
                 borderWidth: 1,
                 borderColor: 'rgba(255, 255, 255, 0.16)',
                 alignItems: 'center',

@@ -9,7 +9,8 @@ export function useTrips() {
   const { status } = useAuth();
   return useQuery({ queryKey: keys.trips, queryFn: api.trips.list, enabled: status === 'authed' });
 }
-export const useTrip = (id: string) => useQuery({ queryKey: keys.trip(id), queryFn: () => api.trips.get(id) });
+export const useTrip = (id: string) =>
+  useQuery({ queryKey: keys.trip(id), queryFn: () => api.trips.get(id) });
 
 function useRefreshTrips() {
   const qc = useQueryClient();
@@ -20,11 +21,18 @@ function useRefreshTrips() {
 }
 export function useCreateTrip() {
   const refresh = useRefreshTrips();
-  return useMutation({ mutationFn: (b: CreateTripInput) => api.trips.create(b), onSuccess: refresh });
+  return useMutation({
+    mutationFn: (b: CreateTripInput) => api.trips.create(b),
+    onSuccess: refresh,
+  });
 }
 export function useUpdateTrip(id: string) {
   const refresh = useRefreshTrips();
-  return useMutation({ mutationFn: (b: Partial<CreateTripInput> & { status?: TripDto['status'] }) => api.trips.update(id, b), onSuccess: refresh });
+  return useMutation({
+    mutationFn: (b: Partial<CreateTripInput> & { status?: TripDto['status'] }) =>
+      api.trips.update(id, b),
+    onSuccess: refresh,
+  });
 }
 export function useDeleteTrip() {
   const qc = useQueryClient();
@@ -49,7 +57,16 @@ export function useAddTripItem(tripId: string) {
 export function useUpdateTripItem(tripId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ itemId, ...b }: { itemId: string; visitDate?: string | null; startTime?: string | null; endTime?: string | null; notes?: string | null }) => api.trips.updateItem(tripId, itemId, b),
+    mutationFn: ({
+      itemId,
+      ...b
+    }: {
+      itemId: string;
+      visitDate?: string | null;
+      startTime?: string | null;
+      endTime?: string | null;
+      notes?: string | null;
+    }) => api.trips.updateItem(tripId, itemId, b),
     onSuccess: () => void qc.invalidateQueries({ queryKey: keys.trip(tripId) }),
   });
 }
@@ -65,5 +82,8 @@ export function useRemoveTripItem(tripId: string) {
 }
 export function useReorderTrip(tripId: string) {
   const refresh = useRefreshTrips();
-  return useMutation({ mutationFn: (ids: string[]) => api.trips.reorder(tripId, ids), onSuccess: refresh });
+  return useMutation({
+    mutationFn: (ids: string[]) => api.trips.reorder(tripId, ids),
+    onSuccess: refresh,
+  });
 }

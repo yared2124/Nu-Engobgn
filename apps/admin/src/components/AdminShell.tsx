@@ -74,8 +74,15 @@ const THEME_STORAGE_KEY = 'nu-admin-theme';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, currentAdmin, operationalSettings, authenticated, switchAdmin, loginAdmin, logoutAdmin } =
-    useAdminStore();
+  const {
+    state,
+    currentAdmin,
+    operationalSettings,
+    authenticated,
+    switchAdmin,
+    loginAdmin,
+    logoutAdmin,
+  } = useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -129,10 +136,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     [state.reviews],
   );
 
-  const adminUsers = useMemo(
-    () => state.users.filter((u) => u.role !== 'TOURIST'),
-    [state.users],
-  );
+  const adminUsers = useMemo(() => state.users.filter((u) => u.role !== 'TOURIST'), [state.users]);
 
   const searchResults = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
@@ -149,7 +153,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         b.userName.toLowerCase().includes(q) ||
         b.serviceName.toLowerCase().includes(q)
       ) {
-        items.push({ title: `${b.code} • ${b.serviceName}`, subtitle: `Booking • ${b.userName}`, href: '/bookings' });
+        items.push({
+          title: `${b.code} • ${b.serviceName}`,
+          subtitle: `Booking • ${b.userName}`,
+          href: '/bookings',
+        });
       }
     }
     for (const p of state.providers) {
@@ -291,7 +299,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                const active =
+                  item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
                 const Icon = item.icon;
                 const badge =
                   item.badgeKey === 'bookings'
@@ -312,7 +321,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <Icon className={`h-[17px] w-[17px] ${active ? 'text-white' : 'text-hint'}`} />
+                      <Icon
+                        className={`h-[17px] w-[17px] ${active ? 'text-white' : 'text-hint'}`}
+                      />
                       {item.label}
                     </span>
                     {badge > 0 && (
@@ -394,7 +405,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div className="fixed inset-0 bg-ink/40 backdrop-blur-[1px]" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="fixed inset-0 bg-ink/40 backdrop-blur-[1px]"
+            onClick={() => setSidebarOpen(false)}
+          />
           <div className="relative z-50 w-[260px] max-w-[82vw]">{navContent}</div>
         </div>
       )}
@@ -595,7 +609,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 pb-8 pt-2 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 pb-8 pt-2 lg:px-8">
+          {children}
+        </main>
       </div>
 
       {/* Quick Search Modal */}

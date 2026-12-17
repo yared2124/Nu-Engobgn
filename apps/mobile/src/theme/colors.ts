@@ -115,7 +115,10 @@ export interface ColorTokens {
   link: string;
   overlay: string;
   focusRing: string;
-  status: Record<'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'COMPLETED', { bg: string; fg: string }>;
+  status: Record<
+    'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'COMPLETED',
+    { bg: string; fg: string }
+  >;
 }
 
 export const lightColors: ColorTokens = {

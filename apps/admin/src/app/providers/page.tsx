@@ -94,7 +94,9 @@ export default function ProvidersPage() {
                 type="button"
                 onClick={() => setTypeTab(t.key)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active ? 'bg-brand-500 text-white shadow-sm' : 'text-muted hover:bg-subtle hover:text-ink'
+                  active
+                    ? 'bg-brand-500 text-white shadow-sm'
+                    : 'text-muted hover:bg-subtle hover:text-ink'
                 }`}
               >
                 {t.label}
@@ -221,7 +223,9 @@ export default function ProvidersPage() {
         {inspecting && (
           <div className="space-y-3 text-xs">
             {inspecting.services.length === 0 ? (
-              <p className="py-6 text-center text-muted">No services listed under this provider yet.</p>
+              <p className="py-6 text-center text-muted">
+                No services listed under this provider yet.
+              </p>
             ) : (
               inspecting.services.map((svc) => (
                 <div key={svc.id} className="rounded-xl border border-line bg-canvas p-4">
@@ -363,4 +367,3 @@ export default function ProvidersPage() {
     </div>
   );
 }
-

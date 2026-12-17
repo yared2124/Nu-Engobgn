@@ -18,15 +18,27 @@ export function useNotifications() {
 /** Polls while signed in so the bell badge updates after an admin decision. */
 export function useUnreadCount() {
   const { status } = useAuth();
-  return useQuery({ queryKey: keys.unread, queryFn: api.notifications.unreadCount, enabled: status === 'authed', refetchInterval: 20_000, select: (d) => d.count });
+  return useQuery({
+    queryKey: keys.unread,
+    queryFn: api.notifications.unreadCount,
+    enabled: status === 'authed',
+    refetchInterval: 20_000,
+    select: (d) => d.count,
+  });
 }
 export function useMarkRead() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: (id: string) => api.notifications.markRead(id), onSuccess: () => void qc.invalidateQueries({ queryKey: keys.notifications }) });
+  return useMutation({
+    mutationFn: (id: string) => api.notifications.markRead(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: keys.notifications }),
+  });
 }
 export function useMarkAllRead() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: api.notifications.markAllRead, onSuccess: () => void qc.invalidateQueries({ queryKey: keys.notifications }) });
+  return useMutation({
+    mutationFn: api.notifications.markAllRead,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: keys.notifications }),
+  });
 }
 
 /**
@@ -40,7 +52,10 @@ export async function enablePushNotifications(): Promise<boolean> {
     const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
     if (!granted || !Device.isDevice) return granted;
     const { data } = await Notifications.getExpoPushTokenAsync();
-    await api.users.addDeviceToken({ token: data, platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID' });
+    await api.users.addDeviceToken({
+      token: data,
+      platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID',
+    });
     return true;
   } catch {
     return false; // missing projectId in Expo Go, or offline: the in-app list still works

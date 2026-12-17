@@ -18,7 +18,8 @@ export default function ResetPassword() {
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
-    if (password.length < LIMITS.PASSWORD_MIN) return setErrors({ newPassword: `Use at least ${LIMITS.PASSWORD_MIN} characters.` });
+    if (password.length < LIMITS.PASSWORD_MIN)
+      return setErrors({ newPassword: `Use at least ${LIMITS.PASSWORD_MIN} characters.` });
     setErrors({});
     setBusy(true);
     setError(null);
@@ -35,13 +36,39 @@ export default function ResetPassword() {
   }
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">Choose a new password</Text>
-      <Text color="textMuted">Enter the code we sent to {email || 'your email'} and a new password. You will be logged out on other devices.</Text>
-      {USE_MOCK ? <Banner kind="info" title="Mock mode" message={`Use the code ${MOCK_VERIFICATION_CODE}.`} /> : null}
+      <Text variant="title" accessibilityRole="header">
+        Choose a new password
+      </Text>
+      <Text color="textMuted">
+        Enter the code we sent to {email || 'your email'} and a new password. You will be logged out
+        on other devices.
+      </Text>
+      {USE_MOCK ? (
+        <Banner kind="info" title="Mock mode" message={`Use the code ${MOCK_VERIFICATION_CODE}.`} />
+      ) : null}
       {error ? <Banner kind="danger" message={error} /> : null}
-      <TextField label="Reset code" value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" error={errors.code} maxLength={6} />
-      <TextField label="New password" value={password} onChangeText={setPassword} passwordToggle error={errors.newPassword} hint={`At least ${LIMITS.PASSWORD_MIN} characters.`} />
-      <Button label="Update password" loading={busy} disabled={code.length !== 6 || !password} onPress={() => void submit()} />
+      <TextField
+        label="Reset code"
+        value={code}
+        onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+        keyboardType="number-pad"
+        error={errors.code}
+        maxLength={6}
+      />
+      <TextField
+        label="New password"
+        value={password}
+        onChangeText={setPassword}
+        passwordToggle
+        error={errors.newPassword}
+        hint={`At least ${LIMITS.PASSWORD_MIN} characters.`}
+      />
+      <Button
+        label="Update password"
+        loading={busy}
+        disabled={code.length !== 6 || !password}
+        onPress={() => void submit()}
+      />
     </Screen>
   );
 }

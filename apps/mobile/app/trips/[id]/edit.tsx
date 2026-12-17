@@ -15,8 +15,23 @@ export default function EditTrip() {
       <QueryBoundary query={q}>
         {q.data ? (
           <>
-            <Banner kind="info" message="If you shorten the trip, places outside the new dates are kept and flagged so you can move them." />
-            <TripForm initial={{ title: q.data.title, description: q.data.description ?? '', startDate: q.data.startDate, endDate: q.data.endDate }} submitLabel="Save changes" onSubmit={async (v) => { await update.mutateAsync(v); router.back(); }} />
+            <Banner
+              kind="info"
+              message="If you shorten the trip, places outside the new dates are kept and flagged so you can move them."
+            />
+            <TripForm
+              initial={{
+                title: q.data.title,
+                description: q.data.description ?? '',
+                startDate: q.data.startDate,
+                endDate: q.data.endDate,
+              }}
+              submitLabel="Save changes"
+              onSubmit={async (v) => {
+                await update.mutateAsync(v);
+                router.back();
+              }}
+            />
           </>
         ) : null}
       </QueryBoundary>

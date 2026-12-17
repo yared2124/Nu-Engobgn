@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { MintBackdrop } from './MintBackdrop';
@@ -40,7 +49,11 @@ export function Screen({
   const t = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const pad = padded
-    ? { padding: t.screenPadding, ...(header ? { paddingTop: t.spacing.sm } : null), gap: t.spacing.lg }
+    ? {
+        padding: t.screenPadding,
+        ...(header ? { paddingTop: t.spacing.sm } : null),
+        gap: t.spacing.lg,
+      }
     : { gap: t.spacing.lg };
   const bottomPad = tabBarSpace ? 116 : t.spacing.xxxl;
 
@@ -69,7 +82,10 @@ export function Screen({
         </View>
       ) : null}
       <OfflineBanner />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         {scroll ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"
@@ -77,12 +93,22 @@ export function Screen({
             onScroll={handleScroll}
             scrollEventThrottle={header ? 16 : undefined}
             contentContainerStyle={[pad, { paddingBottom: bottomPad }, contentStyle]}
-            refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.colors.primary} /> : undefined}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={!!refreshing}
+                  onRefresh={onRefresh}
+                  tintColor={t.colors.primary}
+                />
+              ) : undefined
+            }
           >
             {children}
           </ScrollView>
         ) : (
-          <View style={[{ flex: 1 }, padded && { padding: t.screenPadding }, contentStyle]}>{children}</View>
+          <View style={[{ flex: 1 }, padded && { padding: t.screenPadding }, contentStyle]}>
+            {children}
+          </View>
         )}
         {footer ? (
           <View

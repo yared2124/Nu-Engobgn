@@ -34,9 +34,18 @@ const mockTransport: Transport = {
       throw new NetworkError();
     }
     await wait(MOCK_LATENCY_MS);
-    const res = await mockServer.handle({ method: req.method, path: req.path, query: req.query, body: req.body, headers: req.headers });
+    const res = await mockServer.handle({
+      method: req.method,
+      path: req.path,
+      query: req.query,
+      body: req.body,
+      headers: req.headers,
+    });
     // Round-trip through JSON so screens can never mutate the mock database by accident.
-    return { status: res.status, body: res.body == null ? null : JSON.parse(JSON.stringify(res.body)) };
+    return {
+      status: res.status,
+      body: res.body == null ? null : JSON.parse(JSON.stringify(res.body)),
+    };
   },
 };
 
@@ -55,7 +64,12 @@ const httpTransport: Transport = {
     try {
       const res = await fetch(buildUrl(req.path, req.query), {
         method: req.method,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-App-Version': APP_VERSION, ...req.headers },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-App-Version': APP_VERSION,
+          ...req.headers,
+        },
         body: req.body === undefined ? undefined : JSON.stringify(req.body),
         signal: controller.signal,
       });

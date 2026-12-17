@@ -1,4 +1,13 @@
-import type { BookingStatus, ContentStatus, NotificationType, ReviewStatus, Role, ServiceType, TripStatus, UserStatus } from '@nu/shared';
+import type {
+  BookingStatus,
+  ContentStatus,
+  NotificationType,
+  ReviewStatus,
+  Role,
+  ServiceType,
+  TripStatus,
+  UserStatus,
+} from '@nu/shared';
 import type { ImageDto, ServiceDetails } from '../../types/api';
 
 /** Persistence port: AsyncStorage in the app, memory in tests. */
@@ -9,7 +18,11 @@ export interface StorageAdapter {
 }
 export function memoryStorage(): StorageAdapter {
   let v: string | null = null;
-  return { load: async () => v, save: async (s) => void (v = s), clear: async () => void (v = null) };
+  return {
+    load: async () => v,
+    save: async (s) => void (v = s),
+    clear: async () => void (v = null),
+  };
 }
 
 export interface UserRow {
@@ -148,7 +161,14 @@ export interface BookingRow {
   userId: string;
   serviceId: string;
   tripId: string | null;
-  serviceSnapshot: { id: string; name: string; type: ServiceType; providerName: string; priceFromEtb: number | null; priceToEtb: number | null };
+  serviceSnapshot: {
+    id: string;
+    name: string;
+    type: ServiceType;
+    providerName: string;
+    priceFromEtb: number | null;
+    priceToEtb: number | null;
+  };
   startDate: string;
   endDate: string | null;
   guestCount: number;
@@ -162,7 +182,12 @@ export interface BookingRow {
   version: number;
   expiresAt: string;
   createdAt: string;
-  history: { status: BookingStatus; at: string; reason: string | null; actor: 'USER' | 'ADMIN' | 'SYSTEM' }[];
+  history: {
+    status: BookingStatus;
+    at: string;
+    reason: string | null;
+    actor: 'USER' | 'ADMIN' | 'SYSTEM';
+  }[];
 }
 export interface NotificationRow {
   id: string;

@@ -10,7 +10,8 @@ export const en = {
     COMPLETED: 'Completed',
   },
   booking: {
-    pendingNote: 'Your request is waiting for review. Nothing is reserved yet and no payment is needed.',
+    pendingNote:
+      'Your request is waiting for review. Nothing is reserved yet and no payment is needed.',
     submit: 'Send booking request',
   },
   trip: { notBooking: 'Private itinerary. Adding a place does not book anything.' },

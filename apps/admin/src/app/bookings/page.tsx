@@ -154,9 +154,10 @@ export default function BookingsPage() {
       <div className="flex items-start gap-2.5 rounded-2xl border border-amberBrand-300/50 bg-amberBrand-50 px-4 py-3 text-xs text-amberBrand-800">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          <strong>Oldest pending requests appear first.</strong> Pending requests expire automatically after{' '}
-          {operationalSettings.pendingExpiryDays} days; SLA alerts highlight requests waiting more than{' '}
-          {operationalSettings.slaAlertHours} hours. No online payment is collected.
+          <strong>Oldest pending requests appear first.</strong> Pending requests expire
+          automatically after {operationalSettings.pendingExpiryDays} days; SLA alerts highlight
+          requests waiting more than {operationalSettings.slaAlertHours} hours. No online payment is
+          collected.
         </span>
       </div>
 
@@ -171,7 +172,9 @@ export default function BookingsPage() {
                 type="button"
                 onClick={() => setStatusTab(s)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active ? 'bg-brand-500 text-white shadow-sm' : 'text-muted hover:bg-subtle hover:text-ink'
+                  active
+                    ? 'bg-brand-500 text-white shadow-sm'
+                    : 'text-muted hover:bg-subtle hover:text-ink'
                 }`}
               >
                 {s === 'ALL' ? 'All' : s.charAt(0) + s.slice(1).toLowerCase()} ({counts[s] ?? 0})
@@ -318,7 +321,9 @@ export default function BookingsPage() {
         {confirmTarget && (
           <form onSubmit={handleConfirm} className="space-y-4 text-xs">
             <div>
-              <label className="font-semibold text-ink">Arrival / Meeting Instructions (Admin Note)</label>
+              <label className="font-semibold text-ink">
+                Arrival / Meeting Instructions (Admin Note)
+              </label>
               <textarea
                 rows={3}
                 value={adminNote}
@@ -408,7 +413,9 @@ export default function BookingsPage() {
       <Modal
         open={Boolean(detailBooking)}
         title={detailBooking ? `Booking ${detailBooking.code}` : ''}
-        subtitle={detailBooking ? `${detailBooking.serviceName} (${detailBooking.providerName})` : ''}
+        subtitle={
+          detailBooking ? `${detailBooking.serviceName} (${detailBooking.providerName})` : ''
+        }
         onClose={() => setDetailBooking(null)}
         maxWidth="max-w-xl"
       >
@@ -434,7 +441,8 @@ export default function BookingsPage() {
             {detailBooking.adminNote && (
               <div className="rounded-lg border border-navy-300/40 bg-navy-50/50 p-3">
                 <div className="font-semibold text-navy-700">
-                  Admin Note ({detailBooking.adminNoteVisibleToUser ? 'Visible to user' : 'Internal only'})
+                  Admin Note (
+                  {detailBooking.adminNoteVisibleToUser ? 'Visible to user' : 'Internal only'})
                 </div>
                 <p className="mt-1 text-ink">{detailBooking.adminNote}</p>
               </div>
@@ -486,4 +494,3 @@ export default function BookingsPage() {
     </div>
   );
 }
-

@@ -110,10 +110,22 @@ const server = http.createServer(async (req, res) => {
       const parsed = parseMultipartImage(raw, contentType);
       if (!parsed) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: { code: 'VALIDATION_FAILED', message: 'No image file found in multipart upload.' } }));
+        res.end(
+          JSON.stringify({
+            error: {
+              code: 'VALIDATION_FAILED',
+              message: 'No image file found in multipart upload.',
+            },
+          }),
+        );
         return;
       }
-      const saved = saveUploadedImage(app.uploadsDir, parsed.buffer, parsed.mimeType, parsed.filename);
+      const saved = saveUploadedImage(
+        app.uploadsDir,
+        parsed.buffer,
+        parsed.mimeType,
+        parsed.filename,
+      );
       if (cleanPathname === '/api/v1/users/me/avatar') {
         const updated = app.handle({
           method: 'PATCH',
@@ -128,7 +140,12 @@ const server = http.createServer(async (req, res) => {
       }
 
       const payload = resolveUploadUrls(
-        { filename: saved.filename, url: saved.relativeUrl, size: saved.size, mimeType: saved.mimeType },
+        {
+          filename: saved.filename,
+          url: saved.relativeUrl,
+          size: saved.size,
+          mimeType: saved.mimeType,
+        },
         origin,
       );
       res.writeHead(201, { 'Content-Type': 'application/json' });
@@ -139,7 +156,11 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ error: { code: err.code, message: err.message } }));
       } else if (err instanceof Error && err.message === 'PAYLOAD_TOO_LARGE') {
         res.writeHead(413, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: { code: 'UPLOAD_TOO_LARGE', message: 'Image exceeds the 5 MB limit.' } }));
+        res.end(
+          JSON.stringify({
+            error: { code: 'UPLOAD_TOO_LARGE', message: 'Image exceeds the 5 MB limit.' },
+          }),
+        );
       } else {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Upload failed.' } }));
@@ -157,7 +178,11 @@ const server = http.createServer(async (req, res) => {
         body = JSON.parse(raw.toString('utf8'));
       } catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: { code: 'VALIDATION_FAILED', message: 'Invalid JSON request body.' } }));
+        res.end(
+          JSON.stringify({
+            error: { code: 'VALIDATION_FAILED', message: 'Invalid JSON request body.' },
+          }),
+        );
         return;
       }
     }

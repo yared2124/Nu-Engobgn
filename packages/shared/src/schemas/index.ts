@@ -16,7 +16,9 @@ export const registerSchema = z.object({
   name: z.string().trim().min(1).max(LIMITS.NAME_MAX),
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(LIMITS.PASSWORD_MIN).max(LIMITS.PASSWORD_MAX),
-  acceptedTerms: z.literal(true, { errorMap: () => ({ message: 'You must accept the Terms and Privacy Policy' }) }),
+  acceptedTerms: z.literal(true, {
+    errorMap: () => ({ message: 'You must accept the Terms and Privacy Policy' }),
+  }),
 });
 
 export const loginSchema = z.object({
@@ -48,8 +50,14 @@ export const createTripItemSchema = z
   .object({
     destinationId: z.string().uuid(),
     visitDate: dateOnly.optional(),
-    startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm').optional(),
-    endTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm').optional(),
+    startTime: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm')
+      .optional(),
+    endTime: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm')
+      .optional(),
     notes: z.string().trim().max(LIMITS.TRIP_NOTES_MAX).optional(),
   })
   .refine((i) => !i.startTime || !i.endTime || i.startTime < i.endTime, {

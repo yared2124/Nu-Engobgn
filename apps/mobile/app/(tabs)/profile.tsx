@@ -2,7 +2,16 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import appLogo from '../../assets/splash-icon.png';
-import { Banner, Button, Card, Icon, RemoteImage, Screen, Text, type IconName } from '../../src/components';
+import {
+  Banner,
+  Button,
+  Card,
+  Icon,
+  RemoteImage,
+  Screen,
+  Text,
+  type IconName,
+} from '../../src/components';
 import { USE_MOCK } from '../../src/config';
 import { useDownloads } from '../../src/features/offline/hooks';
 import { useAvatarPicker } from '../../src/features/profile/useAvatarPicker';
@@ -22,7 +31,9 @@ function AppearanceCard() {
 
   return (
     <View style={{ gap: t.spacing.sm }}>
-      <Text variant="overline" color="textMuted">Appearance</Text>
+      <Text variant="overline" color="textMuted">
+        Appearance
+      </Text>
       <Card style={{ gap: t.spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
           <View
@@ -35,7 +46,11 @@ function AppearanceCard() {
               justifyContent: 'center',
             }}
           >
-            <Icon name={t.mode === 'dark' ? 'moon-outline' : 'sunny-outline'} size={19} color="primary" />
+            <Icon
+              name={t.mode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+              size={19}
+              color="primary"
+            />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">Theme mode</Text>
@@ -81,11 +96,7 @@ function AppearanceCard() {
                   backgroundColor: active ? t.colors.primary : 'transparent',
                 }}
               >
-                <Icon
-                  name={opt.icon}
-                  size={15}
-                  color={active ? 'textOnPrimary' : 'textMuted'}
-                />
+                <Icon name={opt.icon} size={15} color={active ? 'textOnPrimary' : 'textMuted'} />
                 <Text
                   variant="label"
                   style={{ color: active ? t.colors.textOnPrimary : t.colors.textMuted }}
@@ -101,7 +112,19 @@ function AppearanceCard() {
   );
 }
 
-function Row({ icon, label, detail, onPress, danger }: { icon: IconName; label: string; detail?: string; onPress: () => void; danger?: boolean }) {
+function Row({
+  icon,
+  label,
+  detail,
+  onPress,
+  danger,
+}: {
+  icon: IconName;
+  label: string;
+  detail?: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
   const t = useTheme();
   return (
     <Pressable
@@ -131,14 +154,23 @@ function Row({ icon, label, detail, onPress, danger }: { icon: IconName; label: 
         <Icon name={icon} size={19} color={danger ? 'dangerText' : 'primary'} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text variant="bodyStrong" color={danger ? 'dangerText' : 'text'}>{label}</Text>
-        {detail ? <Text variant="caption" color="textMuted">{detail}</Text> : null}
+        <Text variant="bodyStrong" color={danger ? 'dangerText' : 'text'}>
+          {label}
+        </Text>
+        {detail ? (
+          <Text variant="caption" color="textMuted">
+            {detail}
+          </Text>
+        ) : null}
       </View>
       <Icon name="chevron-forward" size={18} color="textMuted" />
     </Pressable>
   );
 }
-const Divider = () => { const t = useTheme(); return <View style={{ height: 1, backgroundColor: t.colors.border, marginLeft: 66 }} />; };
+const Divider = () => {
+  const t = useTheme();
+  return <View style={{ height: 1, backgroundColor: t.colors.border, marginLeft: 66 }} />;
+};
 
 export default function Profile() {
   const t = useTheme();
@@ -173,22 +205,52 @@ export default function Profile() {
             }}
           />
           <View style={{ gap: 4 }}>
-            <Text variant="title" style={{ color: t.colors.heroText }}>Join Nu Engobgn</Text>
-            <Text style={{ color: t.colors.heroTextMuted }}>Create an account to save places, plan itineraries, and request bookings with verified local partners.</Text>
+            <Text variant="title" style={{ color: t.colors.heroText }}>
+              Join Nu Engobgn
+            </Text>
+            <Text style={{ color: t.colors.heroTextMuted }}>
+              Create an account to save places, plan itineraries, and request bookings with verified
+              local partners.
+            </Text>
           </View>
           <View style={{ gap: t.spacing.sm, paddingTop: t.spacing.xs }}>
             <Button label="Log in" onPress={() => router.push('/(auth)/login')} />
-            <Button label="Create an account" variant="secondary" onPress={() => router.push('/(auth)/register')} />
+            <Button
+              label="Create an account"
+              variant="secondary"
+              onPress={() => router.push('/(auth)/register')}
+            />
           </View>
         </View>
         <AppearanceCard />
         <View style={{ gap: t.spacing.sm }}>
-          <Text variant="overline" color="textMuted">Resources</Text>
+          <Text variant="overline" color="textMuted">
+            Resources
+          </Text>
           <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Row icon="cloud-download-outline" label="Offline guides" detail={`${downloads.list.length} downloaded`} onPress={() => router.push('/settings/offline')} />
+            <Row
+              icon="cloud-download-outline"
+              label="Offline guides"
+              detail={`${downloads.list.length} downloaded`}
+              onPress={() => router.push('/settings/offline')}
+            />
             <Divider />
-            <Row icon="shield-checkmark-outline" label="Privacy and terms" onPress={() => router.push('/settings/privacy')} />
-            {USE_MOCK && __DEV__ ? (<><Divider /><Row icon="construct-outline" label="Developer tools" detail="Mock mode only" onPress={() => router.push('/settings/dev')} /></>) : null}
+            <Row
+              icon="shield-checkmark-outline"
+              label="Privacy and terms"
+              onPress={() => router.push('/settings/privacy')}
+            />
+            {USE_MOCK && __DEV__ ? (
+              <>
+                <Divider />
+                <Row
+                  icon="construct-outline"
+                  label="Developer tools"
+                  detail="Mock mode only"
+                  onPress={() => router.push('/settings/dev')}
+                />
+              </>
+            ) : null}
           </Card>
         </View>
       </Screen>
@@ -212,7 +274,9 @@ export default function Profile() {
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={user.imageUrl ? 'Change or remove profile photo' : 'Add profile photo'}
+          accessibilityLabel={
+            user.imageUrl ? 'Change or remove profile photo' : 'Add profile photo'
+          }
           disabled={uploading}
           onPress={() => openPhotoActions(!!user.imageUrl)}
           style={{ position: 'relative' }}
@@ -242,7 +306,9 @@ export default function Profile() {
                 justifyContent: 'center',
               }}
             >
-              <Text variant="title" style={{ color: t.colors.heroText }}>{user.name.trim().charAt(0).toUpperCase()}</Text>
+              <Text variant="title" style={{ color: t.colors.heroText }}>
+                {user.name.trim().charAt(0).toUpperCase()}
+              </Text>
             </View>
           )}
           <View
@@ -260,12 +326,20 @@ export default function Profile() {
               justifyContent: 'center',
             }}
           >
-            {uploading ? <ActivityIndicator size="small" color={t.colors.textOnPrimary} /> : <Icon name="camera" size={12} color="textOnPrimary" />}
+            {uploading ? (
+              <ActivityIndicator size="small" color={t.colors.textOnPrimary} />
+            ) : (
+              <Icon name="camera" size={12} color="textOnPrimary" />
+            )}
           </View>
         </Pressable>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="heading" numberOfLines={1} style={{ color: t.colors.heroText }}>{user.name}</Text>
-          <Text variant="caption" numberOfLines={1} style={{ color: t.colors.heroTextMuted }}>{user.email}</Text>
+          <Text variant="heading" numberOfLines={1} style={{ color: t.colors.heroText }}>
+            {user.name}
+          </Text>
+          <Text variant="caption" numberOfLines={1} style={{ color: t.colors.heroTextMuted }}>
+            {user.email}
+          </Text>
           <View
             style={{
               alignSelf: 'flex-start',
@@ -279,45 +353,114 @@ export default function Profile() {
               borderRadius: t.radius.full,
             }}
           >
-            <Icon name={user.emailVerified ? 'checkmark-circle' : 'alert-circle'} size={14} color={user.emailVerified ? 'highlight' : 'accent'} />
-            <Text variant="caption" style={{ color: t.colors.heroText, fontSize: 11, lineHeight: 15 }}>
+            <Icon
+              name={user.emailVerified ? 'checkmark-circle' : 'alert-circle'}
+              size={14}
+              color={user.emailVerified ? 'highlight' : 'accent'}
+            />
+            <Text
+              variant="caption"
+              style={{ color: t.colors.heroText, fontSize: 11, lineHeight: 15 }}
+            >
               {user.emailVerified ? 'Verified traveler' : 'Email not verified'}
             </Text>
           </View>
         </View>
       </View>
 
-      {!user.emailVerified ? <Banner kind="warning" message="Verify your email to write reviews and send booking requests." actionLabel="Verify now" onAction={() => router.push('/(auth)/verify-email')} /> : null}
+      {!user.emailVerified ? (
+        <Banner
+          kind="warning"
+          message="Verify your email to write reviews and send booking requests."
+          actionLabel="Verify now"
+          onAction={() => router.push('/(auth)/verify-email')}
+        />
+      ) : null}
 
       <View style={{ gap: t.spacing.sm }}>
-        <Text variant="overline" color="textMuted">Account & travel</Text>
+        <Text variant="overline" color="textMuted">
+          Account & travel
+        </Text>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <Row icon="person-outline" label="Edit profile" onPress={() => router.push('/settings/edit-profile')} />
+          <Row
+            icon="person-outline"
+            label="Edit profile"
+            onPress={() => router.push('/settings/edit-profile')}
+          />
           <Divider />
-          <Row icon="receipt-outline" label="My bookings" onPress={() => router.push('/bookings')} />
+          <Row
+            icon="receipt-outline"
+            label="My bookings"
+            onPress={() => router.push('/bookings')}
+          />
           <Divider />
-          <Row icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />
+          <Row
+            icon="notifications-outline"
+            label="Notifications"
+            onPress={() => router.push('/notifications')}
+          />
           <Divider />
-          <Row icon="cloud-download-outline" label="Offline guides and downloads" detail={`${downloads.list.length} downloaded`} onPress={() => router.push('/settings/offline')} />
+          <Row
+            icon="cloud-download-outline"
+            label="Offline guides and downloads"
+            detail={`${downloads.list.length} downloaded`}
+            onPress={() => router.push('/settings/offline')}
+          />
         </Card>
       </View>
 
       <AppearanceCard />
 
       <View style={{ gap: t.spacing.sm }}>
-        <Text variant="overline" color="textMuted">Preferences & privacy</Text>
+        <Text variant="overline" color="textMuted">
+          Preferences & privacy
+        </Text>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <Row icon="settings-outline" label="Notification settings" onPress={() => router.push('/settings/notifications')} />
+          <Row
+            icon="settings-outline"
+            label="Notification settings"
+            onPress={() => router.push('/settings/notifications')}
+          />
           <Divider />
-          <Row icon="shield-checkmark-outline" label="Privacy and terms" onPress={() => router.push('/settings/privacy')} />
-          {USE_MOCK && __DEV__ ? (<><Divider /><Row icon="construct-outline" label="Developer tools" detail="Mock mode only" onPress={() => router.push('/settings/dev')} /></>) : null}
+          <Row
+            icon="shield-checkmark-outline"
+            label="Privacy and terms"
+            onPress={() => router.push('/settings/privacy')}
+          />
+          {USE_MOCK && __DEV__ ? (
+            <>
+              <Divider />
+              <Row
+                icon="construct-outline"
+                label="Developer tools"
+                detail="Mock mode only"
+                onPress={() => router.push('/settings/dev')}
+              />
+            </>
+          ) : null}
         </Card>
       </View>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <Row icon="trash-outline" label="Delete account" danger onPress={() => router.push('/settings/delete-account')} />
+        <Row
+          icon="trash-outline"
+          label="Delete account"
+          danger
+          onPress={() => router.push('/settings/delete-account')}
+        />
         <Divider />
-        <Row icon="log-out-outline" label="Log out" onPress={() => confirm({ title: 'Log out?', message: 'Saved guides stay on this phone.', confirmLabel: 'Log out', onConfirm: () => void signOut() })} />
+        <Row
+          icon="log-out-outline"
+          label="Log out"
+          onPress={() =>
+            confirm({
+              title: 'Log out?',
+              message: 'Saved guides stay on this phone.',
+              confirmLabel: 'Log out',
+              onConfirm: () => void signOut(),
+            })
+          }
+        />
       </Card>
     </Screen>
   );

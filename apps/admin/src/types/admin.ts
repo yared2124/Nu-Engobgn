@@ -41,7 +41,13 @@ export interface AdminDestination {
 }
 
 export type ServiceDetailUnion =
-  | { kind: 'HOTEL'; starRating: number | null; amenities: string[]; checkInTime: string | null; checkOutTime: string | null }
+  | {
+      kind: 'HOTEL';
+      starRating: number | null;
+      amenities: string[];
+      checkInTime: string | null;
+      checkOutTime: string | null;
+    }
   | { kind: 'TOUR_GUIDE'; languages: string[]; licenseNo: string | null; specialties: string[] }
   | { kind: 'TOUR_PACKAGE'; durationDays: number; inclusions: string[]; exclusions: string[] };
 
@@ -176,7 +182,8 @@ export interface AdminAuditLog {
   actorName: string;
   actorEmail: string;
   action: string;
-  entityType: 'Destination' | 'Provider' | 'Service' | 'Booking' | 'Review' | 'User' | 'Session' | 'Settings';
+  entityType:
+    'Destination' | 'Provider' | 'Service' | 'Booking' | 'Review' | 'User' | 'Session' | 'Settings';
   entityId: string;
   summary: Record<string, unknown>;
   ip: string;
@@ -200,4 +207,3 @@ export interface AdminStoreState {
   users: AdminUser[];
   auditLogs: AdminAuditLog[];
 }
-

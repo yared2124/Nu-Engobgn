@@ -1,7 +1,22 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { LIMITS, type BookingStatus, type ContentStatus, type ReviewStatus, type Role, type UserStatus } from '@nu/shared';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  LIMITS,
+  type BookingStatus,
+  type ContentStatus,
+  type ReviewStatus,
+  type Role,
+  type UserStatus,
+} from '@nu/shared';
 import type {
   AdminAuditLog,
   AdminDestination,
@@ -22,7 +37,10 @@ import { buildAdminSeed } from './seed';
 const STORAGE_KEY = 'nu.admin.store.v1';
 const AUTH_STORAGE_KEY = 'nu.admin.auth.v1';
 const SETTINGS_STORAGE_KEY = 'nu.admin.settings.v1';
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/+$/, '');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(
+  /\/+$/,
+  '',
+);
 
 export const ADMIN_PERMISSIONS: { key: AdminPermission; label: string; description: string }[] = [
   {
@@ -67,7 +85,13 @@ export function getDefaultPermissionsForRole(role: Role): AdminPermission[] {
     case 'SUPER_ADMIN':
       return ADMIN_PERMISSIONS.map((p) => p.key);
     case 'ADMIN':
-      return ['manage_destinations', 'manage_providers', 'approve_bookings', 'moderate_reviews', 'view_audit_log'];
+      return [
+        'manage_destinations',
+        'manage_providers',
+        'approve_bookings',
+        'moderate_reviews',
+        'view_audit_log',
+      ];
     case 'CONTENT_EDITOR':
       return ['manage_destinations', 'manage_providers'];
     case 'TOURIST':
@@ -76,7 +100,9 @@ export function getDefaultPermissionsForRole(role: Role): AdminPermission[] {
   }
 }
 
-export function resolveUserPermissions(user: Pick<AdminUser, 'role' | 'permissions'>): AdminPermission[] {
+export function resolveUserPermissions(
+  user: Pick<AdminUser, 'role' | 'permissions'>,
+): AdminPermission[] {
   return user.permissions ?? getDefaultPermissionsForRole(user.role);
 }
 
@@ -103,7 +129,10 @@ interface AdminContextValue {
   loginAdmin: (email: string, password: string) => { ok: boolean; error?: string };
   logoutAdmin: () => void;
   updateCurrentAdminProfile: (input: { name: string; email: string; phone: string | null }) => void;
-  changeCurrentAdminPassword: (input: { currentPassword: string; newPassword: string }) => { ok: boolean; error?: string };
+  changeCurrentAdminPassword: (input: { currentPassword: string; newPassword: string }) => {
+    ok: boolean;
+    error?: string;
+  };
   updateOperationalSettings: (patch: Partial<AdminOperationalSettings>) => void;
   resetOperationalSettings: () => void;
   saveDestination: (input: AdminDestination) => void;
@@ -123,7 +152,12 @@ interface AdminContextValue {
   updateUserStatus: (id: string, status: UserStatus) => void;
   verifyUser: (id: string) => void;
   updateUserPermissions: (id: string, permissions: AdminPermission[]) => void;
-  inviteUser: (input: { name: string; email: string; role: Role; permissions?: AdminPermission[] }) => void;
+  inviteUser: (input: {
+    name: string;
+    email: string;
+    role: Role;
+    permissions?: AdminPermission[];
+  }) => void;
   resetDemoData: () => void;
 }
 
@@ -293,21 +327,29 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [apiRequest],
   );
 
-  const uploadImage = useCallback(async (file: File): Promise<{ url: string; filename: string }> => {
-    const form = new FormData();
-    form.append('file', file, file.name);
-    const res = await fetch(`${API_URL}/admin/uploads`, {
-      method: 'POST',
-      body: form,
-    });
-    const text = await res.text();
-    const parsed = text ? (JSON.parse(text) as { url?: string; filename?: string; error?: { message?: string } }) : null;
-    if (!res.ok || !parsed?.url) {
-      throw new Error(parsed?.error?.message ?? 'Image upload failed. Make sure the shared mock server is running on port 3000.');
-    }
-    setSyncMode('live');
-    return { url: parsed.url, filename: parsed.filename ?? file.name };
-  }, []);
+  const uploadImage = useCallback(
+    async (file: File): Promise<{ url: string; filename: string }> => {
+      const form = new FormData();
+      form.append('file', file, file.name);
+      const res = await fetch(`${API_URL}/admin/uploads`, {
+        method: 'POST',
+        body: form,
+      });
+      const text = await res.text();
+      const parsed = text
+        ? (JSON.parse(text) as { url?: string; filename?: string; error?: { message?: string } })
+        : null;
+      if (!res.ok || !parsed?.url) {
+        throw new Error(
+          parsed?.error?.message ??
+            'Image upload failed. Make sure the shared mock server is running on port 3000.',
+        );
+      }
+      setSyncMode('live');
+      return { url: parsed.url, filename: parsed.filename ?? file.name };
+    },
+    [],
+  );
 
   const switchAdmin = useCallback(
     (userId: string) => {
@@ -449,10 +491,22 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       const next: AdminOperationalSettings = {
         ...prev,
         ...patch,
-        slaAlertHours: Math.min(168, Math.max(1, Math.round(patch.slaAlertHours ?? prev.slaAlertHours))),
-        pendingExpiryDays: Math.min(30, Math.max(1, Math.round(patch.pendingExpiryDays ?? prev.pendingExpiryDays))),
-        rejectionReasonMin: Math.min(200, Math.max(3, Math.round(patch.rejectionReasonMin ?? prev.rejectionReasonMin))),
-        bookingLeadMonthsMax: Math.min(36, Math.max(1, Math.round(patch.bookingLeadMonthsMax ?? prev.bookingLeadMonthsMax))),
+        slaAlertHours: Math.min(
+          168,
+          Math.max(1, Math.round(patch.slaAlertHours ?? prev.slaAlertHours)),
+        ),
+        pendingExpiryDays: Math.min(
+          30,
+          Math.max(1, Math.round(patch.pendingExpiryDays ?? prev.pendingExpiryDays)),
+        ),
+        rejectionReasonMin: Math.min(
+          200,
+          Math.max(3, Math.round(patch.rejectionReasonMin ?? prev.rejectionReasonMin)),
+        ),
+        bookingLeadMonthsMax: Math.min(
+          36,
+          Math.max(1, Math.round(patch.bookingLeadMonthsMax ?? prev.bookingLeadMonthsMax)),
+        ),
       };
       try {
         window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
@@ -464,7 +518,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         return {
           ...curr,
           auditLogs: [
-            makeAudit(actor, 'OPERATIONAL_SETTINGS_UPDATED', 'Settings', 'operational', { ...patch }),
+            makeAudit(actor, 'OPERATIONAL_SETTINGS_UPDATED', 'Settings', 'operational', {
+              ...patch,
+            }),
             ...curr.auditLogs,
           ],
         };
@@ -476,7 +532,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const resetOperationalSettings = useCallback(() => {
     setOperationalSettings(DEFAULT_OPERATIONAL_SETTINGS);
     try {
-      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_OPERATIONAL_SETTINGS));
+      window.localStorage.setItem(
+        SETTINGS_STORAGE_KEY,
+        JSON.stringify(DEFAULT_OPERATIONAL_SETTINGS),
+      );
     } catch {
       // ignore
     }
@@ -488,7 +547,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
         const exists = prev.destinations.some((d) => d.id === input.id);
         const updated = exists
-          ? prev.destinations.map((d) => (d.id === input.id ? { ...input, updatedAt: new Date().toISOString() } : d))
+          ? prev.destinations.map((d) =>
+              d.id === input.id ? { ...input, updatedAt: new Date().toISOString() } : d,
+            )
           : [{ ...input, updatedAt: new Date().toISOString() }, ...prev.destinations];
         return {
           ...prev,
@@ -516,7 +577,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (!target) return;
       // Validate synchronously BEFORE setState so caller try/catch shows an inline error cleanly
       if (status === 'PUBLISHED' && !evaluatePublishChecklist(target).ready) {
-        throw new Error('Destination fails the Publish Checklist. Complete all required items first.');
+        throw new Error(
+          'Destination fails the Publish Checklist. Complete all required items first.',
+        );
       }
       setState((prev) => {
         const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
@@ -584,13 +647,21 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         return {
           ...prev,
           providers: prev.providers.map((p) =>
-            p.id === id ? { ...p, isVerified: next, verifiedAt: next ? new Date().toISOString() : null } : p,
+            p.id === id
+              ? { ...p, isVerified: next, verifiedAt: next ? new Date().toISOString() : null }
+              : p,
           ),
           auditLogs: [
-            makeAudit(actor, next ? 'PROVIDER_VERIFIED' : 'PROVIDER_UNVERIFIED', 'Provider', target.name, {
-              isVerified: next,
-              region: target.region,
-            }),
+            makeAudit(
+              actor,
+              next ? 'PROVIDER_VERIFIED' : 'PROVIDER_UNVERIFIED',
+              'Provider',
+              target.name,
+              {
+                isVerified: next,
+                region: target.region,
+              },
+            ),
             ...prev.auditLogs,
           ],
         };
@@ -612,10 +683,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           providers,
           auditLogs: [
-            makeAudit(actor, exists ? 'PROVIDER_UPDATED' : 'PROVIDER_CREATED', 'Provider', input.name, {
-              region: input.region,
-              isVerified: input.isVerified,
-            }),
+            makeAudit(
+              actor,
+              exists ? 'PROVIDER_UPDATED' : 'PROVIDER_CREATED',
+              'Provider',
+              input.name,
+              {
+                region: input.region,
+                isVerified: input.isVerified,
+              },
+            ),
             ...prev.auditLogs,
           ],
         };
@@ -662,7 +739,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       options: { reason?: string; shareWithUser?: boolean; adminNote?: string } = {},
     ) => {
       const prevSnapshot = stateRef.current;
-      const actor = prevSnapshot.users.find((u) => u.id === prevSnapshot.currentAdminId) ?? prevSnapshot.users[0]!;
+      const actor =
+        prevSnapshot.users.find((u) => u.id === prevSnapshot.currentAdminId) ??
+        prevSnapshot.users[0]!;
       const target = prevSnapshot.bookings.find((b) => b.id === id);
       if (!target) return;
       // Validate synchronously BEFORE setState so caller try/catch displays inline errors cleanly
@@ -736,7 +815,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           reviews: prev.reviews.map((r) =>
             r.id === id
-              ? { ...r, reports: r.reports.map((rep) => ({ ...rep, status: 'DISMISSED' as const })) }
+              ? {
+                  ...r,
+                  reports: r.reports.map((rep) => ({ ...rep, status: 'DISMISSED' as const })),
+                }
               : r,
           ),
           auditLogs: [
@@ -765,7 +847,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             u.id === id ? { ...u, role, permissions: getDefaultPermissionsForRole(role) } : u,
           ),
           auditLogs: [
-            makeAudit(actor, 'USER_ROLE_CHANGED', 'User', target.email, { from: target.role, to: role }),
+            makeAudit(actor, 'USER_ROLE_CHANGED', 'User', target.email, {
+              from: target.role,
+              to: role,
+            }),
             ...prev.auditLogs,
           ],
         };
@@ -847,7 +932,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     (input: { name: string; email: string; role: Role; permissions?: AdminPermission[] }) => {
       const email = input.email.trim().toLowerCase();
       // Validate synchronously BEFORE setState so caller try/catch displays inline errors cleanly
-      if (stateRef.current.users.some((u) => u.email.toLowerCase() === email && u.status !== 'DELETED')) {
+      if (
+        stateRef.current.users.some(
+          (u) => u.email.toLowerCase() === email && u.status !== 'DELETED',
+        )
+      ) {
         throw new Error('A user with this email already exists.');
       }
       const assignedPermissions = input.permissions ?? getDefaultPermissionsForRole(input.role);

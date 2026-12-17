@@ -1,5 +1,13 @@
-import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans';
-import { NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold } from '@expo-google-fonts/noto-sans-ethiopic';
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from '@expo-google-fonts/plus-jakarta-sans';
+import {
+  NotoSansEthiopic_400Regular,
+  NotoSansEthiopic_700Bold,
+} from '@expo-google-fonts/noto-sans-ethiopic';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -34,14 +42,26 @@ function Shell() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="destination/[id]" options={{ title: '' }} />
-        <Stack.Screen name="reviews/new" options={{ title: 'Your review', presentation: 'modal' }} />
+        <Stack.Screen
+          name="reviews/new"
+          options={{ title: 'Your review', presentation: 'modal' }}
+        />
         <Stack.Screen name="reviews/all" options={{ title: 'Reviews' }} />
         <Stack.Screen name="trips/new" options={{ title: 'New trip', presentation: 'modal' }} />
         <Stack.Screen name="trips/[id]/index" options={{ title: 'Trip' }} />
-        <Stack.Screen name="trips/[id]/edit" options={{ title: 'Edit trip', presentation: 'modal' }} />
+        <Stack.Screen
+          name="trips/[id]/edit"
+          options={{ title: 'Edit trip', presentation: 'modal' }}
+        />
         <Stack.Screen name="trips/add-destination" options={{ title: 'Add a place' }} />
-        <Stack.Screen name="trips/add-to" options={{ title: 'Add to a trip', presentation: 'modal' }} />
-        <Stack.Screen name="trips/item" options={{ title: 'Visit details', presentation: 'modal' }} />
+        <Stack.Screen
+          name="trips/add-to"
+          options={{ title: 'Add to a trip', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="trips/item"
+          options={{ title: 'Visit details', presentation: 'modal' }}
+        />
         <Stack.Screen name="services/index" options={{ title: 'Hotels, guides and tours' }} />
         <Stack.Screen name="services/[id]" options={{ title: '' }} />
         <Stack.Screen name="bookings/new" options={{ title: 'Booking request' }} />
@@ -75,8 +95,12 @@ function ThemedApp() {
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold,
-    NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    NotoSansEthiopic_400Regular,
+    NotoSansEthiopic_700Bold,
   });
   useEffect(() => {
     if (loaded) void SplashScreen.hideAsync();

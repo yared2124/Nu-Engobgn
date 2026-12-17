@@ -69,7 +69,13 @@ const config: Config = {
         hint: 'rgb(var(--c-hint) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['var(--font-sans)', '"Plus Jakarta Sans"', '"Noto Sans Ethiopic"', 'system-ui', 'sans-serif'],
+        sans: [
+          'var(--font-sans)',
+          '"Plus Jakarta Sans"',
+          '"Noto Sans Ethiopic"',
+          'system-ui',
+          'sans-serif',
+        ],
         display: ['var(--font-display)', 'Georgia', 'serif'],
       },
       boxShadow: {

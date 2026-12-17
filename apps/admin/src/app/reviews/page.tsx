@@ -72,7 +72,8 @@ export default function ReviewsPage() {
       <div className="flex items-start gap-2.5 rounded-2xl border border-skyBrand-100 bg-skyBrand-50 px-4 py-3 text-xs text-skyBrand-700">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Only <strong>PUBLISHED</strong> reviews contribute to public destination ratings. Flagged reviews show traveler report reasons below.
+          Only <strong>PUBLISHED</strong> reviews contribute to public destination ratings. Flagged
+          reviews show traveler report reasons below.
         </span>
       </div>
 
@@ -87,7 +88,9 @@ export default function ReviewsPage() {
                 type="button"
                 onClick={() => setTab(t.key)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active ? 'bg-brand-500 text-white shadow-sm' : 'text-muted hover:bg-subtle hover:text-ink'
+                  active
+                    ? 'bg-brand-500 text-white shadow-sm'
+                    : 'text-muted hover:bg-subtle hover:text-ink'
                 }`}
               >
                 {t.label} ({counts[t.key] ?? 0})
@@ -278,4 +281,3 @@ export default function ReviewsPage() {
     </div>
   );
 }
-

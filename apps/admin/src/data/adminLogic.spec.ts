@@ -78,4 +78,3 @@ describe('adminLogic', () => {
     expect(csv).toBe('Name,Note\n"Lalibela, ""North""","Line 1\nLine 2"');
   });
 });
-

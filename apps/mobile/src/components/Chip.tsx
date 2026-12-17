@@ -31,7 +31,11 @@ export function Chip({
           flexDirection: 'row',
           alignItems: 'center',
           gap: 8,
-          backgroundColor: selected ? t.colors.primary : pressed ? t.colors.surfaceRaised : t.colors.surface,
+          backgroundColor: selected
+            ? t.colors.primary
+            : pressed
+              ? t.colors.surfaceRaised
+              : t.colors.surface,
           borderWidth: 1,
           borderColor: selected ? t.colors.primary : t.colors.border,
           transform: [{ scale: pressed ? 0.97 : 1 }],

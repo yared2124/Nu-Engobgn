@@ -1,7 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ApiError, errorMessage } from '../../src/api/client';
-import { Banner, Button, DateField, QueryBoundary, Screen, Text, TextField } from '../../src/components';
+import {
+  Banner,
+  Button,
+  DateField,
+  QueryBoundary,
+  Screen,
+  Text,
+  TextField,
+} from '../../src/components';
 import { useRemoveTripItem, useTrip, useUpdateTripItem } from '../../src/features/trips';
 import { confirm } from '../../src/lib/alert';
 import { first } from '../../src/lib/params';
@@ -22,14 +30,28 @@ export default function TripItemScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
-  useEffect(() => { if (item) { setVisit(item.visitDate); setStartT(item.startTime); setEndT(item.endTime); setNotes(item.notes ?? ''); } }, [item?.id]);
+  useEffect(() => {
+    if (item) {
+      setVisit(item.visitDate);
+      setStartT(item.startTime);
+      setEndT(item.endTime);
+      setNotes(item.notes ?? '');
+    }
+  }, [item?.id]);
 
   async function save() {
     setFormError(null);
-    if (startTime && endTime && startTime >= endTime) return setErrors({ endTime: 'End time must be after start time' });
+    if (startTime && endTime && startTime >= endTime)
+      return setErrors({ endTime: 'End time must be after start time' });
     setErrors({});
     try {
-      await update.mutateAsync({ itemId, visitDate, startTime, endTime, notes: notes.trim() || null });
+      await update.mutateAsync({
+        itemId,
+        visitDate,
+        startTime,
+        endTime,
+        notes: notes.trim() || null,
+      });
       router.back();
     } catch (e) {
       if (e instanceof ApiError) setErrors(e.fieldErrors());
@@ -43,12 +65,52 @@ export default function TripItemScreen() {
           <>
             <Text variant="heading">{item.destination.name}</Text>
             {formError ? <Banner kind="danger" message={formError} /> : null}
-            <DateField label="Visit date (optional)" value={visitDate} onChange={setVisit} min={q.data.startDate} max={q.data.endDate} error={errors.visitDate} clearable placeholder="Not scheduled yet" />
-            <DateField label="Start time (optional)" mode="time" value={startTime} onChange={setStartT} clearable />
-            <DateField label="End time (optional)" mode="time" value={endTime} onChange={setEndT} error={errors.endTime} clearable />
-            <TextField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline maxLength={500} hint={`${notes.length}/500`} />
+            <DateField
+              label="Visit date (optional)"
+              value={visitDate}
+              onChange={setVisit}
+              min={q.data.startDate}
+              max={q.data.endDate}
+              error={errors.visitDate}
+              clearable
+              placeholder="Not scheduled yet"
+            />
+            <DateField
+              label="Start time (optional)"
+              mode="time"
+              value={startTime}
+              onChange={setStartT}
+              clearable
+            />
+            <DateField
+              label="End time (optional)"
+              mode="time"
+              value={endTime}
+              onChange={setEndT}
+              error={errors.endTime}
+              clearable
+            />
+            <TextField
+              label="Notes (optional)"
+              value={notes}
+              onChangeText={setNotes}
+              multiline
+              maxLength={500}
+              hint={`${notes.length}/500`}
+            />
             <Button label="Save" loading={update.isPending} onPress={() => void save()} />
-            <Button label="Remove from trip" variant="danger" onPress={() => confirm({ title: 'Remove this place?', confirmLabel: 'Remove', destructive: true, onConfirm: () => remove.mutate(itemId, { onSuccess: () => router.back() }) })} />
+            <Button
+              label="Remove from trip"
+              variant="danger"
+              onPress={() =>
+                confirm({
+                  title: 'Remove this place?',
+                  confirmLabel: 'Remove',
+                  destructive: true,
+                  onConfirm: () => remove.mutate(itemId, { onSuccess: () => router.back() }),
+                })
+              }
+            />
           </>
         ) : null}
       </QueryBoundary>

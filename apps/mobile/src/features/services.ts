@@ -12,13 +12,23 @@ export function useServices(params: Omit<ServiceQuery, 'cursor'>) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
-export const useService = (id: string) => useQuery({ queryKey: keys.service(id), queryFn: () => api.services.get(id) });
+export const useService = (id: string) =>
+  useQuery({ queryKey: keys.service(id), queryFn: () => api.services.get(id) });
 
 export function useBookings() {
   const { status } = useAuth();
-  return useQuery({ queryKey: keys.bookings, queryFn: () => api.bookings.list(), enabled: status === 'authed' });
+  return useQuery({
+    queryKey: keys.bookings,
+    queryFn: () => api.bookings.list(),
+    enabled: status === 'authed',
+  });
 }
-export const useBooking = (id: string) => useQuery({ queryKey: keys.booking(id), queryFn: () => api.bookings.get(id), refetchOnMount: 'always' });
+export const useBooking = (id: string) =>
+  useQuery({
+    queryKey: keys.booking(id),
+    queryFn: () => api.bookings.get(id),
+    refetchOnMount: 'always',
+  });
 
 /** `idempotencyKey` is created once per form so a double tap or retry never creates two requests (FR-BKG-04). */
 export function useCreateBooking(idempotencyKey: string) {

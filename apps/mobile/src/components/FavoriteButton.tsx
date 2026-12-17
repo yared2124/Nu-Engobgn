@@ -10,7 +10,15 @@ import { useTheme } from '../theme';
 import { Icon } from './Icon';
 
 /** Heart toggle. Guests are sent to login and returned here afterwards (UX-06). */
-export function FavoriteButton({ id, isFavorite, overlay }: { id: string; isFavorite: boolean; overlay?: boolean }) {
+export function FavoriteButton({
+  id,
+  isFavorite,
+  overlay,
+}: {
+  id: string;
+  isFavorite: boolean;
+  overlay?: boolean;
+}) {
   const t = useTheme();
   const requireAuth = useRequireAuth();
   const toggle = useToggleFavorite();
@@ -42,7 +50,11 @@ export function FavoriteButton({ id, isFavorite, overlay }: { id: string; isFavo
           borderRadius: 21,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: overlay ? t.colors.glassLight : pressed ? t.colors.accentSoft : 'transparent',
+          backgroundColor: overlay
+            ? t.colors.glassLight
+            : pressed
+              ? t.colors.accentSoft
+              : 'transparent',
           borderWidth: overlay ? 1 : 0,
           borderColor: overlay ? t.colors.glassLightBorder : 'transparent',
           transform: [{ scale: pressed ? 0.92 : 1 }],
@@ -50,7 +62,11 @@ export function FavoriteButton({ id, isFavorite, overlay }: { id: string; isFavo
         overlay && t.mode === 'light' ? t.elevation.subtle : null,
       ]}
     >
-      <Icon name={isFavorite ? 'heart' : 'heart-outline'} size={21} color={isFavorite ? 'accent' : 'text'} />
+      <Icon
+        name={isFavorite ? 'heart' : 'heart-outline'}
+        size={21}
+        color={isFavorite ? 'accent' : 'text'}
+      />
     </Pressable>
   );
 }

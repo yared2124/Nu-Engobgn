@@ -16,7 +16,10 @@ export interface SavedGuide {
 type Store = Record<string, SavedGuide>;
 
 const listeners = new Set<() => void>();
-export const subscribeOffline = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
+export const subscribeOffline = (l: () => void) => (
+  listeners.add(l),
+  () => void listeners.delete(l)
+);
 const emit = () => listeners.forEach((l) => l());
 
 export async function readAll(): Promise<Store> {
@@ -39,9 +42,13 @@ export class StorageFullError extends Error {}
 export async function saveGuide(id: string): Promise<SavedGuide> {
   const d = await api.catalog.destination(id);
   const store = await readAll();
-  const guide: SavedGuide = { savedAt: new Date().toISOString(), destination: { ...d, isFavorite: false } }; // no user-specific flags
+  const guide: SavedGuide = {
+    savedAt: new Date().toISOString(),
+    destination: { ...d, isFavorite: false },
+  }; // no user-specific flags
   const next = { ...store, [id]: guide };
-  if (sizeBytes(next) > OFFLINE_STORAGE_CAP_MB * 1024 * 1024) throw new StorageFullError('Offline storage is full. Remove a guide first.');
+  if (sizeBytes(next) > OFFLINE_STORAGE_CAP_MB * 1024 * 1024)
+    throw new StorageFullError('Offline storage is full. Remove a guide first.');
   await writeAll(next);
   // Warm the image cache with a small, compressed set of pictures (they are resized by the image cache).
   void Image.prefetch(d.images.slice(0, 4).map((i) => i.url)).catch(() => {});

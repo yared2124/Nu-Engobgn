@@ -1,5 +1,10 @@
-import { canTransition, createBookingSchema, createReviewSchema, createTripSchema, registerSchema } from './index';
-
+import {
+  canTransition,
+  createBookingSchema,
+  createReviewSchema,
+  createTripSchema,
+  registerSchema,
+} from './index';
 
 describe('booking transitions (SRS 7.2)', () => {
   it('lets only admins confirm or reject a pending request', () => {
@@ -19,10 +24,13 @@ describe('booking transitions (SRS 7.2)', () => {
   });
 });
 
-
 describe('validation schemas', () => {
   it('rejects a trip that ends before it starts', () => {
-    const r = createTripSchema.safeParse({ title: 'North', startDate: '2026-10-10', endDate: '2026-10-09' });
+    const r = createTripSchema.safeParse({
+      title: 'North',
+      startDate: '2026-10-10',
+      endDate: '2026-10-09',
+    });
     expect(r.success).toBe(false);
   });
   it('rejects ratings outside 1-5', () => {
@@ -38,11 +46,26 @@ describe('validation schemas', () => {
     };
     expect(createBookingSchema.safeParse({ ...base, guestCount: 0 }).success).toBe(false);
     expect(createBookingSchema.safeParse({ ...base, guestCount: 2 }).success).toBe(true);
-    expect(createBookingSchema.safeParse({ ...base, guestCount: 2, contactPhone: '0911' }).success).toBe(false);
+    expect(
+      createBookingSchema.safeParse({ ...base, guestCount: 2, contactPhone: '0911' }).success,
+    ).toBe(false);
   });
   it('requires a strong-enough password and accepted terms', () => {
-    expect(registerSchema.safeParse({ name: 'A', email: 'a@b.co', password: 'short', acceptedTerms: true }).success).toBe(false);
-    expect(registerSchema.safeParse({ name: 'A', email: 'a@b.co', password: 'longenough1', acceptedTerms: false }).success).toBe(false);
+    expect(
+      registerSchema.safeParse({
+        name: 'A',
+        email: 'a@b.co',
+        password: 'short',
+        acceptedTerms: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      registerSchema.safeParse({
+        name: 'A',
+        email: 'a@b.co',
+        password: 'longenough1',
+        acceptedTerms: false,
+      }).success,
+    ).toBe(false);
   });
 });
-

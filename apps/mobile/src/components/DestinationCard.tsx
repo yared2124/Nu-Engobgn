@@ -108,17 +108,31 @@ export function DestinationCard({
           }}
         >
           <View style={{ flex: 1, gap: 3 }}>
-            <Text variant="subheading" numberOfLines={1} style={{ color: t.colors.onMedia, fontSize: 17, lineHeight: 22 }}>
+            <Text
+              variant="subheading"
+              numberOfLines={1}
+              style={{ color: t.colors.onMedia, fontSize: 17, lineHeight: 22 }}
+            >
               {d.name}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name="location-outline" size={13} color="heroTextMuted" />
-              <Text variant="caption" numberOfLines={1} style={{ color: t.colors.heroTextMuted, flexShrink: 1 }}>
+              <Text
+                variant="caption"
+                numberOfLines={1}
+                style={{ color: t.colors.heroTextMuted, flexShrink: 1 }}
+              >
                 {locationText || d.region}
               </Text>
             </View>
-            <Text variant="caption" numberOfLines={1} style={{ color: t.colors.onMedia, opacity: 0.9, marginTop: 2 }}>
-              {d.reviewCount > 0 ? `${d.reviewCount} ${d.reviewCount === 1 ? 'explorer review' : 'explorer reviews'}` : d.categories[0] ?? 'Ethiopia highlight'}
+            <Text
+              variant="caption"
+              numberOfLines={1}
+              style={{ color: t.colors.onMedia, opacity: 0.9, marginTop: 2 }}
+            >
+              {d.reviewCount > 0
+                ? `${d.reviewCount} ${d.reviewCount === 1 ? 'explorer review' : 'explorer reviews'}`
+                : (d.categories[0] ?? 'Ethiopia highlight')}
             </Text>
           </View>
 
@@ -130,7 +144,10 @@ export function DestinationCard({
               borderRadius: t.radius.full,
             }}
           >
-            <Text variant="label" style={{ color: t.colors.textOnPrimary, fontSize: 12, lineHeight: 16 }}>
+            <Text
+              variant="label"
+              style={{ color: t.colors.textOnPrimary, fontSize: 12, lineHeight: 16 }}
+            >
               Explore
             </Text>
           </View>
@@ -181,10 +198,18 @@ export function DestinationCard({
           </Text>
         </View>
         <View style={{ position: 'absolute', bottom: 10, left: 10, right: 10, gap: 2 }}>
-          <Text variant="label" numberOfLines={1} style={{ color: t.colors.onMedia, fontSize: 14, lineHeight: 18 }}>
+          <Text
+            variant="label"
+            numberOfLines={1}
+            style={{ color: t.colors.onMedia, fontSize: 14, lineHeight: 18 }}
+          >
             {d.name}
           </Text>
-          <Text variant="caption" numberOfLines={1} style={{ color: t.colors.heroTextMuted, fontSize: 11, lineHeight: 14 }}>
+          <Text
+            variant="caption"
+            numberOfLines={1}
+            style={{ color: t.colors.heroTextMuted, fontSize: 11, lineHeight: 14 }}
+          >
             {d.region}
           </Text>
         </View>
@@ -196,10 +221,19 @@ export function DestinationCard({
     <Card
       onPress={open}
       accessibilityLabel={`${d.name}, ${d.region}`}
-      style={{ padding: t.spacing.sm + 2, flexDirection: 'row', gap: t.spacing.md, alignItems: 'center' }}
+      style={{
+        padding: t.spacing.sm + 2,
+        flexDirection: 'row',
+        gap: t.spacing.md,
+        alignItems: 'center',
+      }}
     >
       <View style={{ position: 'relative' }}>
-        <RemoteImage uri={d.coverImageUrl} alt={d.name} style={{ width: 96, height: 96, borderRadius: t.radius.md }} />
+        <RemoteImage
+          uri={d.coverImageUrl}
+          alt={d.name}
+          style={{ width: 96, height: 96, borderRadius: t.radius.md }}
+        />
         {d.avgRating > 0 ? (
           <View
             style={{

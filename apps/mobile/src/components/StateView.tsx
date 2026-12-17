@@ -23,21 +23,59 @@ export interface StateViewProps {
 export function StateView({ kind, title, body, actionLabel, onAction }: StateViewProps) {
   const t = useTheme();
   const copy = {
-    loading: { title: en.common.loading, body: undefined, icon: undefined, bg: t.colors.primarySoft, iconColor: 'primary' as keyof ColorTokens },
-    empty: { title: en.states.emptyTitle, body: undefined, icon: 'compass-outline' as IconName, bg: t.colors.primarySoft, iconColor: 'primary' as keyof ColorTokens },
-    error: { title: en.states.errorTitle, body: en.states.errorBody, icon: 'alert-circle-outline' as IconName, bg: t.colors.dangerSoft, iconColor: 'dangerText' as keyof ColorTokens },
-    offline: { title: en.states.offlineTitle, body: en.states.offlineBody, icon: 'cloud-offline-outline' as IconName, bg: t.colors.surfaceRaised, iconColor: 'textMuted' as keyof ColorTokens },
+    loading: {
+      title: en.common.loading,
+      body: undefined,
+      icon: undefined,
+      bg: t.colors.primarySoft,
+      iconColor: 'primary' as keyof ColorTokens,
+    },
+    empty: {
+      title: en.states.emptyTitle,
+      body: undefined,
+      icon: 'compass-outline' as IconName,
+      bg: t.colors.primarySoft,
+      iconColor: 'primary' as keyof ColorTokens,
+    },
+    error: {
+      title: en.states.errorTitle,
+      body: en.states.errorBody,
+      icon: 'alert-circle-outline' as IconName,
+      bg: t.colors.dangerSoft,
+      iconColor: 'dangerText' as keyof ColorTokens,
+    },
+    offline: {
+      title: en.states.offlineTitle,
+      body: en.states.offlineBody,
+      icon: 'cloud-offline-outline' as IconName,
+      bg: t.colors.surfaceRaised,
+      iconColor: 'textMuted' as keyof ColorTokens,
+    },
   }[kind];
 
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={{ alignItems: 'center', justifyContent: 'center', padding: t.spacing.xxl, gap: t.spacing.md }}
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: t.spacing.xxl,
+        gap: t.spacing.md,
+      }}
     >
       {kind === 'loading' ? (
         <ActivityIndicator color={t.colors.primary} size="large" />
       ) : copy.icon ? (
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: copy.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: copy.bg,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <Icon name={copy.icon} size={30} color={copy.iconColor} />
         </View>
       ) : null}
@@ -51,7 +89,9 @@ export function StateView({ kind, title, body, actionLabel, onAction }: StateVie
       ) : null}
       {onAction && kind !== 'loading' ? (
         <Button
-          label={actionLabel ?? (kind === 'error' || kind === 'offline' ? en.common.retry : 'Continue')}
+          label={
+            actionLabel ?? (kind === 'error' || kind === 'offline' ? en.common.retry : 'Continue')
+          }
           fullWidth={false}
           variant="secondary"
           onPress={onAction}

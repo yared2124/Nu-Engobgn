@@ -99,7 +99,11 @@ function RegisterForm() {
                 height: 20,
                 borderRadius: 6,
                 borderWidth: 1.5,
-                borderColor: errors.acceptedTerms ? t.colors.danger : accepted ? t.colors.primary : t.colors.border,
+                borderColor: errors.acceptedTerms
+                  ? t.colors.danger
+                  : accepted
+                    ? t.colors.primary
+                    : t.colors.border,
                 backgroundColor: accepted ? t.colors.primary : 'transparent',
                 alignItems: 'center',
                 justifyContent: 'center',

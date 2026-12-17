@@ -55,9 +55,7 @@ function PermissionCheckboxes({
             />
             <span
               className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
-                checked
-                  ? 'border-brand-500 bg-brand-500 text-white'
-                  : 'border-hint/60 bg-surface'
+                checked ? 'border-brand-500 bg-brand-500 text-white' : 'border-hint/60 bg-surface'
               }`}
             >
               {checked && <Check className="h-3 w-3" />}
@@ -92,8 +90,8 @@ export default function UsersPage() {
   const [inviteName, setInviteName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<Role>('CONTENT_EDITOR');
-  const [invitePerms, setInvitePerms] = useState<AdminPermission[]>(
-    () => getDefaultPermissionsForRole('CONTENT_EDITOR'),
+  const [invitePerms, setInvitePerms] = useState<AdminPermission[]>(() =>
+    getDefaultPermissionsForRole('CONTENT_EDITOR'),
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -272,7 +270,9 @@ export default function UsersPage() {
                         {perms.length === 0 ? (
                           <Pill variant="gray">Mobile only</Pill>
                         ) : (
-                          <Pill variant={perms.length === ADMIN_PERMISSIONS.length ? 'navy' : 'green'}>
+                          <Pill
+                            variant={perms.length === ADMIN_PERMISSIONS.length ? 'navy' : 'green'}
+                          >
                             <ShieldCheck className="h-3 w-3" />
                             {perms.length} / {ADMIN_PERMISSIONS.length} enabled
                           </Pill>

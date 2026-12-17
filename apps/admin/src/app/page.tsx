@@ -137,8 +137,10 @@ export default function DashboardPage() {
           ? state.bookings.filter((b) => b.status === 'PENDING')
           : [...state.bookings].sort((a, b) => {
               // Surface overdue/pending first, then newest
-              const aPriority = a.status === 'PENDING' ? (isBookingOverdue(a, new Date(), slaHours) ? 0 : 1) : 2;
-              const bPriority = b.status === 'PENDING' ? (isBookingOverdue(b, new Date(), slaHours) ? 0 : 1) : 2;
+              const aPriority =
+                a.status === 'PENDING' ? (isBookingOverdue(a, new Date(), slaHours) ? 0 : 1) : 2;
+              const bPriority =
+                b.status === 'PENDING' ? (isBookingOverdue(b, new Date(), slaHours) ? 0 : 1) : 2;
               if (aPriority !== bPriority) return aPriority - bPriority;
               return b.createdAt.localeCompare(a.createdAt);
             });
@@ -446,7 +448,9 @@ export default function DashboardPage() {
                           </span>
                         </td>
                         <td className="whitespace-nowrap py-3.5 pr-2 text-center align-middle tabular-nums text-muted">
-                          <div>{b.guestCount} {b.guestCount === 1 ? 'Guest' : 'Guests'}</div>
+                          <div>
+                            {b.guestCount} {b.guestCount === 1 ? 'Guest' : 'Guests'}
+                          </div>
                           {b.status === 'PENDING' && (
                             <div
                               className={`text-[10px] ${

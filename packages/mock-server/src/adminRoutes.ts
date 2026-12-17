@@ -25,7 +25,14 @@ import {
   type Router,
 } from './helpers';
 import { ratingStats } from './travelerRoutes';
-import type { DestinationRow, ImageRecord, ProviderRow, ServiceRow, SharedDb, UserRow } from './types';
+import type {
+  DestinationRow,
+  ImageRecord,
+  ProviderRow,
+  ServiceRow,
+  SharedDb,
+  UserRow,
+} from './types';
 import { normalizeUploadUrl, saveUploadedImage } from './uploads';
 
 function isPublishReady(d: DestinationRow): boolean {
@@ -224,7 +231,11 @@ const contentStatusSchema = z.enum([
   ContentStatus.UNPUBLISHED,
   ContentStatus.ARCHIVED,
 ]);
-const serviceTypeSchema = z.enum([ServiceType.HOTEL, ServiceType.TOUR_GUIDE, ServiceType.TOUR_PACKAGE]);
+const serviceTypeSchema = z.enum([
+  ServiceType.HOTEL,
+  ServiceType.TOUR_GUIDE,
+  ServiceType.TOUR_PACKAGE,
+]);
 const bookingStatusSchema = z.enum([
   BookingStatus.PENDING,
   BookingStatus.CONFIRMED,
@@ -260,7 +271,10 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
   });
 
   r.post('/admin/mfa/verify', (ctx) => {
-    const { code } = parse(z.object({ code: z.string().regex(/^\d{6}$/, 'Enter a 6-digit TOTP code') }), ctx.body);
+    const { code } = parse(
+      z.object({ code: z.string().regex(/^\d{6}$/, 'Enter a 6-digit TOTP code') }),
+      ctx.body,
+    );
     void code;
     const actor = currentAdminOf(ctx.db, ctx.header('x-admin-id'));
     ctx.db.mfaVerified = true;
@@ -373,7 +387,12 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
         'DESTINATION_UPDATED',
         'Destination',
         existing.slug,
-        { name: existing.name, region: existing.region, status: existing.status, images: existing.images.length },
+        {
+          name: existing.name,
+          region: existing.region,
+          status: existing.status,
+          images: existing.images.length,
+        },
         ctx.now,
       );
     } else {
@@ -446,7 +465,15 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     const today = ctx.now.toISOString().slice(0, 10);
     dest.lastVerifiedAt = today;
     dest.updatedAt = ctx.now.toISOString();
-    addAudit(ctx.db, actor, 'DESTINATION_VERIFIED', 'Destination', dest.slug, { lastVerifiedAt: today }, ctx.now);
+    addAudit(
+      ctx.db,
+      actor,
+      'DESTINATION_VERIFIED',
+      'Destination',
+      dest.slug,
+      { lastVerifiedAt: today },
+      ctx.now,
+    );
     return ok(buildAdminState(ctx.db));
   });
 
@@ -558,7 +585,9 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
       ctx.body,
     );
     const actor = currentAdminOf(ctx.db, ctx.header('x-admin-id'));
-    const existing = input.id ? ctx.db.services.find((s) => s.id === input.id && s.providerId === provider.id) : undefined;
+    const existing = input.id
+      ? ctx.db.services.find((s) => s.id === input.id && s.providerId === provider.id)
+      : undefined;
     if (existing) {
       Object.assign(existing, {
         type: input.type,
@@ -573,10 +602,27 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     } else {
       const details: ServiceRow['details'] =
         input.type === 'HOTEL'
-          ? { kind: 'HOTEL', starRating: 3, amenities: ['Wi-Fi'], checkInTime: '14:00', checkOutTime: '11:00' }
+          ? {
+              kind: 'HOTEL',
+              starRating: 3,
+              amenities: ['Wi-Fi'],
+              checkInTime: '14:00',
+              checkOutTime: '11:00',
+            }
           : input.type === 'TOUR_GUIDE'
-            ? { kind: 'TOUR_GUIDE', languages: ['English', 'Amharic'], licenseNo: null, specialties: ['Culture'] }
-            : { kind: 'TOUR_PACKAGE', durationDays: 3, inclusions: ['Guide'], exclusions: ['Flights'], itinerary: [] };
+            ? {
+                kind: 'TOUR_GUIDE',
+                languages: ['English', 'Amharic'],
+                licenseNo: null,
+                specialties: ['Culture'],
+              }
+            : {
+                kind: 'TOUR_PACKAGE',
+                durationDays: 3,
+                inclusions: ['Guide'],
+                exclusions: ['Flights'],
+                itinerary: [],
+              };
       const svc: ServiceRow = {
         id: uuid(),
         providerId: provider.id,
@@ -590,7 +636,8 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
         status: input.status,
         images: [],
         details,
-        cancellationNote: 'Cancellation terms are agreed with the provider once your request is confirmed.',
+        cancellationNote:
+          'Cancellation terms are agreed with the provider once your request is confirmed.',
       };
       ctx.db.services.push(svc);
     }
@@ -623,7 +670,8 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     const prevStatus = booking.status;
 
     let reason: string | null = body.reason?.trim() || null;
-    let adminNote: string | null | undefined = body.adminNote !== undefined ? body.adminNote.trim() || null : undefined;
+    let adminNote: string | null | undefined =
+      body.adminNote !== undefined ? body.adminNote.trim() || null : undefined;
     let noteVisible = body.shareWithUser ?? true;
 
     if (body.toStatus === 'REJECTED') {
@@ -657,7 +705,10 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
   r.post('/admin/reviews/:id/moderate', (ctx) => {
     const rv = ctx.db.reviews.find((r) => r.id === ctx.params.id);
     if (!rv) throw notFound('Review not found.');
-    const body = parse(z.object({ nextStatus: reviewStatusSchema, reason: z.string().optional() }), ctx.body);
+    const body = parse(
+      z.object({ nextStatus: reviewStatusSchema, reason: z.string().optional() }),
+      ctx.body,
+    );
     const actor = currentAdminOf(ctx.db, ctx.header('x-admin-id'));
     const prevStatus = rv.status;
     rv.status = body.nextStatus;
@@ -699,7 +750,12 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
       `REVIEW_${body.nextStatus}`,
       'Review',
       rv.id,
-      { destination: dest?.name ?? rv.destinationId, from: prevStatus, to: body.nextStatus, reason: body.reason ?? null },
+      {
+        destination: dest?.name ?? rv.destinationId,
+        from: prevStatus,
+        to: body.nextStatus,
+        reason: body.reason ?? null,
+      },
       ctx.now,
     );
     return ok(buildAdminState(ctx.db));
@@ -732,7 +788,15 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     const actor = currentAdminOf(ctx.db, ctx.header('x-admin-id'));
     const prev = user.role;
     user.role = role;
-    addAudit(ctx.db, actor, 'USER_ROLE_CHANGED', 'User', user.email, { from: prev, to: role }, ctx.now);
+    addAudit(
+      ctx.db,
+      actor,
+      'USER_ROLE_CHANGED',
+      'User',
+      user.email,
+      { from: prev, to: role },
+      ctx.now,
+    );
     return ok(buildAdminState(ctx.db));
   });
 
@@ -749,7 +813,8 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     if (status === 'SUSPENDED') {
       for (const s of ctx.db.sessions) if (s.userId === user.id) s.revokedAt ??= ctx.now.getTime();
     }
-    const action = prev === 'UNVERIFIED' && status === 'ACTIVE' ? 'USER_VERIFIED' : `USER_STATUS_${status}`;
+    const action =
+      prev === 'UNVERIFIED' && status === 'ACTIVE' ? 'USER_VERIFIED' : `USER_STATUS_${status}`;
     addAudit(ctx.db, actor, action, 'User', user.email, { from: prev, to: status }, ctx.now);
     return ok(buildAdminState(ctx.db));
   });

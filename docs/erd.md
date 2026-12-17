@@ -215,14 +215,14 @@ erDiagram
 
 ## Design notes
 
-| Topic | Decision |
-|---|---|
-| Services | One `Service` table with `type` plus 1:1 detail tables, so `Booking` has a single foreign key (no polymorphic reference). |
-| Ownership | `Trip.userId`, `Booking.userId`, `Favorite.userId`, `Notification.userId` come from the verified token; every query filters by it (IDOR tests). |
-| History safety | `Booking`, `BookingStatusHistory` and `Service` use `RESTRICT`; deleted accounts are **anonymized** (status DELETED, profile cleared) rather than row-deleted, so booking and audit history survive (PRV-05). |
-| Booking integrity | `serviceSnapshot`, `version` (optimistic locking), `UNIQUE(userId, idempotencyKey)` and a partial unique index allowing one PENDING request per user/service/start date. |
-| Reviews | `UNIQUE(userId, destinationId)`; `avgRating` and `reviewCount` on `Destination` are recomputed in the same transaction as moderation. |
-| Trips | `UNIQUE(tripId, displayOrder)` made deferrable so items can be reordered in one transaction; `Trip` and `TripItem` never reference `Booking` status. |
-| Dates | Trip and booking dates are `date` (no time zone); timestamps are UTC (GR-6). |
-| Constraints in SQL | CHECK constraints, GIN full-text and trigram indexes, the partial unique index and the append-only audit rule are in `apps/api/prisma/sql-notes.md` because Prisma cannot express them. |
-| Cardinality | A user has many trips; a trip has many items; each item references exactly one published destination (validated by the API). |
+| Topic              | Decision                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Services           | One `Service` table with `type` plus 1:1 detail tables, so `Booking` has a single foreign key (no polymorphic reference).                                                                                     |
+| Ownership          | `Trip.userId`, `Booking.userId`, `Favorite.userId`, `Notification.userId` come from the verified token; every query filters by it (IDOR tests).                                                               |
+| History safety     | `Booking`, `BookingStatusHistory` and `Service` use `RESTRICT`; deleted accounts are **anonymized** (status DELETED, profile cleared) rather than row-deleted, so booking and audit history survive (PRV-05). |
+| Booking integrity  | `serviceSnapshot`, `version` (optimistic locking), `UNIQUE(userId, idempotencyKey)` and a partial unique index allowing one PENDING request per user/service/start date.                                      |
+| Reviews            | `UNIQUE(userId, destinationId)`; `avgRating` and `reviewCount` on `Destination` are recomputed in the same transaction as moderation.                                                                         |
+| Trips              | `UNIQUE(tripId, displayOrder)` made deferrable so items can be reordered in one transaction; `Trip` and `TripItem` never reference `Booking` status.                                                          |
+| Dates              | Trip and booking dates are `date` (no time zone); timestamps are UTC (GR-6).                                                                                                                                  |
+| Constraints in SQL | CHECK constraints, GIN full-text and trigram indexes, the partial unique index and the append-only audit rule are in `apps/api/prisma/sql-notes.md` because Prisma cannot express them.                       |
+| Cardinality        | A user has many trips; a trip has many items; each item references exactly one published destination (validated by the API).                                                                                  |

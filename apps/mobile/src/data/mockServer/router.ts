@@ -39,7 +39,9 @@ export class Router {
   readonly routes: Route[] = [];
   private add(method: string, path: string, handler: Handler) {
     const keys: string[] = [];
-    const regex = new RegExp('^' + path.replace(/:([A-Za-z]+)/g, (_m, k: string) => (keys.push(k), '([^/]+)')) + '/?$');
+    const regex = new RegExp(
+      '^' + path.replace(/:([A-Za-z]+)/g, (_m, k: string) => (keys.push(k), '([^/]+)')) + '/?$',
+    );
     this.routes.push({ method, path, regex, keys, handler });
   }
   get = (p: string, h: Handler) => this.add('GET', p, h);
@@ -64,4 +66,5 @@ export class Router {
 export const ok = (body: unknown): MockResponse => ({ status: 200, body });
 export const created = (body: unknown): MockResponse => ({ status: 201, body });
 export const noContent = (): MockResponse => ({ status: 204, body: null });
-export const isResponse = (v: unknown): v is MockResponse => typeof v === 'object' && v !== null && 'status' in v && 'body' in v;
+export const isResponse = (v: unknown): v is MockResponse =>
+  typeof v === 'object' && v !== null && 'status' in v && 'body' in v;

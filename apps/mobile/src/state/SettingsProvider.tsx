@@ -17,7 +17,11 @@ const DEFAULTS: Settings = {
 };
 const KEY = 'nu.settings.v1';
 
-const Ctx = createContext<{ settings: Settings; update: (p: Partial<Settings>) => void; ready: boolean }>({
+const Ctx = createContext<{
+  settings: Settings;
+  update: (p: Partial<Settings>) => void;
+  ready: boolean;
+}>({
   settings: DEFAULTS,
   update: () => {},
   ready: false,

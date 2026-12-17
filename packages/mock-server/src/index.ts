@@ -22,7 +22,12 @@ import { resolveUploadUrls } from './uploads';
 
 export { buildUnifiedSeed, DEMO_ACCOUNTS } from './seed';
 export { buildAdminState } from './adminRoutes';
-export { parseMultipartImage, readUploadedImage, saveUploadedImage, resolveUploadUrls } from './uploads';
+export {
+  parseMultipartImage,
+  readUploadedImage,
+  saveUploadedImage,
+  resolveUploadUrls,
+} from './uploads';
 export type { SharedDb } from './types';
 
 export interface SharedMockAppOptions {
@@ -133,7 +138,10 @@ export function createSharedMockApp(opts: SharedMockAppOptions = {}) {
     saveDb();
     return {
       status: response.status,
-      body: response.body == null ? null : resolveUploadUrls(JSON.parse(JSON.stringify(response.body)), origin),
+      body:
+        response.body == null
+          ? null
+          : resolveUploadUrls(JSON.parse(JSON.stringify(response.body)), origin),
     };
   }
 

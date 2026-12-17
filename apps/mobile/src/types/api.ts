@@ -2,7 +2,15 @@
  * Response shapes of the REST API (SRS section 8). The mock server in src/data returns exactly these,
  * so replacing it with the real backend requires no screen changes. Move to packages/shared when the API is built.
  */
-import type { BookingStatus, NotificationType, ReviewStatus, Role, ServiceType, TripStatus, UserStatus } from '@nu/shared';
+import type {
+  BookingStatus,
+  NotificationType,
+  ReviewStatus,
+  Role,
+  ServiceType,
+  TripStatus,
+  UserStatus,
+} from '@nu/shared';
 
 export interface Page<T> {
   items: T[];
@@ -137,9 +145,21 @@ export interface ServiceSummary {
   coverImageUrl: string | null;
 }
 export type ServiceDetails =
-  | { kind: 'HOTEL'; starRating: number | null; amenities: string[]; checkInTime: string | null; checkOutTime: string | null }
+  | {
+      kind: 'HOTEL';
+      starRating: number | null;
+      amenities: string[];
+      checkInTime: string | null;
+      checkOutTime: string | null;
+    }
   | { kind: 'TOUR_GUIDE'; languages: string[]; licenseNo: string | null; specialties: string[] }
-  | { kind: 'TOUR_PACKAGE'; durationDays: number; inclusions: string[]; exclusions: string[]; itinerary: { day: number; title: string }[] };
+  | {
+      kind: 'TOUR_PACKAGE';
+      durationDays: number;
+      inclusions: string[];
+      exclusions: string[];
+      itinerary: { day: number; title: string }[];
+    };
 export interface ServiceDetail extends ServiceSummary {
   description: string;
   phone: string | null;
@@ -161,7 +181,14 @@ export interface BookingHistoryEntry {
 export interface BookingDto {
   id: string;
   status: BookingStatus;
-  service: { id: string; name: string; type: ServiceType; providerName: string; priceFromEtb: number | null; priceToEtb: number | null };
+  service: {
+    id: string;
+    name: string;
+    type: ServiceType;
+    providerName: string;
+    priceFromEtb: number | null;
+    priceToEtb: number | null;
+  };
   startDate: string;
   endDate: string | null;
   guestCount: number;

@@ -14,7 +14,14 @@ export function SectionHeader({
   onAction?: () => void;
 }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 12,
+      }}
+    >
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="heading" accessibilityRole="header">
           {title}

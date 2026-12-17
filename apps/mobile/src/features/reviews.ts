@@ -21,14 +21,24 @@ function useInvalidateReviews(destinationId: string) {
 }
 export function useCreateReview(destinationId: string) {
   const done = useInvalidateReviews(destinationId);
-  return useMutation({ mutationFn: (b: CreateReviewInput) => api.reviews.create(destinationId, b), onSuccess: done });
+  return useMutation({
+    mutationFn: (b: CreateReviewInput) => api.reviews.create(destinationId, b),
+    onSuccess: done,
+  });
 }
 export function useUpdateReview(destinationId: string) {
   const done = useInvalidateReviews(destinationId);
-  return useMutation({ mutationFn: ({ id, ...b }: { id: string } & Partial<CreateReviewInput>) => api.reviews.update(id, b), onSuccess: done });
+  return useMutation({
+    mutationFn: ({ id, ...b }: { id: string } & Partial<CreateReviewInput>) =>
+      api.reviews.update(id, b),
+    onSuccess: done,
+  });
 }
 export function useDeleteReview(destinationId: string) {
   const done = useInvalidateReviews(destinationId);
   return useMutation({ mutationFn: (id: string) => api.reviews.remove(id), onSuccess: done });
 }
-export const useReportReview = () => useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => api.reviews.report(id, reason) });
+export const useReportReview = () =>
+  useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => api.reviews.report(id, reason),
+  });

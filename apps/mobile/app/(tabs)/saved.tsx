@@ -1,7 +1,14 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
-import { DestinationCard, Icon, QueryBoundary, Screen, StateView, Text } from '../../src/components';
+import {
+  DestinationCard,
+  Icon,
+  QueryBoundary,
+  Screen,
+  StateView,
+  Text,
+} from '../../src/components';
 import { flatten, useFavorites } from '../../src/features/destinations';
 import { useAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
@@ -19,7 +26,9 @@ export default function Saved() {
           title="Save places you love"
           body="Log in to build a personal wishlist of Ethiopian destinations you can open anytime."
           actionLabel="Log in or sign up"
-          onAction={() => router.push({ pathname: '/(auth)/login', params: { returnTo: '/(tabs)/saved' } })}
+          onAction={() =>
+            router.push({ pathname: '/(auth)/login', params: { returnTo: '/(tabs)/saved' } })
+          }
         />
       </Screen>
     );
@@ -36,14 +45,25 @@ export default function Saved() {
       >
         <View style={{ gap: t.spacing.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: t.colors.accentSoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <Icon name="heart" size={16} color="accent" />
             </View>
             <Text variant="label" color="textMuted">
               {items.length} {items.length === 1 ? 'saved destination' : 'saved destinations'}
             </Text>
           </View>
-          {items.map((d) => <DestinationCard key={d.id} d={d} />)}
+          {items.map((d) => (
+            <DestinationCard key={d.id} d={d} />
+          ))}
         </View>
       </QueryBoundary>
     </Screen>

@@ -14,7 +14,12 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
   const [simulated, setSimulated] = useState(isSimulatedOffline());
 
   useEffect(() => {
-    const unsub = NetInfo.addEventListener((s) => setDevice({ connected: s.isConnected !== false && s.isInternetReachable !== false, wifi: s.type === 'wifi' }));
+    const unsub = NetInfo.addEventListener((s) =>
+      setDevice({
+        connected: s.isConnected !== false && s.isInternetReachable !== false,
+        wifi: s.type === 'wifi',
+      }),
+    );
     const unsubSim = subscribeSimulatedOffline(setSimulated);
     return () => {
       unsub();
@@ -22,7 +27,10 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ isOnline: device.connected && !simulated, isWifi: device.wifi }), [device, simulated]);
+  const value = useMemo(
+    () => ({ isOnline: device.connected && !simulated, isWifi: device.wifi }),
+    [device, simulated],
+  );
   useEffect(() => onlineManager.setOnline(value.isOnline), [value.isOnline]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -38,9 +38,16 @@ export class ApiErrorFilter implements ExceptionFilter {
       return res.status(status).json(body);
     }
 
-    this.logger.error({ requestId, err: exception instanceof Error ? exception.message : 'unknown' });
+    this.logger.error({
+      requestId,
+      err: exception instanceof Error ? exception.message : 'unknown',
+    });
     const body: ApiErrorBody = {
-      error: { code: ErrorCode.INTERNAL_ERROR, message: 'Something went wrong. Please try again.', requestId },
+      error: {
+        code: ErrorCode.INTERNAL_ERROR,
+        message: 'Something went wrong. Please try again.',
+        requestId,
+      },
     };
     return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(body);
   }

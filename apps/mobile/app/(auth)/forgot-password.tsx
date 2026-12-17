@@ -19,7 +19,10 @@ function ForgotPasswordForm() {
     setError(null);
     try {
       await api.auth.forgotPassword(email.trim().toLowerCase());
-      router.replace({ pathname: '/(auth)/reset-password', params: { email: email.trim().toLowerCase() } });
+      router.replace({
+        pathname: '/(auth)/reset-password',
+        params: { email: email.trim().toLowerCase() },
+      });
     } catch (e) {
       setError(errorMessage(e));
     } finally {

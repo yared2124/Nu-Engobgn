@@ -14,7 +14,15 @@ export interface TripFormValues {
 }
 
 /** Shared by Create and Edit trip. Mirrors the server rules: title required, end date not before start date (FR-TRIP-07). */
-export function TripForm({ initial, submitLabel, onSubmit }: { initial?: Partial<TripFormValues>; submitLabel: string; onSubmit: (v: TripFormValues) => Promise<void> }) {
+export function TripForm({
+  initial,
+  submitLabel,
+  onSubmit,
+}: {
+  initial?: Partial<TripFormValues>;
+  submitLabel: string;
+  onSubmit: (v: TripFormValues) => Promise<void>;
+}) {
   const t = useTheme();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -26,10 +34,21 @@ export function TripForm({ initial, submitLabel, onSubmit }: { initial?: Partial
 
   async function submit() {
     setFormError(null);
-    const parsed = createTripSchema.safeParse({ title, description: description || undefined, startDate: startDate ?? '', endDate: endDate ?? '' });
+    const parsed = createTripSchema.safeParse({
+      title,
+      description: description || undefined,
+      startDate: startDate ?? '',
+      endDate: endDate ?? '',
+    });
     if (!parsed.success) {
       const e: Record<string, string> = {};
-      for (const i of parsed.error.issues) e[String(i.path[0])] ??= i.path[0] === 'startDate' || i.path[0] === 'endDate' ? (i.message.startsWith('Use') ? 'Choose a date' : i.message) : i.message;
+      for (const i of parsed.error.issues)
+        e[String(i.path[0])] ??=
+          i.path[0] === 'startDate' || i.path[0] === 'endDate'
+            ? i.message.startsWith('Use')
+              ? 'Choose a date'
+              : i.message
+            : i.message;
       return setErrors(e);
     }
     setErrors({});
@@ -46,10 +65,40 @@ export function TripForm({ initial, submitLabel, onSubmit }: { initial?: Partial
   return (
     <View style={{ gap: t.spacing.lg }}>
       {formError ? <Banner kind="danger" message={formError} /> : null}
-      <TextField label="Trip name" value={title} onChangeText={setTitle} error={errors.title} maxLength={100} placeholder="Northern Ethiopia Journey" />
-      <TextField label="Notes (optional)" value={description} onChangeText={setDescription} error={errors.description} multiline maxLength={500} hint={`${description.length}/500`} />
-      <DateField label="Start date" value={startDate} onChange={(v) => { setStart(v); if (v && endDate && endDate < v) setEnd(v); }} error={errors.startDate} min={initial?.startDate ? undefined : todayEat()} />
-      <DateField label="End date" value={endDate} onChange={setEnd} error={errors.endDate} min={startDate ?? undefined} />
+      <TextField
+        label="Trip name"
+        value={title}
+        onChangeText={setTitle}
+        error={errors.title}
+        maxLength={100}
+        placeholder="Northern Ethiopia Journey"
+      />
+      <TextField
+        label="Notes (optional)"
+        value={description}
+        onChangeText={setDescription}
+        error={errors.description}
+        multiline
+        maxLength={500}
+        hint={`${description.length}/500`}
+      />
+      <DateField
+        label="Start date"
+        value={startDate}
+        onChange={(v) => {
+          setStart(v);
+          if (v && endDate && endDate < v) setEnd(v);
+        }}
+        error={errors.startDate}
+        min={initial?.startDate ? undefined : todayEat()}
+      />
+      <DateField
+        label="End date"
+        value={endDate}
+        onChange={setEnd}
+        error={errors.endDate}
+        min={startDate ?? undefined}
+      />
       <Button label={submitLabel} loading={busy} onPress={() => void submit()} />
     </View>
   );

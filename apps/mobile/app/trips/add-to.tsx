@@ -22,7 +22,17 @@ export default function AddToTrip() {
   const trips = useTrips();
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  if (status !== 'authed') return <Screen><Banner kind="warning" message="Log in to add places to a trip." actionLabel="Log in" onAction={() => router.replace('/(auth)/login')} /></Screen>;
+  if (status !== 'authed')
+    return (
+      <Screen>
+        <Banner
+          kind="warning"
+          message="Log in to add places to a trip."
+          actionLabel="Log in"
+          onAction={() => router.replace('/(auth)/login')}
+        />
+      </Screen>
+    );
   const list = trips.data?.items ?? [];
 
   async function addTo(tripId: string, title: string) {
@@ -32,7 +42,10 @@ export default function AddToTrip() {
       void qc.invalidateQueries({ queryKey: keys.trips });
       void qc.invalidateQueries({ queryKey: keys.trip(tripId) });
       Alert.alert('Added to your trip', `Saved in "${title}". Nothing has been booked.`, [
-        { text: 'View trip', onPress: () => router.replace({ pathname: '/trips/[id]', params: { id: tripId } }) },
+        {
+          text: 'View trip',
+          onPress: () => router.replace({ pathname: '/trips/[id]', params: { id: tripId } }),
+        },
         { text: 'Done', onPress: () => router.back() },
       ]);
     } catch (e) {
@@ -43,21 +56,46 @@ export default function AddToTrip() {
   }
   return (
     <Screen>
-      <Banner kind="info" message="This only adds the place to your private plan. It does not book or reserve anything." />
-      <QueryBoundary query={trips} isEmpty={list.length === 0} emptyTitle="You have no trips yet" emptyBody="Create a trip and we will add this place to it.">
+      <Banner
+        kind="info"
+        message="This only adds the place to your private plan. It does not book or reserve anything."
+      />
+      <QueryBoundary
+        query={trips}
+        isEmpty={list.length === 0}
+        emptyTitle="You have no trips yet"
+        emptyBody="Create a trip and we will add this place to it."
+      >
         <View style={{ gap: t.spacing.md }}>
           {list.map((trip) => (
-            <Card key={trip.id} style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
+            <Card
+              key={trip.id}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}
+            >
               <View style={{ flex: 1 }}>
                 <Text variant="subheading">{trip.title}</Text>
-                <Text variant="caption" color="textMuted">{formatRange(trip.startDate, trip.endDate)} · {trip.itemCount} places</Text>
+                <Text variant="caption" color="textMuted">
+                  {formatRange(trip.startDate, trip.endDate)} · {trip.itemCount} places
+                </Text>
               </View>
-              <Button label="Add" fullWidth={false} loading={busyId === trip.id} onPress={() => void addTo(trip.id, trip.title)} />
+              <Button
+                label="Add"
+                fullWidth={false}
+                loading={busyId === trip.id}
+                onPress={() => void addTo(trip.id, trip.title)}
+              />
             </Card>
           ))}
         </View>
       </QueryBoundary>
-      <Button label="Create a new trip" variant="secondary" leading={<Icon name="add" size={22} color="primary" />} onPress={() => router.replace({ pathname: '/trips/new', params: { addDestinationId: destinationId } })} />
+      <Button
+        label="Create a new trip"
+        variant="secondary"
+        leading={<Icon name="add" size={22} color="primary" />}
+        onPress={() =>
+          router.replace({ pathname: '/trips/new', params: { addDestinationId: destinationId } })
+        }
+      />
     </Screen>
   );
 }

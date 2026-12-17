@@ -13,7 +13,11 @@ const MIME_TO_EXT: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-export function inferImageMime(mimeType?: string | null, filename?: string | null, uri?: string): string {
+export function inferImageMime(
+  mimeType?: string | null,
+  filename?: string | null,
+  uri?: string,
+): string {
   const raw = mimeType?.toLowerCase().split(';')[0]?.trim();
   if (raw === 'image/jpg') return 'image/jpeg';
   if (raw) return raw;
@@ -23,8 +27,7 @@ export function inferImageMime(mimeType?: string | null, filename?: string | nul
 }
 
 export type AvatarValidationResult =
-  | { ok: true; mimeType: string; filename: string }
-  | { ok: false; error: string };
+  { ok: true; mimeType: string; filename: string } | { ok: false; error: string };
 
 export function validateAvatarAsset(input: {
   mimeType?: string | null;
@@ -34,15 +37,22 @@ export function validateAvatarAsset(input: {
 }): AvatarValidationResult {
   const mimeType = inferImageMime(input.mimeType, input.filename, input.uri);
   if (!(IMAGE_MIME_TYPES as readonly string[]).includes(mimeType)) {
-    return { ok: false, error: 'Unsupported image format. Please choose a JPG, PNG, or WebP photo.' };
+    return {
+      ok: false,
+      error: 'Unsupported image format. Please choose a JPG, PNG, or WebP photo.',
+    };
   }
   if (input.fileSize != null && input.fileSize > LIMITS.IMAGE_MAX_BYTES) {
     const sizeMb = (input.fileSize / (1024 * 1024)).toFixed(1);
     const maxMb = Math.round(LIMITS.IMAGE_MAX_BYTES / (1024 * 1024));
-    return { ok: false, error: `Photo is ${sizeMb} MB. Please choose an image ${maxMb} MB or smaller.` };
+    return {
+      ok: false,
+      error: `Photo is ${sizeMb} MB. Please choose an image ${maxMb} MB or smaller.`,
+    };
   }
   const ext = MIME_TO_EXT[mimeType] ?? 'jpg';
-  const rawName = input.filename?.trim() || input.uri?.split('/').pop()?.split('?')[0] || `avatar.${ext}`;
+  const rawName =
+    input.filename?.trim() || input.uri?.split('/').pop()?.split('?')[0] || `avatar.${ext}`;
   const filename = rawName.includes('.') ? rawName : `${rawName}.${ext}`;
   return { ok: true, mimeType, filename };
 }

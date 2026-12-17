@@ -50,16 +50,27 @@ export function saveUploadedImage(
     .slice(0, 32);
   const filename = `${safeBase || 'image'}-${uuid().slice(0, 8)}${ext}`;
   fs.writeFileSync(path.join(uploadsDir, filename), buffer);
-  return { filename, relativeUrl: `/uploads/${filename}`, size: buffer.length, mimeType: cleanMime };
+  return {
+    filename,
+    relativeUrl: `/uploads/${filename}`,
+    size: buffer.length,
+    mimeType: cleanMime,
+  };
 }
 
-export function readUploadedImage(uploadsDir: string, filename: string): { data: Buffer; contentType: string } | null {
+export function readUploadedImage(
+  uploadsDir: string,
+  filename: string,
+): { data: Buffer; contentType: string } | null {
   const safeName = path.basename(filename);
   if (safeName !== filename || safeName.includes('..')) return null;
   const fullPath = path.join(uploadsDir, safeName);
   if (!fs.existsSync(fullPath)) return null;
   const ext = path.extname(safeName).toLowerCase();
-  return { data: fs.readFileSync(fullPath), contentType: EXT_TO_MIME[ext] ?? 'application/octet-stream' };
+  return {
+    data: fs.readFileSync(fullPath),
+    contentType: EXT_TO_MIME[ext] ?? 'application/octet-stream',
+  };
 }
 
 /** Converts any stored http://<host>/uploads/... back to canonical /uploads/... before persisting. */

@@ -44,6 +44,7 @@ Mock mode adds 350 ms latency, stores its database in AsyncStorage, uses a fixed
 Sample destinations and services (`src/data/seed`, picsum.photos images), the Privacy and Terms text (`app/settings/privacy.tsx`), Google Maps keys, and the Expo push `projectId`.
 
 ## Dependency notes
+
 - `package.json > overrides` pins four `@react-navigation/*` packages. Newer React Navigation releases dropped `query-string`, which Expo Router 4.0.x still imports, so Metro fails without the pin. Remove the overrides after upgrading Expo (`npx expo install --fix`).
 - `react-test-renderer` is pinned to 18.3.1 to match React; npm rejects the React 19 renderer.
 - `src/shared/index.ts` holds the shared enums, limits, error codes and validation schemas. `@nu/shared` is mapped to it in `tsconfig.json` and the Jest config, so imports did not change. Keep it identical to the backend's copy.

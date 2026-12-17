@@ -1,7 +1,14 @@
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { errorMessage } from '../../api/client';
 import { Button, Icon, Text, TextField } from '../../components';
@@ -88,7 +95,12 @@ function GoogleButtonChrome({
 }
 
 /** Live Google OAuth 2.0 flow powered by expo-auth-session when client IDs are configured in .env. */
-function RealGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue with Google' }: GoogleAuthButtonProps) {
+function RealGoogleAuthButton({
+  onSuccess,
+  onError,
+  disabled,
+  label = 'Continue with Google',
+}: GoogleAuthButtonProps) {
   const { signInWithGoogle } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -138,7 +150,8 @@ function RealGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue 
         });
         if (!cancelled) onSuccess();
       } catch (e) {
-        if (!cancelled) onError(errorMessage(e, e instanceof Error ? e.message : 'Google sign-in failed.'));
+        if (!cancelled)
+          onError(errorMessage(e, e instanceof Error ? e.message : 'Google sign-in failed.'));
       } finally {
         if (!cancelled) setBusy(false);
       }
@@ -160,7 +173,14 @@ function RealGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue 
     }
   }
 
-  return <GoogleButtonChrome label={label} loading={busy} disabled={disabled || !request} onPress={() => void handlePress()} />;
+  return (
+    <GoogleButtonChrome
+      label={label}
+      loading={busy}
+      disabled={disabled || !request}
+      onPress={() => void handlePress()}
+    />
+  );
 }
 
 const QUICK_GOOGLE_ACCOUNT = {
@@ -169,7 +189,12 @@ const QUICK_GOOGLE_ACCOUNT = {
 };
 
 /** Local dev / mock fallback when no Google OAuth Client ID is set in apps/mobile/.env yet. */
-function DevGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue with Google' }: GoogleAuthButtonProps) {
+function DevGoogleAuthButton({
+  onSuccess,
+  onError,
+  disabled,
+  label = 'Continue with Google',
+}: GoogleAuthButtonProps) {
   const t = useTheme();
   const { signInWithGoogle } = useAuth();
   const [open, setOpen] = useState(false);
@@ -218,7 +243,14 @@ function DevGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue w
         }}
       />
 
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => { if (!busy) setOpen(false); }}>
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!busy) setOpen(false);
+        }}
+      >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{
@@ -241,7 +273,14 @@ function DevGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue w
               t.elevation.floating,
             ]}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing.sm }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: t.spacing.sm,
+              }}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
                 <GoogleLogo size={22} />
                 <Text variant="heading">Sign in with Google</Text>
@@ -251,7 +290,13 @@ function DevGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue w
                 accessibilityLabel="Close"
                 disabled={busy}
                 onPress={() => setOpen(false)}
-                style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
                 <Icon name="close" size={20} color="textMuted" />
               </Pressable>
@@ -329,7 +374,8 @@ function DevGoogleAuthButton({ onSuccess, onError, disabled, label = 'Continue w
             />
 
             <Text variant="caption" color="textMuted" style={{ textAlign: 'center', fontSize: 11 }}>
-              Dev mode preview · Add free EXPO_PUBLIC_GOOGLE_*_CLIENT_ID in .env for live Google OAuth.
+              Dev mode preview · Add free EXPO_PUBLIC_GOOGLE_*_CLIENT_ID in .env for live Google
+              OAuth.
             </Text>
           </View>
         </KeyboardAvoidingView>
@@ -347,7 +393,9 @@ export function GoogleAuthButton(props: GoogleAuthButtonProps) {
 export function AuthDivider({ label = 'or' }: { label?: string }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, marginVertical: 2 }}>
+    <View
+      style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, marginVertical: 2 }}
+    >
       <View style={{ flex: 1, height: 1, backgroundColor: t.colors.border }} />
       <Text variant="caption" color="textMuted">
         {label}
