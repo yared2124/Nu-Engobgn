@@ -145,10 +145,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
-          Manage RBAC roles, granular checkbox permissions, and account status for travelers and staff.
-        </p>
+      <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={() => {
@@ -238,9 +235,6 @@ export default function UsersPage() {
                           <div className="font-semibold text-ink">
                             {u.name}{' '}
                             {isSelf && <span className="text-[11px] text-mint-700">(You)</span>}
-                          </div>
-                          <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted">
-                            {u.phone ?? 'No phone'}
                           </div>
                         </div>
                       </div>

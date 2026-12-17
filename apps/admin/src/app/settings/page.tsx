@@ -56,7 +56,6 @@ export default function SettingsPage() {
   // 1. Editable Admin Profile state
   const [name, setName] = useState(currentAdmin.name);
   const [email, setEmail] = useState(currentAdmin.email);
-  const [phone, setPhone] = useState(currentAdmin.phone ?? '');
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
 
@@ -64,9 +63,8 @@ export default function SettingsPage() {
   useEffect(() => {
     setName(currentAdmin.name);
     setEmail(currentAdmin.email);
-    setPhone(currentAdmin.phone ?? '');
     setProfileError(null);
-  }, [currentAdmin.id, currentAdmin.name, currentAdmin.email, currentAdmin.phone]);
+  }, [currentAdmin.id, currentAdmin.name, currentAdmin.email]);
 
   // 2. Change Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -111,7 +109,7 @@ export default function SettingsPage() {
     e.preventDefault();
     setProfileError(null);
     try {
-      updateCurrentAdminProfile({ name, email, phone: phone || null });
+      updateCurrentAdminProfile({ name, email, phone: currentAdmin.phone });
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 3000);
     } catch (err) {
@@ -175,10 +173,6 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted">
-        Update your admin profile, password, operational SLA thresholds, and alert preferences.
-      </p>
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Card 1: Editable Admin Profile */}
         <form
@@ -197,7 +191,7 @@ export default function SettingsPage() {
                     Admin Profile
                   </h2>
                   <p className="mt-0.5 text-xs text-muted">
-                    Edit your display name, email, and contact phone.
+                    Edit your display name and work email.
                   </p>
                 </div>
               </div>
@@ -224,17 +218,6 @@ export default function SettingsPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@nuengobgn.et"
-                  className="mt-1 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink focus:border-brand-500 focus:bg-surface focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-ink">Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+251 911 000 000"
                   className="mt-1 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink focus:border-brand-500 focus:bg-surface focus:outline-none"
                 />
               </div>
