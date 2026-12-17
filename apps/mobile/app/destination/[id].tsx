@@ -1,14 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  Linking,
-  Platform,
-  Pressable,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Alert, FlatList, Pressable, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorMessage } from '../../src/api/client';
 import {
@@ -39,8 +31,11 @@ import {
 import { useDownloads } from '../../src/features/offline/hooks';
 import { StorageFullError, saveGuide } from '../../src/features/offline/offlineStore';
 import { useDeleteReview, useReviews } from '../../src/features/reviews';
+import { useDistanceFromMe } from '../../src/features/useDistanceFromMe';
 import { confirm } from '../../src/lib/alert';
 import { formatDate, formatDateTime, timeAgo } from '../../src/lib/dates';
+import { formatDistance } from '../../src/lib/format';
+import { openDirections } from '../../src/lib/maps';
 import { first } from '../../src/lib/params';
 import { useRequireAuth } from '../../src/state/AuthProvider';
 import { useIsOnline } from '../../src/state/NetworkProvider';
@@ -294,17 +289,22 @@ export default function DestinationScreen() {
     );
   }
 
+  const { distanceKm: liveDistanceKm, requestDistance } = useDistanceFromMe(
+    d?.latitude,
+    d?.longitude,
+  );
+  const effectiveDistanceKm = d?.distanceKm ?? liveDistanceKm;
+
   function openInMaps() {
     if (!d || d.latitude == null || d.longitude == null) return;
-    const label = encodeURIComponent(d.name);
-    const url = Platform.select({
-      ios: `maps:0,0?q=${label}@${d.latitude},${d.longitude}`,
-      default: `geo:${d.latitude},${d.longitude}?q=${d.latitude},${d.longitude}(${label})`,
-    });
-    void Linking.openURL(url).catch(() => Alert.alert('No maps app found'));
+    void openDirections(d.latitude, d.longitude, d.name);
   }
 
-  const locationText = d ? [d.city, d.region].filter(Boolean).join(', ') : '';
+  const baseLocation = d ? [d.city, d.region].filter(Boolean).join(', ') : '';
+  const locationText =
+    effectiveDistanceKm != null
+      ? `${baseLocation} · ${formatDistance(effectiveDistanceKm)} away`
+      : baseLocation;
   const elevationLabel = d ? formatElevation(d.elevationMeters) : null;
   const climateAlert = d ? getClimateAlert(d.elevationMeters) : null;
   const hasKnowBeforeYouGo = Boolean(
@@ -589,6 +589,74 @@ export default function DestinationScreen() {
 
               {tab === 'overview' ? (
                 <View style={{ gap: t.spacing.xl - 4 }}>
+                  {d.latitude != null && d.longitude != null ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Get directions"
+                        onPress={openInMaps}
+                        style={({ pressed }) => ({
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          paddingHorizontal: 14,
+                          paddingVertical: 9,
+                          borderRadius: t.radius.full,
+                          backgroundColor: t.colors.primarySoft,
+                          transform: [{ scale: pressed ? 0.96 : 1 }],
+                        })}
+                      >
+                        <Icon name="navigate-outline" size={16} color="primary" />
+                        <Text variant="label" style={{ color: t.colors.primaryOnSoft }}>
+                          Get directions
+                        </Text>
+                      </Pressable>
+                      {effectiveDistanceKm != null ? (
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
+                            paddingHorizontal: 12,
+                            paddingVertical: 9,
+                            borderRadius: t.radius.full,
+                            backgroundColor: t.colors.background,
+                            borderWidth: 1,
+                            borderColor: t.colors.border,
+                          }}
+                        >
+                          <Icon name="locate-outline" size={15} color="textMuted" />
+                          <Text variant="caption" color="textMuted">
+                            {formatDistance(effectiveDistanceKm)} away
+                          </Text>
+                        </View>
+                      ) : (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Distance from me"
+                          onPress={() => void requestDistance()}
+                          style={({ pressed }) => ({
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 6,
+                            paddingHorizontal: 12,
+                            paddingVertical: 9,
+                            borderRadius: t.radius.full,
+                            backgroundColor: t.colors.background,
+                            borderWidth: 1,
+                            borderColor: t.colors.border,
+                            transform: [{ scale: pressed ? 0.96 : 1 }],
+                          })}
+                        >
+                          <Icon name="locate-outline" size={15} color="primary" />
+                          <Text variant="label" color="primary">
+                            Distance from me
+                          </Text>
+                        </Pressable>
+                      )}
+                    </View>
+                  ) : null}
+
                   {/* 3 Quick Metric Chips (Soft Mint Circular Icons) */}
                   <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
                     <MetricTile
@@ -797,7 +865,7 @@ export default function DestinationScreen() {
                     <View style={{ gap: t.spacing.sm }}>
                       <SectionHeader
                         title="Location"
-                        actionLabel="Open in Maps"
+                        actionLabel="Get directions"
                         onAction={openInMaps}
                       />
                       <View

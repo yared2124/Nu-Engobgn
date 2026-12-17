@@ -14,13 +14,14 @@ import {
   SectionHeader,
   Text,
 } from '../../src/components';
+import { buildServiceInclusions } from '../../src/features/serviceHighlights';
 import { useService } from '../../src/features/services';
-import { SERVICE_TYPE_LABEL, formatPriceRange } from '../../src/lib/format';
+import { useDistanceFromMe } from '../../src/features/useDistanceFromMe';
+import { SERVICE_TYPE_LABEL, formatDistance, formatPriceRange } from '../../src/lib/format';
+import { openDirections } from '../../src/lib/maps';
 import { first } from '../../src/lib/params';
 import { useRequireAuth } from '../../src/state/AuthProvider';
 import { useTheme } from '../../src/theme';
-
-const bullet = (items: string[]) => items.map((x) => `• ${x}`).join('\n');
 
 export default function ServiceScreen() {
   const t = useTheme();
@@ -31,6 +32,12 @@ export default function ServiceScreen() {
   const requireAuth = useRequireAuth();
   const [photoIdx, setPhotoIdx] = useState(0);
   const s = q.data;
+  const {
+    distanceKm,
+    loading: locating,
+    requestDistance,
+  } = useDistanceFromMe(s?.latitude, s?.longitude);
+  const inclusions = s ? buildServiceInclusions(s.details) : null;
   return (
     <Screen
       padded={false}
@@ -171,6 +178,80 @@ export default function ServiceScreen() {
                 message="Our team checks availability with the provider and confirms or declines your request. No payment is taken in the app."
               />
               <Text>{s.description}</Text>
+              {inclusions && (inclusions.included.length > 0 || inclusions.excluded.length > 0) ? (
+                <Card style={{ gap: t.spacing.md }}>
+                  <Text variant="heading">What's included</Text>
+                  {inclusions.included.length > 0 ? (
+                    <View style={{ gap: t.spacing.sm }}>
+                      {inclusions.included.map((item) => (
+                        <View
+                          key={item}
+                          style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}
+                        >
+                          <View style={{ paddingTop: 2 }}>
+                            <Icon name="checkmark-circle" size={18} color="primary" />
+                          </View>
+                          <Text style={{ flex: 1 }}>{item}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                  {inclusions.excluded.length > 0 ? (
+                    <>
+                      {inclusions.included.length > 0 ? (
+                        <View style={{ height: 1, backgroundColor: t.colors.border }} />
+                      ) : null}
+                      <View style={{ gap: t.spacing.sm }}>
+                        <Text variant="label" color="textMuted">
+                          Not included
+                        </Text>
+                        {inclusions.excluded.map((item) => (
+                          <View
+                            key={item}
+                            style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}
+                          >
+                            <View style={{ paddingTop: 2 }}>
+                              <Icon name="close-circle-outline" size={18} color="accentText" />
+                            </View>
+                            <Text color="textMuted" style={{ flex: 1 }}>
+                              {item}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    </>
+                  ) : null}
+                </Card>
+              ) : null}
+              {s.details.kind === 'TOUR_PACKAGE' && s.details.itinerary.length > 0 ? (
+                <Card style={{ gap: t.spacing.md }}>
+                  <Text variant="heading">Day-by-day itinerary</Text>
+                  <View style={{ gap: t.spacing.sm }}>
+                    {s.details.itinerary.map((stop) => (
+                      <View
+                        key={stop.day}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}
+                      >
+                        <View
+                          style={{
+                            minWidth: 56,
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: t.radius.full,
+                            backgroundColor: t.colors.primarySoft,
+                            alignItems: 'center',
+                          }}
+                        >
+                          <Text variant="label" style={{ color: t.colors.primaryOnSoft }}>
+                            Day {stop.day}
+                          </Text>
+                        </View>
+                        <Text style={{ flex: 1 }}>{stop.title}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </Card>
+              ) : null}
               <Card style={{ gap: t.spacing.lg }}>
                 <Text variant="heading">Details</Text>
                 <InfoRow icon="people-outline" label="Maximum guests" value={String(s.maxGuests)} />
@@ -189,11 +270,6 @@ export default function ServiceScreen() {
                           ? `${s.details.checkInTime} / ${s.details.checkOutTime ?? ''}`
                           : null
                       }
-                    />
-                    <InfoRow
-                      icon="list-outline"
-                      label="Amenities"
-                      value={bullet(s.details.amenities)}
                     />
                   </>
                 ) : null}
@@ -217,28 +293,11 @@ export default function ServiceScreen() {
                   </>
                 ) : null}
                 {s.details.kind === 'TOUR_PACKAGE' ? (
-                  <>
-                    <InfoRow
-                      icon="calendar-outline"
-                      label="Duration"
-                      value={`${s.details.durationDays} days`}
-                    />
-                    <InfoRow
-                      icon="checkmark-done-outline"
-                      label="Included"
-                      value={bullet(s.details.inclusions)}
-                    />
-                    <InfoRow
-                      icon="close-circle-outline"
-                      label="Not included"
-                      value={bullet(s.details.exclusions)}
-                    />
-                    <InfoRow
-                      icon="map-outline"
-                      label="Itinerary"
-                      value={s.details.itinerary.map((d) => `Day ${d.day}: ${d.title}`).join('\n')}
-                    />
-                  </>
+                  <InfoRow
+                    icon="calendar-outline"
+                    label="Duration"
+                    value={`${s.details.durationDays} days`}
+                  />
                 ) : null}
                 <InfoRow
                   icon="document-text-outline"
@@ -278,25 +337,45 @@ export default function ServiceScreen() {
                 </Card>
               </View>
               {s.latitude != null && s.longitude != null ? (
-                <View
-                  style={{
-                    borderRadius: t.radius.md,
-                    overflow: 'hidden',
-                    borderWidth: 1,
-                    borderColor: t.colors.border,
-                  }}
-                >
-                  <DestinationMap
-                    single
-                    points={[
-                      {
-                        id: s.id,
-                        title: s.provider.name,
-                        latitude: s.latitude,
-                        longitude: s.longitude,
-                      },
-                    ]}
-                    style={{ height: 180 }}
+                <View style={{ gap: t.spacing.sm }}>
+                  <SectionHeader
+                    title="Location & directions"
+                    subtitle={
+                      distanceKm != null
+                        ? `${formatDistance(distanceKm)} from you`
+                        : (s.address ?? s.region)
+                    }
+                    actionLabel={
+                      distanceKm == null ? (locating ? 'Locating...' : 'Distance') : undefined
+                    }
+                    onAction={distanceKm == null ? () => void requestDistance() : undefined}
+                  />
+                  <View
+                    style={{
+                      borderRadius: t.radius.md,
+                      overflow: 'hidden',
+                      borderWidth: 1,
+                      borderColor: t.colors.border,
+                    }}
+                  >
+                    <DestinationMap
+                      single
+                      points={[
+                        {
+                          id: s.id,
+                          title: s.provider.name,
+                          latitude: s.latitude,
+                          longitude: s.longitude,
+                        },
+                      ]}
+                      style={{ height: 180 }}
+                    />
+                  </View>
+                  <Button
+                    label="Get directions in Maps"
+                    variant="secondary"
+                    leading={<Icon name="navigate-outline" size={20} color="primary" />}
+                    onPress={() => void openDirections(s.latitude!, s.longitude!, s.provider.name)}
                   />
                 </View>
               ) : null}
