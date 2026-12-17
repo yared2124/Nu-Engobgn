@@ -137,6 +137,15 @@ export interface AdminReview {
   updatedAt: string;
 }
 
+export type AdminPermission =
+  | 'manage_destinations'
+  | 'manage_providers'
+  | 'approve_bookings'
+  | 'moderate_reviews'
+  | 'manage_users'
+  | 'view_audit_log'
+  | 'edit_settings';
+
 export interface AdminUser {
   id: string;
   name: string;
@@ -146,8 +155,19 @@ export interface AdminUser {
   status: UserStatus;
   emailVerified: boolean;
   mfaEnabled: boolean;
+  permissions?: AdminPermission[];
   lastLoginAt: string | null;
   createdAt: string;
+}
+
+export interface AdminOperationalSettings {
+  slaAlertHours: number;
+  pendingExpiryDays: number;
+  rejectionReasonMin: number;
+  bookingLeadMonthsMax: number;
+  emailAlertsOnOverdue: boolean;
+  emailAlertsOnFlaggedReview: boolean;
+  autoRefreshOnFocus: boolean;
 }
 
 export interface AdminAuditLog {
@@ -156,7 +176,7 @@ export interface AdminAuditLog {
   actorName: string;
   actorEmail: string;
   action: string;
-  entityType: 'Destination' | 'Provider' | 'Service' | 'Booking' | 'Review' | 'User' | 'Session';
+  entityType: 'Destination' | 'Provider' | 'Service' | 'Booking' | 'Review' | 'User' | 'Session' | 'Settings';
   entityId: string;
   summary: Record<string, unknown>;
   ip: string;

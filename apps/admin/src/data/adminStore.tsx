@@ -1,10 +1,12 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { BookingStatus, ContentStatus, ReviewStatus, Role, UserStatus } from '@nu/shared';
+import { LIMITS, type BookingStatus, type ContentStatus, type ReviewStatus, type Role, type UserStatus } from '@nu/shared';
 import type {
   AdminAuditLog,
   AdminDestination,
+  AdminOperationalSettings,
+  AdminPermission,
   AdminProvider,
   AdminService,
   AdminStoreState,
@@ -19,11 +21,79 @@ import { buildAdminSeed } from './seed';
 
 const STORAGE_KEY = 'nu.admin.store.v1';
 const AUTH_STORAGE_KEY = 'nu.admin.auth.v1';
+const SETTINGS_STORAGE_KEY = 'nu.admin.settings.v1';
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/+$/, '');
+
+export const ADMIN_PERMISSIONS: { key: AdminPermission; label: string; description: string }[] = [
+  {
+    key: 'manage_destinations',
+    label: 'Manage Destinations',
+    description: 'Create, edit, verify, and publish destination travel guides.',
+  },
+  {
+    key: 'manage_providers',
+    label: 'Manage Providers & Services',
+    description: 'Add, edit, and verify hotels, tour guides, and tour packages.',
+  },
+  {
+    key: 'approve_bookings',
+    label: 'Approve & Reject Bookings',
+    description: 'Confirm, reject, cancel, or complete traveler reservation requests.',
+  },
+  {
+    key: 'moderate_reviews',
+    label: 'Moderate Reviews',
+    description: 'Publish, hide, remove reviews, and resolve traveler flags.',
+  },
+  {
+    key: 'manage_users',
+    label: 'Manage Staff & Permissions',
+    description: 'Invite staff, assign roles, customize permissions, and suspend accounts.',
+  },
+  {
+    key: 'view_audit_log',
+    label: 'View Audit Log',
+    description: 'Inspect and export the immutable administrative activity log.',
+  },
+  {
+    key: 'edit_settings',
+    label: 'Edit Workspace Settings',
+    description: 'Modify SLA alert thresholds, booking limits, and sync preferences.',
+  },
+];
+
+export function getDefaultPermissionsForRole(role: Role): AdminPermission[] {
+  switch (role) {
+    case 'SUPER_ADMIN':
+      return ADMIN_PERMISSIONS.map((p) => p.key);
+    case 'ADMIN':
+      return ['manage_destinations', 'manage_providers', 'approve_bookings', 'moderate_reviews', 'view_audit_log'];
+    case 'CONTENT_EDITOR':
+      return ['manage_destinations', 'manage_providers'];
+    case 'TOURIST':
+    default:
+      return [];
+  }
+}
+
+export function resolveUserPermissions(user: Pick<AdminUser, 'role' | 'permissions'>): AdminPermission[] {
+  return user.permissions ?? getDefaultPermissionsForRole(user.role);
+}
+
+export const DEFAULT_OPERATIONAL_SETTINGS: AdminOperationalSettings = {
+  slaAlertHours: LIMITS.BOOKING_ADMIN_ALERT_HOURS,
+  pendingExpiryDays: LIMITS.BOOKING_PENDING_EXPIRY_DAYS,
+  rejectionReasonMin: LIMITS.REJECTION_REASON_MIN,
+  bookingLeadMonthsMax: LIMITS.BOOKING_LEAD_MONTHS_MAX,
+  emailAlertsOnOverdue: true,
+  emailAlertsOnFlaggedReview: true,
+  autoRefreshOnFocus: true,
+};
 
 interface AdminContextValue {
   state: AdminStoreState;
   currentAdmin: AdminUser;
+  operationalSettings: AdminOperationalSettings;
   authenticated: boolean;
   syncMode: 'live' | 'local';
   syncing: boolean;
@@ -32,6 +102,10 @@ interface AdminContextValue {
   switchAdmin: (userId: string) => void;
   loginAdmin: (email: string, password: string) => { ok: boolean; error?: string };
   logoutAdmin: () => void;
+  updateCurrentAdminProfile: (input: { name: string; email: string; phone: string | null }) => void;
+  changeCurrentAdminPassword: (input: { currentPassword: string; newPassword: string }) => { ok: boolean; error?: string };
+  updateOperationalSettings: (patch: Partial<AdminOperationalSettings>) => void;
+  resetOperationalSettings: () => void;
   saveDestination: (input: AdminDestination) => void;
   setDestinationStatus: (id: string, status: ContentStatus) => void;
   verifyDestinationToday: (id: string) => void;
@@ -47,7 +121,8 @@ interface AdminContextValue {
   dismissReviewReports: (id: string) => void;
   updateUserRole: (id: string, role: Role) => void;
   updateUserStatus: (id: string, status: UserStatus) => void;
-  inviteUser: (input: { name: string; email: string; role: Role }) => void;
+  updateUserPermissions: (id: string, permissions: AdminPermission[]) => void;
+  inviteUser: (input: { name: string; email: string; role: Role; permissions?: AdminPermission[] }) => void;
   resetDemoData: () => void;
 }
 
@@ -76,6 +151,9 @@ function makeAudit(
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AdminStoreState>(() => buildAdminSeed());
+  const [operationalSettings, setOperationalSettings] = useState<AdminOperationalSettings>(
+    DEFAULT_OPERATIONAL_SETTINGS,
+  );
   const [authenticated, setAuthenticated] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [syncMode, setSyncMode] = useState<'live' | 'local'>('local');
@@ -87,6 +165,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
       if (savedAuth === 'logged_out') setAuthenticated(false);
+      const savedSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (savedSettings) {
+        const parsed = JSON.parse(savedSettings) as Partial<AdminOperationalSettings>;
+        setOperationalSettings({ ...DEFAULT_OPERATIONAL_SETTINGS, ...parsed });
+      }
     } catch {
       // ignore storage errors
     }
@@ -178,12 +261,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   // Auto-refresh live state when admin tab regains focus so Mobile bookings/reviews appear immediately
   useEffect(() => {
+    if (!operationalSettings.autoRefreshOnFocus) return;
     const onFocus = () => {
       void refreshState();
     };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
-  }, [refreshState]);
+  }, [refreshState, operationalSettings.autoRefreshOnFocus]);
 
   useEffect(() => {
     if (!hydrated || syncMode === 'live') return;
@@ -282,6 +366,116 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setAuthenticated(false);
     try {
       window.localStorage.setItem(AUTH_STORAGE_KEY, 'logged_out');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateCurrentAdminProfile = useCallback(
+    (input: { name: string; email: string; phone: string | null }) => {
+      const cleanName = input.name.trim();
+      const cleanEmail = input.email.trim().toLowerCase();
+      const cleanPhone = input.phone?.trim() ? input.phone.trim() : null;
+      if (cleanName.length < 2) {
+        throw new Error('Full name must be at least 2 characters.');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        throw new Error('Enter a valid email address.');
+      }
+      const actorId = stateRef.current.currentAdminId;
+      const emailTaken = stateRef.current.users.some(
+        (u) => u.id !== actorId && u.email.toLowerCase() === cleanEmail && u.status !== 'DELETED',
+      );
+      if (emailTaken) {
+        throw new Error('Another account already uses that email address.');
+      }
+
+      setState((prev) => {
+        const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
+        const updatedActor: AdminUser = {
+          ...actor,
+          name: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+        };
+        return {
+          ...prev,
+          users: prev.users.map((u) => (u.id === actor.id ? updatedActor : u)),
+          auditLogs: [
+            makeAudit(updatedActor, 'ADMIN_PROFILE_UPDATED', 'User', updatedActor.email, {
+              name: cleanName,
+              email: cleanEmail,
+              phone: cleanPhone,
+            }),
+            ...prev.auditLogs,
+          ],
+        };
+      });
+    },
+    [],
+  );
+
+  const changeCurrentAdminPassword = useCallback(
+    (input: { currentPassword: string; newPassword: string }): { ok: boolean; error?: string } => {
+      if (input.currentPassword.trim().length < 4) {
+        return { ok: false, error: 'Enter your current password.' };
+      }
+      if (input.newPassword.trim().length < 8) {
+        return { ok: false, error: 'New password must be at least 8 characters.' };
+      }
+      if (input.currentPassword === input.newPassword) {
+        return { ok: false, error: 'New password must differ from your current password.' };
+      }
+      setState((prev) => {
+        const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
+        return {
+          ...prev,
+          auditLogs: [
+            makeAudit(actor, 'ADMIN_PASSWORD_CHANGED', 'Session', actor.email, {
+              updatedAt: new Date().toISOString(),
+            }),
+            ...prev.auditLogs,
+          ],
+        };
+      });
+      return { ok: true };
+    },
+    [],
+  );
+
+  const updateOperationalSettings = useCallback((patch: Partial<AdminOperationalSettings>) => {
+    setOperationalSettings((prev) => {
+      const next: AdminOperationalSettings = {
+        ...prev,
+        ...patch,
+        slaAlertHours: Math.min(168, Math.max(1, Math.round(patch.slaAlertHours ?? prev.slaAlertHours))),
+        pendingExpiryDays: Math.min(30, Math.max(1, Math.round(patch.pendingExpiryDays ?? prev.pendingExpiryDays))),
+        rejectionReasonMin: Math.min(200, Math.max(3, Math.round(patch.rejectionReasonMin ?? prev.rejectionReasonMin))),
+        bookingLeadMonthsMax: Math.min(36, Math.max(1, Math.round(patch.bookingLeadMonthsMax ?? prev.bookingLeadMonthsMax))),
+      };
+      try {
+        window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      setState((curr) => {
+        const actor = curr.users.find((u) => u.id === curr.currentAdminId) ?? curr.users[0]!;
+        return {
+          ...curr,
+          auditLogs: [
+            makeAudit(actor, 'OPERATIONAL_SETTINGS_UPDATED', 'Settings', 'operational', { ...patch }),
+            ...curr.auditLogs,
+          ],
+        };
+      });
+      return next;
+    });
+  }, []);
+
+  const resetOperationalSettings = useCallback(() => {
+    setOperationalSettings(DEFAULT_OPERATIONAL_SETTINGS);
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_OPERATIONAL_SETTINGS));
     } catch {
       // ignore
     }
@@ -566,7 +760,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         if (!target) return prev;
         return {
           ...prev,
-          users: prev.users.map((u) => (u.id === id ? { ...u, role } : u)),
+          users: prev.users.map((u) =>
+            u.id === id ? { ...u, role, permissions: getDefaultPermissionsForRole(role) } : u,
+          ),
           auditLogs: [
             makeAudit(actor, 'USER_ROLE_CHANGED', 'User', target.email, { from: target.role, to: role }),
             ...prev.auditLogs,
@@ -601,13 +797,34 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [syncMutation],
   );
 
+  const updateUserPermissions = useCallback((id: string, permissions: AdminPermission[]) => {
+    const unique = Array.from(new Set(permissions));
+    setState((prev) => {
+      const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
+      const target = prev.users.find((u) => u.id === id);
+      if (!target) return prev;
+      return {
+        ...prev,
+        users: prev.users.map((u) => (u.id === id ? { ...u, permissions: unique } : u)),
+        auditLogs: [
+          makeAudit(actor, 'USER_PERMISSIONS_UPDATED', 'User', target.email, {
+            count: unique.length,
+            permissions: unique,
+          }),
+          ...prev.auditLogs,
+        ],
+      };
+    });
+  }, []);
+
   const inviteUser = useCallback(
-    (input: { name: string; email: string; role: Role }) => {
+    (input: { name: string; email: string; role: Role; permissions?: AdminPermission[] }) => {
       const email = input.email.trim().toLowerCase();
       // Validate synchronously BEFORE setState so caller try/catch displays inline errors cleanly
       if (stateRef.current.users.some((u) => u.email.toLowerCase() === email && u.status !== 'DELETED')) {
         throw new Error('A user with this email already exists.');
       }
+      const assignedPermissions = input.permissions ?? getDefaultPermissionsForRole(input.role);
       setState((prev) => {
         const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
         const newUser: AdminUser = {
@@ -619,6 +836,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           status: 'UNVERIFIED',
           emailVerified: false,
           mfaEnabled: input.role !== 'TOURIST',
+          permissions: assignedPermissions,
           lastLoginAt: null,
           createdAt: new Date().toISOString(),
         };
@@ -654,6 +872,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     () => ({
       state,
       currentAdmin,
+      operationalSettings,
       authenticated,
       syncMode,
       syncing,
@@ -662,6 +881,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       switchAdmin,
       loginAdmin,
       logoutAdmin,
+      updateCurrentAdminProfile,
+      changeCurrentAdminPassword,
+      updateOperationalSettings,
+      resetOperationalSettings,
       saveDestination,
       setDestinationStatus,
       verifyDestinationToday,
@@ -673,12 +896,14 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
+      updateUserPermissions,
       inviteUser,
       resetDemoData,
     }),
     [
       state,
       currentAdmin,
+      operationalSettings,
       authenticated,
       syncMode,
       syncing,
@@ -687,6 +912,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       switchAdmin,
       loginAdmin,
       logoutAdmin,
+      updateCurrentAdminProfile,
+      changeCurrentAdminPassword,
+      updateOperationalSettings,
+      resetOperationalSettings,
       saveDestination,
       setDestinationStatus,
       verifyDestinationToday,
@@ -698,6 +927,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
+      updateUserPermissions,
       inviteUser,
       resetDemoData,
     ],
