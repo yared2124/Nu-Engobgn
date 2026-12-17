@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Clock, Download, Eye, Info, Search, X } from 'lucide-react';
+import { Check, Clock, Download, Eye, Search, X } from 'lucide-react';
 import { canTransition, type BookingStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { BookingStatusBadge } from '@/components/StatusBadge';
@@ -148,17 +148,6 @@ export default function BookingsPage() {
           <Download className="h-3.5 w-3.5 text-muted" />
           Export CSV
         </button>
-      </div>
-
-      {/* SLA Notice */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amberBrand-300/50 bg-amberBrand-50 px-4 py-3 text-xs text-amberBrand-800">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          <strong>Oldest pending requests appear first.</strong> Pending requests expire
-          automatically after {operationalSettings.pendingExpiryDays} days; SLA alerts highlight
-          requests waiting more than {operationalSettings.slaAlertHours} hours. No online payment is
-          collected.
-        </span>
       </div>
 
       {/* Tabs + Search */}
