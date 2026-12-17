@@ -76,6 +76,12 @@ export const destinations: DestinationRow[] = [
     accessibilityNote: 'Steps, slopes and uneven stone paths. Limited step-free access.',
     advisoryNote:
       'Dress modestly and remove shoes inside the churches. Check regional travel conditions before you go.',
+    elevationMeters: 2500,
+    climateNote:
+      'Warm sunny days (20–24°C); chilly evenings (8–12°C). Pack a light jacket and walking shoes.',
+    etiquetteNote:
+      'Cover shoulders and knees, remove shoes before entering churches, and ask before using flash.',
+    recommendedDuration: '2–3 days',
   }),
   dest(2, {
     slug: 'fasil-ghebbi-gondar',
@@ -105,6 +111,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Usually daytime hours, daily.',
     accessibilityNote: 'Mostly level ground inside the compound; castle interiors have stairs.',
     advisoryNote: 'Check regional travel conditions before you go.',
+    elevationMeters: 2133,
+    climateNote:
+      'Mild highland climate year-round (18–25°C); bring sun protection and rain gear in summer.',
+    etiquetteNote:
+      'Dress respectfully at Debre Berhan Selassie Church; photography inside may require permission.',
+    recommendedDuration: '1–2 days',
   }),
   dest(3, {
     slug: 'simien-mountains-national-park',
@@ -128,6 +140,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Open year-round; weather can close high routes.',
     accessibilityNote: 'Demanding terrain and altitude. Not suitable for limited mobility.',
     advisoryNote: 'Bring warm layers; nights can be freezing. Book a licensed guide.',
+    elevationMeters: 3260,
+    climateNote:
+      'Cool alpine days (10–18°C) and sub-zero nights at camps. Thermal layers and rainproof shells essential.',
+    etiquetteNote:
+      'Stay on marked trails, do not feed gelada monkeys, and ask local villagers before taking portraits.',
+    recommendedDuration: '2–5 days',
   }),
   dest(4, {
     slug: 'lake-tana-and-blue-nile-falls',
@@ -157,6 +175,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Monasteries open daytime; some restrict women or require modest dress.',
     accessibilityNote: 'Boat boarding and falls trail involve uneven surfaces.',
     advisoryNote: 'Agree boat prices before departure.',
+    elevationMeters: 1800,
+    climateNote:
+      'Pleasant lakeshore warmth (22–27°C); misty mornings near the falls during wet season.',
+    etiquetteNote:
+      'Remove shoes at island monasteries; some monasteries have gender-specific access rules.',
+    recommendedDuration: '1–2 days',
   }),
   dest(5, {
     slug: 'axum-obelisks',
@@ -190,6 +214,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Daytime hours; museum may close for lunch.',
     accessibilityNote: 'Mostly level, with some uneven paths.',
     advisoryNote: 'Check regional travel conditions before you go.',
+    elevationMeters: 2130,
+    climateNote:
+      'Dry and sunny daytime heat (22–28°C); wide-brim hat and water are recommended for the stelae fields.',
+    etiquetteNote:
+      'Dress modestly around St. Mary of Zion compound and respect active pilgrimage hours.',
+    recommendedDuration: '1–2 days',
   }),
   dest(6, {
     slug: 'danakil-depression',
@@ -215,6 +245,12 @@ export const destinations: DestinationRow[] = [
     accessibilityNote: 'Extreme heat and rough terrain; not suitable for limited mobility.',
     advisoryNote:
       'Travel only with an experienced operator and check the latest security and health advice.',
+    elevationMeters: -125,
+    climateNote:
+      'Extreme heat (35–48°C even in winter) and dry salt air. Carry electrolytes, sunglasses, and closed-toe shoes.',
+    etiquetteNote:
+      'Follow guide instructions strictly around sulfur springs and Afar salt-miner caravans.',
+    recommendedDuration: '3–4 days',
   }),
   dest(7, {
     slug: 'harar-jugol',
@@ -238,6 +274,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Markets are busiest in the morning.',
     accessibilityNote: 'Cobbled, narrow lanes with steps.',
     advisoryNote: 'Ask before photographing people.',
+    elevationMeters: 1856,
+    climateNote:
+      'Warm and dry most of the year (22–28°C) with breezy evenings along the old city walls.',
+    etiquetteNote:
+      'Dress conservatively near mosques and shrines; remove shoes when entering shrines.',
+    recommendedDuration: '1–2 days',
   }),
   dest(8, {
     slug: 'bale-mountains-national-park',
@@ -262,6 +304,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Open year-round, weather permitting.',
     accessibilityNote: 'Altitude and rough roads; limited facilities.',
     advisoryNote: 'Bring layers and rain protection. Altitude may affect some visitors.',
+    elevationMeters: 4000,
+    climateNote:
+      'Cold afro-alpine plateau (5–15°C day, freezing nights) paired with humid cloud forest below.',
+    etiquetteNote:
+      'Keep quiet distance when spotting Ethiopian wolves and hire certified park guides.',
+    recommendedDuration: '2–4 days',
   }),
   dest(9, {
     slug: 'national-museum-addis-ababa',
@@ -285,6 +333,12 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Usually open daytime, Monday to Sunday.',
     accessibilityNote: 'Mostly accessible; some stairs between floors.',
     advisoryNote: 'Check opening hours before visiting.',
+    elevationMeters: 2355,
+    climateNote:
+      'Mild highland weather (16–23°C); afternoon showers are common from June to September.',
+    etiquetteNote:
+      'Flash photography is prohibited in fossil galleries; keep bags checked at the entrance.',
+    recommendedDuration: '2–3 hours',
   }),
   dest(10, {
     slug: 'lake-langano',
@@ -306,6 +360,11 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: 'Shoreline access depends on the lodge.',
     accessibilityNote: 'Varies by lodge.',
     advisoryNote: 'Ask locally about swimming conditions.',
+    elevationMeters: 1585,
+    climateNote: 'Warm Rift Valley sun (24–30°C) with cool evening breezes off the water.',
+    etiquetteNote:
+      'Respect local fishermen along the lakeshore and park conservation rules nearby.',
+    recommendedDuration: '1–2 days',
   }),
   // Draft: must never appear to ordinary users (FR-DST-04 / acceptance scenario 8).
   dest(11, {
@@ -325,6 +384,10 @@ export const destinations: DestinationRow[] = [
     openingHoursNote: null,
     accessibilityNote: null,
     advisoryNote: null,
+    elevationMeters: null,
+    climateNote: null,
+    etiquetteNote: null,
+    recommendedDuration: null,
     status: 'DRAFT',
   }),
 ];

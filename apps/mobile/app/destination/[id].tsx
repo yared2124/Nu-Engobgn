@@ -31,6 +31,11 @@ import {
   type IconName,
 } from '../../src/components';
 import { useDestination, useNearby, useToggleFavorite } from '../../src/features/destinations';
+import {
+  ETHIOPIA_TRAVEL_ESSENTIALS,
+  formatElevation,
+  getClimateAlert,
+} from '../../src/features/destinationTips';
 import { useDownloads } from '../../src/features/offline/hooks';
 import { StorageFullError, saveGuide } from '../../src/features/offline/offlineStore';
 import { useDeleteReview, useReviews } from '../../src/features/reviews';
@@ -300,6 +305,11 @@ export default function DestinationScreen() {
   }
 
   const locationText = d ? [d.city, d.region].filter(Boolean).join(', ') : '';
+  const elevationLabel = d ? formatElevation(d.elevationMeters) : null;
+  const climateAlert = d ? getClimateAlert(d.elevationMeters) : null;
+  const hasKnowBeforeYouGo = Boolean(
+    d && (d.climateNote || d.etiquetteNote || d.entryFeeNote || d.elevationMeters != null),
+  );
 
   return (
     <Screen
@@ -587,18 +597,28 @@ export default function DestinationScreen() {
                       label="Best Season"
                     />
                     <MetricTile
-                      icon="compass-outline"
-                      value={d.attractions.length > 0 ? `${d.attractions.length} Sites` : d.region}
-                      label={d.attractions.length > 0 ? 'Attractions' : 'Region'}
+                      icon="trending-up-outline"
+                      value={
+                        elevationLabel ??
+                        (d.attractions.length > 0 ? `${d.attractions.length} Sites` : d.region)
+                      }
+                      label={
+                        d.elevationMeters != null
+                          ? 'Altitude'
+                          : d.attractions.length > 0
+                            ? 'Attractions'
+                            : 'Region'
+                      }
                     />
                     <MetricTile
-                      icon="time-outline"
+                      icon="calendar-outline"
                       value={
-                        d.openingHoursNote
+                        d.recommendedDuration ??
+                        (d.openingHoursNote
                           ? d.openingHoursNote.split(/[,.(]/)[0]!.trim()
-                          : 'Open Daily'
+                          : 'Open Daily')
                       }
-                      label="Hours"
+                      label={d.recommendedDuration ? 'Ideal Stay' : 'Hours'}
                     />
                   </View>
 
@@ -627,6 +647,34 @@ export default function DestinationScreen() {
                         <Chip key={c} label={c} />
                       ))}
                     </View>
+                  ) : null}
+
+                  {hasKnowBeforeYouGo ? (
+                    <Card style={{ gap: t.spacing.md, backgroundColor: t.colors.background }}>
+                      <SectionHeader
+                        title="Know before you go"
+                        actionLabel="Full guide"
+                        onAction={() => setTab('info')}
+                      />
+                      {climateAlert ? (
+                        <Banner
+                          kind={climateAlert.kind}
+                          title={climateAlert.title}
+                          message={climateAlert.message}
+                        />
+                      ) : null}
+                      <InfoRow
+                        icon="thermometer-outline"
+                        label="Climate & packing"
+                        value={d.climateNote}
+                      />
+                      <InfoRow
+                        icon="people-outline"
+                        label="Cultural etiquette"
+                        value={d.etiquetteNote}
+                      />
+                      <InfoRow icon="ticket-outline" label="Entry fee" value={d.entryFeeNote} />
+                    </Card>
                   ) : null}
 
                   {d.attractions.length > 0 ? (
@@ -661,13 +709,36 @@ export default function DestinationScreen() {
 
               {tab === 'info' ? (
                 <View style={{ gap: t.spacing.lg }}>
+                  {climateAlert ? (
+                    <Banner
+                      kind={climateAlert.kind}
+                      title={climateAlert.title}
+                      message={climateAlert.message}
+                    />
+                  ) : null}
                   <Card style={{ gap: t.spacing.lg, backgroundColor: t.colors.background }}>
                     <Text variant="heading" accessibilityRole="header">
-                      Visitor information
+                      Know before you go
                     </Text>
                     <InfoRow icon="sunny-outline" label="Best season" value={d.bestSeason} />
+                    <InfoRow
+                      icon="calendar-outline"
+                      label="Recommended stay"
+                      value={d.recommendedDuration}
+                    />
+                    <InfoRow icon="trending-up-outline" label="Elevation" value={elevationLabel} />
+                    <InfoRow
+                      icon="thermometer-outline"
+                      label="Climate & packing"
+                      value={d.climateNote}
+                    />
                     <InfoRow icon="ticket-outline" label="Entry fee" value={d.entryFeeNote} />
                     <InfoRow icon="time-outline" label="Opening hours" value={d.openingHoursNote} />
+                    <InfoRow
+                      icon="people-outline"
+                      label="Cultural etiquette"
+                      value={d.etiquetteNote}
+                    />
                     <InfoRow
                       icon="accessibility-outline"
                       label="Accessibility"
@@ -682,6 +753,18 @@ export default function DestinationScreen() {
                       Last verified: {formatDate(d.lastVerifiedAt) || 'not yet verified'}. Hours,
                       fees and conditions can change. Confirm locally before you travel.
                     </Text>
+                  </Card>
+
+                  <Card style={{ gap: t.spacing.lg, backgroundColor: t.colors.background }}>
+                    <Text variant="subheading">Ethiopia essentials</Text>
+                    {ETHIOPIA_TRAVEL_ESSENTIALS.map((tip) => (
+                      <InfoRow
+                        key={tip.label}
+                        icon={tip.icon}
+                        label={tip.label}
+                        value={tip.value}
+                      />
+                    ))}
                   </Card>
 
                   <Card style={{ gap: t.spacing.md, backgroundColor: t.colors.background }}>

@@ -97,6 +97,10 @@ export function toDetail(db: Db, d: DestinationRow, userId: string | null): Dest
     openingHoursNote: d.openingHoursNote,
     accessibilityNote: d.accessibilityNote,
     advisoryNote: d.advisoryNote,
+    elevationMeters: d.elevationMeters,
+    climateNote: d.climateNote,
+    etiquetteNote: d.etiquetteNote,
+    recommendedDuration: d.recommendedDuration,
     lastVerifiedAt: d.lastVerifiedAt,
   };
 }
