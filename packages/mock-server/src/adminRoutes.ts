@@ -743,10 +743,14 @@ export function registerAdminRoutes(r: Router, resetDb: () => void) {
     const actor = currentAdminOf(ctx.db, ctx.header('x-admin-id'));
     const prev = user.status;
     user.status = status;
+    if (status === 'ACTIVE' && !user.emailVerifiedAt) {
+      user.emailVerifiedAt = ctx.now.toISOString();
+    }
     if (status === 'SUSPENDED') {
       for (const s of ctx.db.sessions) if (s.userId === user.id) s.revokedAt ??= ctx.now.getTime();
     }
-    addAudit(ctx.db, actor, `USER_STATUS_${status}`, 'User', user.email, { from: prev, to: status }, ctx.now);
+    const action = prev === 'UNVERIFIED' && status === 'ACTIVE' ? 'USER_VERIFIED' : `USER_STATUS_${status}`;
+    addAudit(ctx.db, actor, action, 'User', user.email, { from: prev, to: status }, ctx.now);
     return ok(buildAdminState(ctx.db));
   });
 

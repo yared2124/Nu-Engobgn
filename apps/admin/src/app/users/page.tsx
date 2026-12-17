@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, Plus, Search, ShieldCheck, ShieldOff } from 'lucide-react';
+import { BadgeCheck, Check, Plus, Search, ShieldCheck, ShieldOff } from 'lucide-react';
 import type { Role, UserStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { Pill, RoleBadge, UserStatusBadge } from '@/components/StatusBadge';
@@ -79,6 +79,7 @@ export default function UsersPage() {
     currentAdmin,
     updateUserRole,
     updateUserStatus,
+    verifyUser,
     updateUserPermissions,
     inviteUser,
   } = useAdminStore();
@@ -283,6 +284,16 @@ export default function UsersPage() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-right align-middle">
                       <div className="inline-flex items-center justify-end gap-1.5">
+                        {u.status === 'UNVERIFIED' && (
+                          <button
+                            type="button"
+                            onClick={() => verifyUser(u.id)}
+                            className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
+                          >
+                            <BadgeCheck className="h-3.5 w-3.5" />
+                            Verify
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => openPermModal(u)}

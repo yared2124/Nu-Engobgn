@@ -121,6 +121,7 @@ interface AdminContextValue {
   dismissReviewReports: (id: string) => void;
   updateUserRole: (id: string, role: Role) => void;
   updateUserStatus: (id: string, status: UserStatus) => void;
+  verifyUser: (id: string) => void;
   updateUserPermissions: (id: string, permissions: AdminPermission[]) => void;
   inviteUser: (input: { name: string; email: string; role: Role; permissions?: AdminPermission[] }) => void;
   resetDemoData: () => void;
@@ -797,6 +798,31 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [syncMutation],
   );
 
+  const verifyUser = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const actor = prev.users.find((u) => u.id === prev.currentAdminId) ?? prev.users[0]!;
+        const target = prev.users.find((u) => u.id === id);
+        if (!target) return prev;
+        return {
+          ...prev,
+          users: prev.users.map((u) =>
+            u.id === id ? { ...u, status: 'ACTIVE', emailVerified: true } : u,
+          ),
+          auditLogs: [
+            makeAudit(actor, 'USER_VERIFIED', 'User', target.email, {
+              previousStatus: target.status,
+              status: 'ACTIVE',
+            }),
+            ...prev.auditLogs,
+          ],
+        };
+      });
+      syncMutation('PATCH', `/admin/users/${id}/status`, { status: 'ACTIVE' });
+    },
+    [syncMutation],
+  );
+
   const updateUserPermissions = useCallback((id: string, permissions: AdminPermission[]) => {
     const unique = Array.from(new Set(permissions));
     setState((prev) => {
@@ -896,6 +922,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
+      verifyUser,
       updateUserPermissions,
       inviteUser,
       resetDemoData,
@@ -927,6 +954,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       dismissReviewReports,
       updateUserRole,
       updateUserStatus,
+      verifyUser,
       updateUserPermissions,
       inviteUser,
       resetDemoData,
