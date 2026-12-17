@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, EyeOff, Flag, Info, Search, Trash2 } from 'lucide-react';
+import { Check, EyeOff, Flag, Search, Trash2 } from 'lucide-react';
 import type { ReviewStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { StarRating } from '@/components/StarRating';
@@ -68,15 +68,6 @@ export default function ReviewsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Policy Banner */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-skyBrand-100 bg-skyBrand-50 px-4 py-3 text-xs text-skyBrand-700">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          Only <strong>PUBLISHED</strong> reviews contribute to public destination ratings. Flagged
-          reviews show traveler report reasons below.
-        </span>
-      </div>
-
       {/* Tabs + Search */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1 shadow-card">
