@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Download, Eye, Lock, Search } from 'lucide-react';
+import { Download, Eye, Search } from 'lucide-react';
 import { Modal } from '@/components/Modal';
 import { Pill } from '@/components/StatusBadge';
 import { toCsv } from '@/data/adminLogic';
@@ -61,17 +61,7 @@ export default function AuditLogPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <p className="text-sm text-muted">
-            Every administrative mutation writes an append-only audit record (FR-ADM-08).
-          </p>
-          <Pill variant="navy">
-            <Lock className="h-3 w-3" />
-            Immutable
-          </Pill>
-        </div>
-
+      <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={handleExportCsv}

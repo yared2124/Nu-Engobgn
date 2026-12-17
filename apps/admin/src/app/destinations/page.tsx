@@ -179,29 +179,24 @@ export default function DestinationsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Sub-header & Actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
-          Manage <span className="font-semibold text-ink">{state.destinations.length}</span> catalog guides, verify field notes, and enforce the publish checklist.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
-          >
-            <Download className="h-3.5 w-3.5 text-muted" />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={openNewModal}
-            className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Destination
-          </button>
-        </div>
+      {/* Actions */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-subtle"
+        >
+          <Download className="h-3.5 w-3.5 text-muted" />
+          Export CSV
+        </button>
+        <button
+          type="button"
+          onClick={openNewModal}
+          className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Destination
+        </button>
       </div>
 
       {errorMsg && (

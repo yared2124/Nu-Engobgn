@@ -68,10 +68,6 @@ export default function ReviewsPage() {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted">
-        Publishing or hiding a review immediately recalculates destination avgRating and reviewCount.
-      </p>
-
       {/* Policy Banner */}
       <div className="flex items-start gap-2.5 rounded-2xl border border-skyBrand-100 bg-skyBrand-50 px-4 py-3 text-xs text-skyBrand-700">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />

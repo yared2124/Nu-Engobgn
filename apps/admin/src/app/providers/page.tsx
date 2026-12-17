@@ -72,10 +72,7 @@ export default function ProvidersPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
-          Verify service providers and inspect hotel, tour guide, and package listings.
-        </p>
+      <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={openNewProvider}

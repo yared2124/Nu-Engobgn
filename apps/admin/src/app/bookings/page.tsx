@@ -134,11 +134,8 @@ export default function BookingsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Sub-header & Actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
-          Coordinate availability offline with providers and transition requests per BOOKING_TRANSITIONS.
-        </p>
+      {/* Actions */}
+      <div className="flex items-center justify-end">
         <button
           type="button"
           onClick={handleExportCsv}
