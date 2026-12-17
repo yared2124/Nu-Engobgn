@@ -504,7 +504,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-4">
               <img
                 src="/brand/nu-engobgn-logo.png"
-                alt="Nu Engobgn — Explore Ethiopia"
+                alt="Nu Engobgn"
                 className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-sm"
               />
               <div>

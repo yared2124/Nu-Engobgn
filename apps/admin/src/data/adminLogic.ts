@@ -55,11 +55,15 @@ export function evaluatePublishChecklist(dest: AdminDestination): {
   return { items, ready: items.every((item) => item.passed) };
 }
 
-/** Pending bookings older than BOOKING_ADMIN_ALERT_HOURS (24h) trigger SLA alerts. */
-export function isBookingOverdue(booking: AdminBooking, now: Date = new Date()): boolean {
+/** Pending bookings older than the configured SLA threshold (default 24h) trigger SLA alerts. */
+export function isBookingOverdue(
+  booking: AdminBooking,
+  now: Date = new Date(),
+  thresholdHours: number = LIMITS.BOOKING_ADMIN_ALERT_HOURS,
+): boolean {
   if (booking.status !== 'PENDING') return false;
   const ageHours = (now.getTime() - new Date(booking.createdAt).getTime()) / 3_600_000;
-  return ageHours >= LIMITS.BOOKING_ADMIN_ALERT_HOURS;
+  return ageHours >= thresholdHours;
 }
 
 export function bookingAgeHours(booking: AdminBooking, now: Date = new Date()): number {

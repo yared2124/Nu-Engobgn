@@ -43,7 +43,8 @@ const WEEKLY_BOOKING_SERIES: ColumnPoint[] = [
 ];
 
 export default function DashboardPage() {
-  const { state, syncMode } = useAdminStore();
+  const { state, syncMode, operationalSettings } = useAdminStore();
+  const slaHours = operationalSettings.slaAlertHours;
   const [period, setPeriod] = useState<'week' | 'year'>('week');
   const [chartTab, setChartTab] = useState<'volume' | 'status'>('volume');
   const [tableFilter, setTableFilter] = useState<'all' | 'overdue' | 'pending'>('all');
@@ -53,7 +54,7 @@ export default function DashboardPage() {
     const totalBookings = state.bookings.length;
     const pending = state.bookings.filter((b) => b.status === 'PENDING');
     const overdue = pending
-      .filter((b) => isBookingOverdue(b))
+      .filter((b) => isBookingOverdue(b, new Date(), slaHours))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const publishedDestinations = state.destinations.filter((d) => d.status === 'PUBLISHED');
     const verifiedProviders = state.providers.filter((p) => p.isVerified).length;
@@ -114,7 +115,7 @@ export default function DashboardPage() {
       publishedReviewsCount: publishedReviews.length,
       providerChips,
     };
-  }, [state]);
+  }, [state, slaHours]);
 
   const donutSlices = [
     { label: 'Confirmed', value: metrics.statusCounts.CONFIRMED, color: colors.mintStrong },
@@ -136,13 +137,13 @@ export default function DashboardPage() {
           ? state.bookings.filter((b) => b.status === 'PENDING')
           : [...state.bookings].sort((a, b) => {
               // Surface overdue/pending first, then newest
-              const aPriority = a.status === 'PENDING' ? (isBookingOverdue(a) ? 0 : 1) : 2;
-              const bPriority = b.status === 'PENDING' ? (isBookingOverdue(b) ? 0 : 1) : 2;
+              const aPriority = a.status === 'PENDING' ? (isBookingOverdue(a, new Date(), slaHours) ? 0 : 1) : 2;
+              const bPriority = b.status === 'PENDING' ? (isBookingOverdue(b, new Date(), slaHours) ? 0 : 1) : 2;
               if (aPriority !== bPriority) return aPriority - bPriority;
               return b.createdAt.localeCompare(a.createdAt);
             });
     return base.slice(0, 5);
-  }, [state.bookings, metrics.overdue, tableFilter]);
+  }, [state.bookings, metrics.overdue, tableFilter, slaHours]);
 
   const spotlightList =
     metrics.publishedDestinations.length > 0 ? metrics.publishedDestinations : state.destinations;
@@ -284,7 +285,7 @@ export default function DashboardPage() {
             value={`${metrics.slaRate}%`}
             sublabel={
               metrics.overdue.length > 0
-                ? `${metrics.overdue.length} pending > 24h`
+                ? `${metrics.overdue.length} pending > ${slaHours}h`
                 : `Avg ${metrics.avgDecisionHours}h decision`
             }
             tone={metrics.overdue.length > 0 ? 'warning' : 'success'}
@@ -402,7 +403,7 @@ export default function DashboardPage() {
                   </tr>
                 ) : (
                   tableRows.map((b, idx) => {
-                    const overdue = isBookingOverdue(b);
+                    const overdue = isBookingOverdue(b, new Date(), slaHours);
                     const bubbleTone =
                       idx % 3 === 0
                         ? 'bg-blush-50 text-blush-700'
@@ -540,7 +541,7 @@ export default function DashboardPage() {
               )}
               <span className="truncate">
                 {metrics.overdue.length > 0
-                  ? `${metrics.overdue.length} requests waiting >24h SLA`
+                  ? `${metrics.overdue.length} requests waiting >${slaHours}h SLA`
                   : 'All booking requests on schedule'}
               </span>
             </span>

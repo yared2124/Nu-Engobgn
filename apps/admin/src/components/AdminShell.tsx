@@ -17,7 +17,6 @@ import {
   MessageSquareWarning,
   Moon,
   Plus,
-  RefreshCw,
   Search,
   Settings,
   ShieldCheck,
@@ -75,7 +74,7 @@ const THEME_STORAGE_KEY = 'nu-admin-theme';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, currentAdmin, authenticated, syncMode, syncing, refreshState, switchAdmin, loginAdmin, logoutAdmin } =
+  const { state, currentAdmin, operationalSettings, authenticated, switchAdmin, loginAdmin, logoutAdmin } =
     useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -117,8 +116,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     [state.bookings],
   );
   const overdueBookings = useMemo(
-    () => pendingBookings.filter((b) => isBookingOverdue(b)),
-    [pendingBookings],
+    () =>
+      operationalSettings.emailAlertsOnOverdue
+        ? pendingBookings.filter((b) =>
+            isBookingOverdue(b, new Date(), operationalSettings.slaAlertHours),
+          )
+        : [],
+    [pendingBookings, operationalSettings.emailAlertsOnOverdue, operationalSettings.slaAlertHours],
   );
   const pendingReviewsCount = useMemo(
     () => state.reviews.filter((r) => r.status === 'PENDING').length,
@@ -266,10 +270,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             alt="Nu Engobgn logo"
             className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm"
           />
-          <div className="leading-tight">
-            <div className="text-[15px] font-semibold tracking-tight text-ink">Nu Engobgn</div>
-            <div className="text-[11px] font-medium text-hint">Explore Ethiopia</div>
-          </div>
+          <div className="text-[15px] font-semibold tracking-tight text-ink">Nu Engobgn</div>
         </Link>
         <button
           type="button"
@@ -426,30 +427,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="hidden truncate sm:inline">Search</span>
             </button>
 
-            {/* Compact Live Sync Status */}
-            <button
-              type="button"
-              onClick={() => void refreshState()}
-              title={
-                syncMode === 'live'
-                  ? 'Connected to shared mock API — click to refresh'
-                  : 'Shared mock API offline — local preview'
-              }
-              className={`hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition md:inline-flex ${
-                syncMode === 'live'
-                  ? 'border-mint-100 bg-mint-50 text-mint-700 hover:bg-mint-100/70'
-                  : 'border-amberBrand-300/60 bg-amberBrand-50 text-amberBrand-800 hover:opacity-90'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  syncMode === 'live' ? 'bg-mint-500' : 'bg-amberBrand-500'
-                }`}
-              />
-              <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
-              {syncMode === 'live' ? 'Live' : 'Local'}
-            </button>
-
             {/* SLA Alert Bell */}
             <div className="relative">
               <button
@@ -474,13 +451,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <div className="flex items-center justify-between border-b border-line pb-2.5">
                     <span className="text-xs font-semibold text-ink">Operational Alerts</span>
                     <span className="rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-semibold text-accent-700">
-                      {overdueBookings.length} overdue (&gt;24h)
+                      {overdueBookings.length} overdue (&gt;{operationalSettings.slaAlertHours}h)
                     </span>
                   </div>
                   <div className="mt-2.5 max-h-60 space-y-2 overflow-y-auto">
                     {overdueBookings.length === 0 ? (
                       <p className="py-4 text-center text-xs text-muted">
-                        All pending booking requests are within the 24h SLA.
+                        {operationalSettings.emailAlertsOnOverdue
+                          ? `All pending booking requests are within the ${operationalSettings.slaAlertHours}h SLA.`
+                          : 'Overdue SLA alerts are currently muted in Settings.'}
                       </p>
                     ) : (
                       overdueBookings.map((b) => (
@@ -494,7 +473,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                             <span>
                               {b.code} • {b.userName}
                             </span>
-                            <span className="text-accent-700">&gt;24h</span>
+                            <span className="text-accent-700">
+                              &gt;{operationalSettings.slaAlertHours}h
+                            </span>
                           </div>
                           <div className="mt-0.5 truncate text-muted">{b.serviceName}</div>
                         </Link>

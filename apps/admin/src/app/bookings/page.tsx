@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Clock, Download, Eye, Info, Search, X } from 'lucide-react';
-import { canTransition, LIMITS, type BookingStatus } from '@nu/shared';
+import { canTransition, type BookingStatus } from '@nu/shared';
 import { Modal } from '@/components/Modal';
 import { BookingStatusBadge } from '@/components/StatusBadge';
 import { bookingAgeHours, formatEtb, isBookingOverdue, toCsv } from '@/data/adminLogic';
@@ -20,7 +20,7 @@ const STATUS_TABS: ('ALL' | BookingStatus)[] = [
 ];
 
 export default function BookingsPage() {
-  const { state, decideBooking } = useAdminStore();
+  const { state, operationalSettings, decideBooking } = useAdminStore();
   const [statusTab, setStatusTab] = useState<'ALL' | BookingStatus>('PENDING');
   const [query, setQuery] = useState('');
   const [detailBooking, setDetailBooking] = useState<AdminBooking | null>(null);
@@ -92,6 +92,10 @@ export default function BookingsPage() {
     e.preventDefault();
     if (!rejectTarget) return;
     setFormError(null);
+    if (rejectReason.trim().length < operationalSettings.rejectionReasonMin) {
+      setFormError(`Reason must be at least ${operationalSettings.rejectionReasonMin} characters.`);
+      return;
+    }
     try {
       decideBooking(rejectTarget.id, 'REJECTED', {
         reason: rejectReason,
@@ -103,7 +107,7 @@ export default function BookingsPage() {
       setFormError(
         err instanceof Error
           ? err.message
-          : `Reason must be at least ${LIMITS.REJECTION_REASON_MIN} characters.`,
+          : `Reason must be at least ${operationalSettings.rejectionReasonMin} characters.`,
       );
     }
   };
@@ -151,8 +155,8 @@ export default function BookingsPage() {
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           <strong>Oldest pending requests appear first.</strong> Pending requests expire automatically after{' '}
-          {LIMITS.BOOKING_PENDING_EXPIRY_DAYS} days; SLA alerts highlight requests waiting more than{' '}
-          {LIMITS.BOOKING_ADMIN_ALERT_HOURS} hours. No online payment is collected.
+          {operationalSettings.pendingExpiryDays} days; SLA alerts highlight requests waiting more than{' '}
+          {operationalSettings.slaAlertHours} hours. No online payment is collected.
         </span>
       </div>
 
@@ -212,7 +216,9 @@ export default function BookingsPage() {
                 </tr>
               ) : (
                 filtered.map((b) => {
-                  const overdue = isBookingOverdue(b);
+                  const overdue =
+                    operationalSettings.emailAlertsOnOverdue &&
+                    isBookingOverdue(b, new Date(), operationalSettings.slaAlertHours);
                   const canConfirm = canTransition(b.status, 'CONFIRMED', 'ADMIN');
                   const canReject = canTransition(b.status, 'REJECTED', 'ADMIN');
                   return (
@@ -353,7 +359,7 @@ export default function BookingsPage() {
       <Modal
         open={Boolean(rejectTarget)}
         title={`Reject Request ${rejectTarget?.code ?? ''}`}
-        subtitle={`Minimum ${LIMITS.REJECTION_REASON_MIN} characters required (rejectBookingSchema).`}
+        subtitle={`Minimum ${operationalSettings.rejectionReasonMin} characters required.`}
         onClose={() => setRejectTarget(null)}
       >
         {rejectTarget && (
