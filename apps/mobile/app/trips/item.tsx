@@ -22,7 +22,7 @@ export default function TripItemScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
-  useEffect(() => { if (item) { setVisit(item.visitDate); setStartT(item.startTime); setEndT(item.endTime); setNotes(item.notes ?? ''); } }, [item?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (item) { setVisit(item.visitDate); setStartT(item.startTime); setEndT(item.endTime); setNotes(item.notes ?? ''); } }, [item?.id]);
 
   async function save() {
     setFormError(null);

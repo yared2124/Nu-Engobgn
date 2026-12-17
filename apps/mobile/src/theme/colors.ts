@@ -69,6 +69,14 @@ export const palette = {
   },
 } as const;
 
+/** Official Google Identity mark colours (kept inside theme so screens never hard-code hex). */
+export const googleBrand = {
+  blue: '#4285F4',
+  green: '#34A853',
+  yellow: '#FBBC05',
+  red: '#EA4335',
+} as const;
+
 export interface ColorTokens {
   background: string;
   surface: string;

@@ -1,5 +1,5 @@
 import { ErrorCode } from '@nu/shared';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { uuid } from '../../lib/uuid';
 import type { Db, NotificationRow } from './db';
 import { HttpError, invalid } from './errors';
