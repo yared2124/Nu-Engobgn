@@ -122,6 +122,10 @@ export default function DestinationsPage() {
       openingHoursNote: '',
       accessibilityNote: '',
       advisoryNote: '',
+      elevationMeters: null,
+      climateNote: null,
+      etiquetteNote: null,
+      recommendedDuration: null,
       lastVerifiedAt: null,
       avgRating: 0,
       reviewCount: 0,
@@ -366,6 +370,43 @@ export default function DestinationsPage() {
                 <ContentStatusBadge status={selected.status} />
               </div>
 
+              {/* Know Before You Go summary */}
+              <div className="rounded-xl border border-line bg-canvas p-3">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  Know Before You Go
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <div className="text-[10px] text-hint">Elevation</div>
+                    <div className="font-semibold tabular-nums text-ink">
+                      {typeof selected.elevationMeters === 'number'
+                        ? selected.elevationMeters < 0
+                          ? `${Math.abs(selected.elevationMeters).toLocaleString()} m below sea level`
+                          : `${selected.elevationMeters.toLocaleString()} m`
+                        : '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-hint">Ideal Stay</div>
+                    <div className="font-semibold text-ink">
+                      {selected.recommendedDuration || '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-hint">Best Season</div>
+                    <div className="truncate font-medium text-ink">
+                      {selected.bestSeason || '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-hint">Etiquette Tip</div>
+                    <div className="font-medium text-ink">
+                      {selected.etiquetteNote ? 'Documented' : 'Missing'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-2.5">
                 {checklist.items.map((item) => (
                   <div
@@ -543,6 +584,90 @@ export default function DestinationsPage() {
                 placeholder="Full destination description shown in the mobile app..."
                 className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
               />
+            </div>
+
+            <div className="space-y-3 rounded-lg border border-line bg-canvas p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Know Before You Go (Travel Tips)
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="font-semibold text-ink">Best Season</label>
+                  <input
+                    value={editing.bestSeason ?? ''}
+                    onChange={(e) => setEditing({ ...editing, bestSeason: e.target.value || null })}
+                    placeholder="e.g. October to March"
+                    className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-ink">Recommended Stay</label>
+                  <input
+                    value={editing.recommendedDuration ?? ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, recommendedDuration: e.target.value || null })
+                    }
+                    placeholder="e.g. 2–3 days"
+                    className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-ink">Elevation (m)</label>
+                  <input
+                    type="number"
+                    step={1}
+                    min={-500}
+                    max={6000}
+                    value={editing.elevationMeters ?? ''}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        elevationMeters:
+                          e.target.value === '' ? null : Math.round(Number(e.target.value)),
+                      })
+                    }
+                    placeholder="e.g. 2500 or -125"
+                    className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="font-semibold text-ink">Climate &amp; Packing Note</label>
+                  <textarea
+                    rows={2}
+                    value={editing.climateNote ?? ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, climateNote: e.target.value || null })
+                    }
+                    placeholder="Day/night temperatures and what to pack..."
+                    className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-ink">Cultural Etiquette Note</label>
+                  <textarea
+                    rows={2}
+                    value={editing.etiquetteNote ?? ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, etiquetteNote: e.target.value || null })
+                    }
+                    placeholder="Dress code, photography rules, shoes off..."
+                    className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-semibold text-ink">Accessibility Note</label>
+                <input
+                  value={editing.accessibilityNote ?? ''}
+                  onChange={(e) =>
+                    setEditing({ ...editing, accessibilityNote: e.target.value || null })
+                  }
+                  placeholder="Steps, terrain difficulty, vehicle access..."
+                  className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
             </div>
 
             <div>

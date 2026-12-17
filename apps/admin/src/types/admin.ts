@@ -33,6 +33,10 @@ export interface AdminDestination {
   openingHoursNote: string | null;
   accessibilityNote: string | null;
   advisoryNote: string | null;
+  elevationMeters?: number | null;
+  climateNote?: string | null;
+  etiquetteNote?: string | null;
+  recommendedDuration?: string | null;
   lastVerifiedAt: string | null;
   avgRating: number;
   reviewCount: number;
