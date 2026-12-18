@@ -17,7 +17,7 @@ export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(LIMITS.PASSWORD_MIN).max(LIMITS.PASSWORD_MAX),
   acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the Terms and Privacy Policy' }),
+    error: 'You must accept the Terms and Privacy Policy',
   }),
 });
 
