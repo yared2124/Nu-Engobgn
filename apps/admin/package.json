@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@nu/config": "file:../../packages/config",
-    "@types/node": "^20.17.0",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.3",
     "@types/react-dom": "~19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.15.0",
