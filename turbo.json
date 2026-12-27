@@ -8,7 +8,7 @@
     },
     "lint": { "dependsOn": ["^build"] },
     "typecheck": { "dependsOn": ["^build"] },
-    "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
+    "test": { "dependsOn": ["^build"], "env": ["DATABASE_URL"], "outputs": ["coverage/**"] },
     "dev": { "cache": false, "persistent": true },
     "start": { "cache": false, "persistent": true }
   }
