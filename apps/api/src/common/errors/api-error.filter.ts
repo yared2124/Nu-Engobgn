@@ -26,11 +26,19 @@ export class ApiErrorFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const raw = exception.getResponse();
-      const obj = typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      const obj = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+      const message =
+        typeof raw === 'string'
+          ? raw
+          : Array.isArray(obj.message)
+            ? obj.message.join('; ')
+            : typeof obj.message === 'string'
+              ? obj.message
+              : exception.message;
       const body: ApiErrorBody = {
         error: {
           code: (obj.code as ErrorCodeType) ?? STATUS_TO_CODE[status] ?? ErrorCode.INTERNAL_ERROR,
-          message: typeof raw === 'string' ? raw : ((obj.message as string) ?? exception.message),
+          message,
           details: obj.details as ApiErrorBody['error']['details'],
           requestId,
         },

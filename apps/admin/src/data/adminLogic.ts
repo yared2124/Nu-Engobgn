@@ -11,21 +11,26 @@ export function evaluatePublishChecklist(dest: AdminDestination): {
   items: PublishChecklistItem[];
   ready: boolean;
 } {
+  const hasNameAndSummary = dest.name.trim().length > 2 && dest.summary.trim().length > 10;
+  const hasCoordinates = dest.latitude !== null && dest.longitude !== null;
+  const hasOpeningHours = Boolean(dest.openingHoursNote && dest.openingHoursNote.trim().length > 0);
+  const hasFees = Boolean(dest.entryFeeNote && dest.entryFeeNote.trim().length > 0);
+  const hasAdvisory = Boolean(dest.advisoryNote && dest.advisoryNote.trim().length > 0);
+
   const items: PublishChecklistItem[] = [
     {
       key: 'name',
       label: 'Name & Summary',
-      passed: dest.name.trim().length > 2 && dest.summary.trim().length > 10,
-      detail: dest.name.trim() ? 'Title and summary present' : 'Missing name or summary',
+      passed: hasNameAndSummary,
+      detail: hasNameAndSummary ? 'Title and summary present' : 'Missing name or summary',
     },
     {
       key: 'coordinates',
       label: 'Coordinates',
-      passed: dest.latitude !== null && dest.longitude !== null,
-      detail:
-        dest.latitude !== null && dest.longitude !== null
-          ? `${dest.latitude.toFixed(4)}, ${dest.longitude.toFixed(4)}`
-          : 'Latitude/longitude required',
+      passed: hasCoordinates,
+      detail: hasCoordinates
+        ? `${dest.latitude!.toFixed(4)}, ${dest.longitude!.toFixed(4)}`
+        : 'Latitude/longitude required',
     },
     {
       key: 'images',
@@ -36,20 +41,20 @@ export function evaluatePublishChecklist(dest: AdminDestination): {
     {
       key: 'openingHours',
       label: 'Opening Hours',
-      passed: Boolean(dest.openingHoursNote && dest.openingHoursNote.trim().length > 0),
-      detail: dest.openingHoursNote ? 'Hours documented' : 'Add opening hours note',
+      passed: hasOpeningHours,
+      detail: hasOpeningHours ? 'Hours documented' : 'Add opening hours note',
     },
     {
       key: 'fees',
       label: 'Fees',
-      passed: Boolean(dest.entryFeeNote && dest.entryFeeNote.trim().length > 0),
-      detail: dest.entryFeeNote ? 'Entry fee note documented' : 'Add entry fee note',
+      passed: hasFees,
+      detail: hasFees ? 'Entry fee note documented' : 'Add entry fee note',
     },
     {
       key: 'advisory',
       label: 'Advisory Notes',
-      passed: Boolean(dest.advisoryNote && dest.advisoryNote.trim().length > 0),
-      detail: dest.advisoryNote ? 'Travel advisory present' : 'Add traveler advisory note',
+      passed: hasAdvisory,
+      detail: hasAdvisory ? 'Travel advisory present' : 'Add traveler advisory note',
     },
   ];
   return { items, ready: items.every((item) => item.passed) };
