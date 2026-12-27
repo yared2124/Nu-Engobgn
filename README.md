@@ -1,6 +1,6 @@
 # Nu Engobgn
 
-[![Node.js](https://img.shields.io/badge/Node.js-20.18.0-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](tsconfig.base.json)
 [![Turborepo](https://img.shields.io/badge/Monorepo-Turborepo-EF4444?logo=turborepo&logoColor=white)](turbo.json)
 [![Expo](https://img.shields.io/badge/Mobile-Expo%2058%20%2F%20RN-000020?logo=expo&logoColor=white)](apps/mobile/package.json)
@@ -108,7 +108,7 @@ flowchart LR
 
 ## Prerequisites
 
-- **Node.js `20.18.0`** (pinned in [`.nvmrc`](.nvmrc); minimum supported `>=20.11.0`)
+- **Node.js `24`** (pinned in [`.nvmrc`](.nvmrc); minimum supported `>=22.12.0`)
 - **npm** (comes with Node.js; this repo uses npm workspaces)
 - **Docker & Docker Compose** (required when running `@nu/api` and local Postgres/MinIO/MailHog)
 - **Expo Go** (physical device) or **Android Emulator / iOS Simulator** for mobile testing
