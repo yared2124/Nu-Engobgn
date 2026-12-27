@@ -73,6 +73,36 @@ describe('adminLogic', () => {
     expect(lalibela.avgRating).toBe(5);
   });
 
+  it('reports missing details for short summary and whitespace-only notes', () => {
+    const seed = buildAdminSeed();
+    const lalibela = seed.destinations.find((d) => d.slug === 'lalibela-rock-hewn-churches')!;
+    const check = evaluatePublishChecklist({
+      ...lalibela,
+      summary: 'Too short',
+      openingHoursNote: '   ',
+      entryFeeNote: '\t\n',
+      advisoryNote: '  ',
+    });
+
+    expect(check.ready).toBe(false);
+    expect(check.items.find((i) => i.key === 'name')).toMatchObject({
+      passed: false,
+      detail: 'Missing name or summary',
+    });
+    expect(check.items.find((i) => i.key === 'openingHours')).toMatchObject({
+      passed: false,
+      detail: 'Add opening hours note',
+    });
+    expect(check.items.find((i) => i.key === 'fees')).toMatchObject({
+      passed: false,
+      detail: 'Add entry fee note',
+    });
+    expect(check.items.find((i) => i.key === 'advisory')).toMatchObject({
+      passed: false,
+      detail: 'Add traveler advisory note',
+    });
+  });
+
   it('escapes CSV fields safely', () => {
     const csv = toCsv(['Name', 'Note'], [['Lalibela, "North"', 'Line 1\nLine 2']]);
     expect(csv).toBe('Name,Note\n"Lalibela, ""North""","Line 1\nLine 2"');
