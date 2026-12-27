@@ -6,7 +6,7 @@
     "build": "nest build",
     "dev": "nest start --watch",
     "start:prod": "node dist/main.js",
-    "lint": "eslint \"src/**/*.ts\"",
+    "lint": "eslint --resolve-plugins-relative-to . \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "prisma:generate": "prisma generate",
