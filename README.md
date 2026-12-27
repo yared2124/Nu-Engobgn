@@ -262,7 +262,7 @@ These project invariants are enforced through architecture, ESLint rules, and co
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs two jobs on every pull request and push to `main`:
 
-- **`verify`**: Boots a `postgres:16-alpine` service and runs `npm ci`, `format:check`, `prisma generate`, `prisma migrate deploy`, `lint`, `typecheck`, and `test`.
+- **`verify`**: Boots a `postgres:16-alpine` service and runs `npm ci`, `format:check`, `prisma generate`, `prisma migrate deploy`, `lint`, `typecheck`, `test`, and `build`.
 - **`security`**: Runs `npm audit --omit=dev --audit-level=high` and Gitleaks (`gitleaks/gitleaks-action@v2`) across full Git history.
 
 ---
